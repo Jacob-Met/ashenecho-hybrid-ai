@@ -2,11 +2,11 @@
 
 **Steel remembers. So does your enemy.** A rain-swept temple duel, built with TypeScript, raw WebGL 2 and procedural Web Audio. Parry the gatekeeper, break his posture, land a deathblow. A local tactician responds to immediate habits; an optional cloud director changes the next encounter.
 
-![AshenEcho rain temple duel](docs/verification/v1.0.0/02-courtyard.webp)
+![AshenEcho rain temple duel](docs/verification/v1.1.0/02-courtyard.webp)
 
 ## Play the development build
 
-[Download the prebuilt web ZIP](artifacts/AshenEcho-web.zip). Extract it and run `START.cmd` on Windows or `sh START.sh` on macOS/Linux, then open http://localhost:4173. Bun is needed to serve the files; no dependency installation is required. Read the [v1.0.0 development release notes](RELEASE.md) for the verified source, measurements and remaining gates.
+[Download the prebuilt web ZIP](artifacts/AshenEcho-web.zip). Extract it and run `START.cmd` on Windows or `sh START.sh` on macOS/Linux, then open http://localhost:4173. Bun is needed to serve the files; no dependency installation is required. Read the [v1.1.0 development release notes](RELEASE.md) for the verified source, measurements and remaining gates.
 
 ## Run from source
 
@@ -60,10 +60,10 @@ The original SPEC.md and Apache-2.0 LICENSE are retained. No external images, fo
 
 ## Development build evidence
 
-The source-pinned v1.0.0 browser gate completed online and real browser-offline playthroughs: timed parry, death, instant retry, posture break and deathblow. Pause/resume, keyboard movement, mobile touch and cached offline reload passed, with zero console/WebGL errors. TypeScript reported zero errors and all 23 Bun tests passed. The [full report](docs/verification/v1.0.0.json) records the exact source commit, renderer and timings. All eight screenshots were visually reviewed.
+The source-pinned v1.1.0 browser gate completed online and real browser-offline playthroughs: timed parry, death, immediate retry, posture break and deathblow. Airplane mode survived a cached reload with actual connectivity disabled. Pause/resume, keyboard movement, mobile touch, the live parry histogram and portrait/landscape bounds also passed, with zero console/WebGL errors. TypeScript reported zero errors; all 27 Bun tests passed. The [full report](docs/verification/v1.1.0.json) records source, renderer and timings. All ten screenshots were visually reviewed.
 
-That run used Chromium 158 and SwiftShader at a 704×396 internal framebuffer. Desktop screenshots are 1920×1080, including native-resolution UI. JavaScript CPU p95 measured 3.0 ms online and 4.3 ms offline; the offline CPU target and software frame cadence missed their targets. These are development measurements, not hardware or iOS certification. The [earlier integration report](docs/verification/first-browser-pass.json) is retained separately.
+Chromium 158 used SwiftShader with a 704×396 internal framebuffer on desktop and native-resolution HTML/CSS UI. CPU p95 was 4.6 ms online and 3.0 ms offline; online CPU and both software frame-time targets missed. Physical hardware performance and model latency remain unmeasured. Historical [v1.0.0 evidence](docs/verification/v1.0.0.json) is retained separately.
 
-The [prebuilt-package check](docs/verification/v1.0.0-package.json) extracted the ZIP, matched every bundled dist file against the verified build, ran its local launcher, and entered combat in Chromium without errors. The browser CI workflow is available by manual dispatch. Its first GitHub-hosted attempt failed before a runner was allocated, without executing any steps. Local verification uses the normal packaged headless-shell binary when installed; `CHROMIUM_PATH` can select another supported Chromium executable.
+The [package check](docs/verification/v1.1.0-package.json) matched all extracted dist bytes to the tested build, ran the launcher and entered combat without errors. Packaging refuses stale evidence or an uncommitted source build. The browser CI workflow is available by manual dispatch; its first GitHub-hosted attempt failed before runner allocation and executed no steps. Local verification uses the managed headless-shell binary when available; `CHROMIUM_PATH` can select another supported Chromium executable.
 
-`bun run package` creates the prebuilt web ZIP with local launchers and the license. Open the source Xcode project separately for native iOS development.
+`bun run package` creates the prebuilt web ZIP and checksum. Open the source Xcode project separately for native iOS development. See [release notes](RELEASE.md) for current limitations and the next corrections.

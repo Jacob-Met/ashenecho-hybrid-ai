@@ -1,0 +1,522 @@
+{
+  "status": "passed",
+  "functionalStatus": "passed",
+  "performanceTargets": {
+    "cpuP95Below4ms": false,
+    "frameP95Below16_6ms": false
+  },
+  "build": {
+    "sourceCommit": "a7dec2657cb56e16f6bc8cc60fd5990b0ecdb578",
+    "sourceTree": "8e467a688b672cfb9d02a3d3d205a508c397df08",
+    "version": "1.1.0",
+    "sourceDirty": false
+  },
+  "builds": {
+    "online": {
+      "sourceCommit": "a7dec2657cb56e16f6bc8cc60fd5990b0ecdb578",
+      "sourceTree": "8e467a688b672cfb9d02a3d3d205a508c397df08",
+      "version": "1.1.0",
+      "sourceDirty": false
+    },
+    "offline": {
+      "sourceCommit": "a7dec2657cb56e16f6bc8cc60fd5990b0ecdb578",
+      "sourceTree": "8e467a688b672cfb9d02a3d3d205a508c397df08",
+      "version": "1.1.0",
+      "sourceDirty": false
+    },
+    "mobile": {
+      "sourceCommit": "a7dec2657cb56e16f6bc8cc60fd5990b0ecdb578",
+      "sourceTree": "8e467a688b672cfb9d02a3d3d205a508c397df08",
+      "version": "1.1.0",
+      "sourceDirty": false
+    }
+  },
+  "failure": null,
+  "stage": "captured 10-mobile-landscape",
+  "mode": "mobile",
+  "url": "http://127.0.0.1:4187",
+  "browserVersion": "158.0.8127.0",
+  "executablePath": "/workspace/ashenecho/tmp/chromium",
+  "captures": [
+    {
+      "name": "01-title",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "02-courtyard",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "03-deflection",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "04-fallen",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "05-director",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "06-victory",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "07-mobile-title",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "08-mobile-duel",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "09-mobile-director",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "10-mobile-landscape",
+      "width": 844,
+      "height": 390
+    }
+  ],
+  "modes": [
+    {
+      "mode": "online",
+      "playViewport": {
+        "width": 960,
+        "height": 540
+      },
+      "parries": 4,
+      "controls": {
+        "drawerEscape": true,
+        "pauseFrozeTime": true,
+        "resume": true,
+        "keyboardMovement": true
+      },
+      "deathTrace": {
+        "run": 1,
+        "duration": 8.71666666666668,
+        "outcome": "death",
+        "attacks": 0,
+        "parries": 1,
+        "parryAttempts": 1,
+        "dodges": 0,
+        "blocks": 0,
+        "hitsTaken": 4,
+        "damageDealt": 0,
+        "dodgeLeft": 0,
+        "dodgeRight": 0,
+        "greedyChains": 0,
+        "parryHistogram": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "doctrineAtTitle": {
+        "id": "first-bell",
+        "name": "The First Bell",
+        "lore": "Listen to the space between the bells.",
+        "aggression": 1,
+        "feintChance": 0,
+        "comboLength": 2,
+        "weather": 0.6,
+        "hazard": 0,
+        "weights": {
+          "slash": 0.5,
+          "thrust": 0.3,
+          "sweep": 0.2
+        },
+        "source": "local"
+      },
+      "doctrineAtRetry": {
+        "id": "local-2-4",
+        "name": "Cinder Watch",
+        "lore": "The first ash settles where your guard was open.",
+        "aggression": 0.43500000000000005,
+        "feintChance": 0.18,
+        "comboLength": 2,
+        "weather": 0.4,
+        "hazard": 0.36,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "doctrineAfterVictory": {
+        "id": "local-3-2",
+        "name": "Broken Cadence",
+        "lore": "The temple keeps the silence between your perfect strokes.",
+        "aggression": 0.47000000000000003,
+        "feintChance": 0.48,
+        "comboLength": 3,
+        "weather": 0.56,
+        "hazard": 0.24,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "retry": {
+        "elapsedMs": 1.699999999254942,
+        "phase": "combat",
+        "run": 2,
+        "doctrine": {
+          "id": "local-2-4",
+          "name": "Cinder Watch",
+          "lore": "The first ash settles where your guard was open.",
+          "aggression": 0.43500000000000005,
+          "feintChance": 0.18,
+          "comboLength": 2,
+          "weather": 0.4,
+          "hazard": 0.36,
+          "weights": {
+            "slash": 0.46,
+            "thrust": 0.26,
+            "sweep": 0.25
+          },
+          "source": "local"
+        }
+      },
+      "perf": {
+        "fps": 1.9353590090961983,
+        "frameMs": 341.65000000000873,
+        "cpuMs": 2.4500000001862645,
+        "cpuP95": 4.599999999627471,
+        "frameP95": 1016.6000000000058,
+        "drawCalls": 15,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "samples": 391,
+        "cpuStages": {
+          "simulationP95": 0.599999999627471,
+          "renderP95": 2,
+          "uiAudioP95": 0.40000000037252903
+        },
+        "errors": 0,
+        "triangles": 82751,
+        "width": 704,
+        "height": 396
+      },
+      "ai": {
+        "airplane": false,
+        "deviceStatus": "Local heuristic",
+        "deviceBackend": "heuristic",
+        "cloudStatus": "Local director · no Firebase config",
+        "cloudConfigured": false,
+        "lastLatencyMs": 0,
+        "tacticCount": 9,
+        "cloudCalls": 0,
+        "lastCallout": "Hear the still bell",
+        "doctrineName": "Broken Cadence",
+        "lastError": "",
+        "modelReady": false
+      },
+      "online": true,
+      "cpuTargetMet": false,
+      "frameTargetMet": false
+    },
+    {
+      "mode": "airplane + browser offline",
+      "playViewport": {
+        "width": 960,
+        "height": 540
+      },
+      "parries": 4,
+      "deathTrace": {
+        "run": 1,
+        "duration": 8.733333333333347,
+        "outcome": "death",
+        "attacks": 0,
+        "parries": 1,
+        "parryAttempts": 1,
+        "dodges": 0,
+        "blocks": 0,
+        "hitsTaken": 4,
+        "damageDealt": 0,
+        "dodgeLeft": 0,
+        "dodgeRight": 0,
+        "greedyChains": 0,
+        "parryHistogram": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "doctrineAtTitle": {
+        "id": "first-bell",
+        "name": "The First Bell",
+        "lore": "Listen to the space between the bells.",
+        "aggression": 1,
+        "feintChance": 0,
+        "comboLength": 2,
+        "weather": 0.6,
+        "hazard": 0,
+        "weights": {
+          "slash": 0.5,
+          "thrust": 0.3,
+          "sweep": 0.2
+        },
+        "source": "local"
+      },
+      "doctrineAtRetry": {
+        "id": "local-2-4",
+        "name": "Cinder Watch",
+        "lore": "The first ash settles where your guard was open.",
+        "aggression": 0.43500000000000005,
+        "feintChance": 0.18,
+        "comboLength": 2,
+        "weather": 0.4,
+        "hazard": 0.36,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "doctrineAfterVictory": {
+        "id": "local-3-2",
+        "name": "Broken Cadence",
+        "lore": "The temple keeps the silence between your perfect strokes.",
+        "aggression": 0.47000000000000003,
+        "feintChance": 0.48,
+        "comboLength": 3,
+        "weather": 0.56,
+        "hazard": 0.24,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "retry": {
+        "elapsedMs": 1.800000000745058,
+        "phase": "combat",
+        "run": 2,
+        "doctrine": {
+          "id": "local-2-4",
+          "name": "Cinder Watch",
+          "lore": "The first ash settles where your guard was open.",
+          "aggression": 0.43500000000000005,
+          "feintChance": 0.18,
+          "comboLength": 2,
+          "weather": 0.4,
+          "hazard": 0.36,
+          "weights": {
+            "slash": 0.46,
+            "thrust": 0.26,
+            "sweep": 0.25
+          },
+          "source": "local"
+        }
+      },
+      "perf": {
+        "fps": 3.24333090083515,
+        "frameMs": 366.6499999999978,
+        "cpuMs": 0.5750000001862645,
+        "cpuP95": 3,
+        "frameP95": 700,
+        "drawCalls": 15,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "samples": 292,
+        "cpuStages": {
+          "simulationP95": 0.5,
+          "renderP95": 1.700000001117587,
+          "uiAudioP95": 0.2999999988824129
+        },
+        "errors": 0,
+        "triangles": 82751,
+        "width": 704,
+        "height": 396
+      },
+      "ai": {
+        "airplane": true,
+        "deviceStatus": "Local heuristic",
+        "deviceBackend": "heuristic",
+        "cloudStatus": "Airplane · local director",
+        "cloudConfigured": false,
+        "lastLatencyMs": 0,
+        "tacticCount": 9,
+        "cloudCalls": 0,
+        "lastCallout": "Hear the still bell",
+        "doctrineName": "Broken Cadence",
+        "lastError": "",
+        "modelReady": false
+      },
+      "online": false,
+      "cpuTargetMet": true,
+      "frameTargetMet": false
+    }
+  ],
+  "mobile": {
+    "touchAttack": 1,
+    "finishDisabledBeforeStagger": true,
+    "portraitControls": {
+      "width": 390,
+      "height": 844,
+      "items": [
+        {
+          "selector": "#stick",
+          "left": 22,
+          "right": 104,
+          "top": 675.109375,
+          "bottom": 757.109375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"dodge\"]",
+          "left": 258.5,
+          "right": 310.75,
+          "top": 672.609375,
+          "bottom": 713.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"parry\"]",
+          "left": 315.75,
+          "right": 368,
+          "top": 672.609375,
+          "bottom": 713.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"attack\"]",
+          "left": 258.5,
+          "right": 310.75,
+          "top": 718.609375,
+          "bottom": 759.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"deathblow\"]",
+          "left": 315.75,
+          "right": 368,
+          "top": 718.609375,
+          "bottom": 759.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "#pause",
+          "left": 251.828125,
+          "right": 295.03125,
+          "top": 29.53125,
+          "bottom": 69.53125,
+          "overflowX": 0
+        }
+      ]
+    },
+    "portraitDirector": {
+      "width": 390,
+      "height": 844,
+      "items": [
+        {
+          "selector": "#director-sheet",
+          "left": 22,
+          "right": 372,
+          "top": 259.671875,
+          "bottom": 771.625,
+          "overflowX": 0
+        },
+        {
+          "selector": ".timing-bands",
+          "left": 39,
+          "right": 355,
+          "top": 572.109375,
+          "bottom": 601.09375,
+          "overflowX": 0
+        },
+        {
+          "selector": "#airplane",
+          "left": 39,
+          "right": 355,
+          "top": 677.625,
+          "bottom": 714.625,
+          "overflowX": 0
+        },
+        {
+          "selector": "#enable",
+          "left": 39,
+          "right": 355,
+          "top": 714.625,
+          "bottom": 754.625,
+          "overflowX": 0
+        }
+      ]
+    },
+    "landscapeControls": {
+      "width": 844,
+      "height": 390,
+      "items": [
+        {
+          "selector": "#stick",
+          "left": 33.75,
+          "right": 115.75,
+          "top": 265.109375,
+          "bottom": 347.109375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"dodge\"]",
+          "left": 700.75,
+          "right": 753,
+          "top": 271.609375,
+          "bottom": 303.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"parry\"]",
+          "left": 758,
+          "right": 810.25,
+          "top": 271.609375,
+          "bottom": 303.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"attack\"]",
+          "left": 700.75,
+          "right": 753,
+          "top": 308.609375,
+          "bottom": 340.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"deathblow\"]",
+          "left": 758,
+          "right": 810.25,
+          "top": 308.609375,
+          "bottom": 340.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "#pause",
+          "left": 622.640625,
+          "right": 665.84375,
+          "top": 15,
+          "bottom": 55,
+          "overflowX": 0
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "requestedRenderer": "ANGLE SwiftShader (software)"
+}
