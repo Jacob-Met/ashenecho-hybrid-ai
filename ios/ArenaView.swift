@@ -4,7 +4,9 @@ import UniformTypeIdentifiers
 
 @MainActor
 struct ArenaView: UIViewRepresentable {
+    @Environment(\.scenePhase) private var scenePhase
     let hasFirebase: Bool
+    init(hasFirebase: Bool) { self.hasFirebase = hasFirebase }
 
     @MainActor final class Coordinator: NSObject, WKURLSchemeHandler, WKNavigationDelegate {
         let ai: Tactician
@@ -44,6 +46,7 @@ struct ArenaView: UIViewRepresentable {
     }
     func makeCoordinator() -> Coordinator { Coordinator(hasFirebase: hasFirebase) }
     func makeUIView(context: Context) -> WKWebView {
+        context.coordinator.ai.setSceneActive(scenePhase == .active)
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.setURLSchemeHandler(context.coordinator, forURLScheme: "ashenecho")
@@ -56,9 +59,11 @@ struct ArenaView: UIViewRepresentable {
         web.load(URLRequest(url: URL(string: "ashenecho://game/")!))
         return web
     }
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        context.coordinator.ai.setSceneActive(scenePhase == .active)
+    }
     static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
-        coordinator.ai.cancel()
+        coordinator.ai.setSceneActive(false)
         uiView.configuration.userContentController.removeScriptMessageHandler(forName: "ashenAI", contentWorld: .page)
     }
 }

@@ -23,8 +23,18 @@ function blend(out:WeaponPose,a:Key,b:Key,t:number){
   out.x=a[0]+(b[0]-a[0])*t;out.y=a[1]+(b[1]-a[1])*t;out.z=a[2]+(b[2]-a[2])*t;
   out.yaw=a[3]+(b[3]-a[3])*t;out.elevation=a[4]+(b[4]-a[4])*t;
 }
+function motion(attack:string):Motion {
+  return attack==='sweep'?sweep:attack==='thrust'?thrust:attack==='break-guard'?guardBreak:slash;
+}
+// Negative time is the final committed release. Zero is first contact.
+export function sampleStrike(out:WeaponPose,attack:string,time:number){
+  const keys=motion(attack);
+  if(time<0)blend(out,keys[0],keys[1],eased(1+time/.075));
+  else if(time<=.14)blend(out,keys[1],keys[2],eased(time/.14));
+  else blend(out,keys[2],rest,eased((time-.14)/.47));
+}
 export function wardenPose(out:WeaponPose,b:Boss,feint:boolean) {
-  const keys=b.attackType==='sweep'?sweep:b.attackType==='thrust'?thrust:b.attackType==='break-guard'?guardBreak:slash;
+  const keys=motion(b.attackType);
   if(b.action==='windup'){
     let pull=eased(b.actionTime/.24);
     if(feint){
@@ -32,8 +42,8 @@ export function wardenPose(out:WeaponPose,b:Boss,feint:boolean) {
       pull*=1-.92*Math.sin(Math.PI*t)**2;
     }
     if(b.windup>.075)blend(out,rest,keys[0],pull);
-    else blend(out,keys[0],keys[1],eased(1-b.windup/.075));
-  }else if(b.action==='active')blend(out,keys[1],keys[2],eased(b.actionTime/.14));
-  else if(b.action==='recover')blend(out,keys[2],rest,eased(b.actionTime/.47));
+    else sampleStrike(out,b.attackType,-b.windup);
+  }else if(b.action==='active')sampleStrike(out,b.attackType,b.actionTime);
+  else if(b.action==='recover')sampleStrike(out,b.attackType,.14+b.actionTime);
   else blend(out,rest,rest,0);
 }
