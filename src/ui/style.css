@@ -111,3 +111,5 @@ h1,h2,p{margin:0}
 .timing-bands b.populated{color:#f2b083}
 .touch-attacks [data-act=deathblow]:disabled{opacity:.36}
 .touch-attacks [data-act=deathblow]:enabled{background:#a64230;border-color:#f1b089;color:#fff2d4}
+.end-view #end-lore{position:absolute;top:calc(100% + clamp(12px,2vh,24px));left:50%;transform:translateX(-50%);width:min(48ch,100%);overflow-wrap:anywhere;text-wrap:balance}
+@media(max-height:450px){.end-view h2{margin:8px 0}.end-view .blade-button{margin-top:10px}.end-view #end-lore{top:calc(100% + 9px);font-size:14px;line-height:1.35}}

@@ -2,6 +2,7 @@ import type {GameState, Renderer} from '../types';
 import type {ArenaState} from "../game/pulse";
 import {Shape as S,geometry} from './mesh';
 import {actors,courtyard,type Place} from './scene';
+import {RAIN_INDEX_SCALE,RAIN_SEEDS} from "./rain";
 import {vert,frag,skyVert,skyFrag,glowFrag,compositeFrag} from './shaders';
 
 function view(out:Float32Array, ex:number,ey:number,ez:number,tx:number,ty:number,tz:number,aspect:number,ortho=false) {
@@ -83,7 +84,7 @@ precision highp float;void main(){}`);
   };
   courtyard(place);
   // Weather seeds share the fixed instance region. The vertex shader animates them.
-  for(let i=0;i<124;i++)place(S.Drop,(i*.618033)%1,(i*.43735)%1,(i*.38113%1)*24-17,.009,.13,.009,0xadb9b8,-1-i/128,0,-.19);
+  for(let i=0;i<RAIN_SEEDS;i++)place(S.Drop,(i*.618033)%1,(i*.43735)%1,(i*.38113%1)*24-17,.009,.13,.009,0xadb9b8,-1-i/RAIN_INDEX_SCALE);
   for(let i=0;i<22;i++)place(S.Drop,i*4.32,i*.427,Math.cos(i*7.16)*8,.018,.032,.015,0xff9b53,-3);
   for(const b of batches){
     b.fixed=b.count;

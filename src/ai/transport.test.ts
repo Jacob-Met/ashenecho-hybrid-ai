@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { CombatTrace, GameState, HybridAI } from '../types';
+import type { CombatTrace, GameState } from '../types';
+
+type HybridAI = ReturnType<typeof import('./index').createHybridAI>;
 
 // Use the browser-targeted Firebase package. Only the device and HTTP endpoints are simulated.
 test('device warm-up preserves cloud Auth and a rejected director still saves a local doctrine',async()=>{
@@ -12,6 +14,9 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
   const encode=(value:unknown)=>Buffer.from(JSON.stringify(value)).toString('base64url');
   const token=`${encode({alg:'none'})}.${encode({sub:uid,iat:now,exp:now+3600,auth_time:now})}.fixture`;
   const trace:CombatTrace={run:3,duration:20,outcome:'death',attacks:6,parries:2,parryAttempts:3,dodges:1,blocks:0,hitsTaken:3,damageDealt:16,dodgeLeft:1,dodgeRight:0,greedyChains:1,parryHistogram:[0,2]};
+  let holdDirector=false, entered!:()=>void, finishReply!:()=>void, directorSignal:AbortSignal|null|undefined;
+  const requested=new Promise<void>(r=>{entered=r;});
+  const finishDirector=new Promise<void>(r=>{finishReply=r;});
   const routes:string[]=[]; let accessToken='',writePath='',savedSource='',devicePrompts=0;
   let pauseSignup=true, observedSignup!:()=>void, releaseSignup!:()=>void, requestSignal:AbortSignal|null|undefined;
   const signupStarted=new Promise<void>(r=>{observedSignup=r;});
@@ -27,6 +32,7 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
     if (url.pathname.endsWith(':runQuery')) return Response.json([]);
     if (url.pathname.endsWith(':generateContent')) {
       accessToken=new Headers(options.headers).get('authorization') || '';
+      if(holdDirector) {directorSignal=options.signal; entered(); await finishDirector;}
       return Response.json({candidates:[{content:{role:'model',parts:[{text:'{}'}]},finishReason:'STOP'}]});
     }
     if (url.pathname.endsWith(':commit')) {
@@ -51,6 +57,13 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
     pauseSignup=false; ai.setAirplane(false); const result=await ai.endRun(trace); await Bun.sleep(20);
     expect(result.source).toBe('local'); expect(ai.telemetry.cloudCalls).toBe(1);
     expect(accessToken).toBe('Firebase '+token); expect(writePath).toContain(`/users/${uid}/runs/`); expect(savedSource).toBe('local');
+    holdDirector=true; const interrupted=ai.endRun({...trace,run:4}); await requested;
+    ai.setSuspended(true); expect(directorSignal?.aborted).toBe(true);
+    ai.setSuspended(false); const afterResume={...ai.telemetry}, routeCount=routes.length;
+    finishReply(); await expect(interrupted).rejects.toHaveProperty('name','AbortError'); await Bun.sleep(10);
+    expect(ai.telemetry).toEqual(afterResume);
+    await expect(fetch('https://firestore.googleapis.com/v1/projects/fixture')).rejects.toHaveProperty('name','AbortError');
+    expect(routes).toHaveLength(routeCount);
   } finally {
     ai?.dispose(); Object.defineProperty(globalThis,'fetch',originalFetch);
     if (originalWindow) Object.defineProperty(globalThis,'window',originalWindow); else Reflect.deleteProperty(globalThis,'window');

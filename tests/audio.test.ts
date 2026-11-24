@@ -52,6 +52,7 @@ class Context {
   createBuffer(){return {getChannelData:()=>new Float32Array(160)};}
   createBufferSource(){const s=new Source();this.sources.push(s);return s;}
   createOscillator(){return this.createBufferSource();}
+  async resume(){this.state="running";}
   async close(){this.state='closed';this.closeCalls++;}
 }
 
@@ -96,5 +97,53 @@ test('failed cold initialization closes its context and the next gesture can ret
       expect(contexts[1].sources.some(source=>source.loop)).toBe(true);
     } finally {audio.dispose();audio.dispose();}
     expect(contexts[1].closeCalls).toBe(1);
+  });
+});
+
+test('recovery reuses an unlocked graph, honors mute, and retries rejection only on an explicit call',async()=>{
+  await withAudio(false,async contexts=>{
+    const audio=createAudio(),g=createGame();
+    try {
+      await audio.resumeIfUnlocked();
+      expect(contexts.length).toBe(0);
+      await audio.unlock();
+      const ctx=contexts[0],gate=Promise.withResolvers<void>();
+      let calls=0;
+      ctx.state='interrupted';
+      ctx.resume=()=>{calls++;return gate.promise;};
+      audio.setMuted(true);
+      await audio.resumeIfUnlocked();
+      expect(calls).toBe(0);
+      audio.setMuted(false);
+      const first=audio.resumeIfUnlocked(),second=audio.resumeIfUnlocked();
+      expect(calls).toBe(1);
+      gate.reject(new Error('Gesture required'));
+      await Promise.all([first,second]);
+      g.start();audio.update(g.state);
+      audio.event('bell',0,0,1);
+      expect(calls).toBe(1);
+      ctx.resume=async()=>{calls++;ctx.state='running';};
+      await audio.resumeIfUnlocked();
+      await audio.resumeIfUnlocked();
+      expect(calls).toBe(2);
+      expect(contexts.length).toBe(1);
+    } finally {audio.dispose();}
+  });
+});
+
+test('disposal settles pending audio recovery even when the platform resume remains pending',async()=>{
+  await withAudio(false,async contexts=>{
+    const audio=createAudio();
+    await audio.unlock();
+    const ctx=contexts[0],gate=Promise.withResolvers<void>();
+    ctx.state='suspended';
+    ctx.resume=()=>gate.promise;
+    const recovery=audio.resumeIfUnlocked();
+    audio.dispose();
+    await recovery;
+    gate.reject(new Error('Context has closed'));
+    await audio.resumeIfUnlocked();
+    expect(ctx.closeCalls).toBe(1);
+    expect(contexts.length).toBe(1);
   });
 });

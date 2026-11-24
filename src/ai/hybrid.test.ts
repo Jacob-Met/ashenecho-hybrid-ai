@@ -80,15 +80,15 @@ test('configured airplane and immediate retry suppress all requests before dispa
   expect(await child.exited).toBe(0);
 });
 
-test('late raw-browser preparation releases its session after disposal or airplane',async()=>{
-  for (const stop of ['dispose','airplane']) {
+test('late raw-browser preparation releases its session after disposal, airplane or combat start',async()=>{
+  for (const stop of ['dispose','airplane','combat']) {
     let start!:()=>void, complete!:(session:unknown)=>void, destroyed=0;
     const started=new Promise<void>(r=>{start=r;});
     Object.defineProperty(globalThis,'window',{configurable:true,value:{LanguageModel:{
       availability:async()=>'available',create:()=>new Promise(r=>{complete=r;start();})
     }}});
     const ai=createHybridAI(()=>{}), pending=ai.prepare(); await started;
-    if (stop === 'dispose') ai.dispose(); else ai.setAirplane(true);
+    if (stop === 'dispose') ai.dispose(); else if(stop === 'airplane') ai.setAirplane(true); else ai.tick(arena());
     complete({destroy(){destroyed++;}}); await pending;
     expect(destroyed).toBe(1); expect(ai.telemetry.modelReady).toBe(false);
     ai.dispose(); expect(destroyed).toBe(1);
@@ -102,7 +102,10 @@ test('lost device capability releases the session and permits a fresh user-initi
   }}}});
   const ai=createHybridAI(()=>{}), state=arena(); await ai.prepare(); ai.tick(state); state.time=1; ai.tick(state);
   await Bun.sleep(0); expect(ai.telemetry.modelReady).toBe(false); expect(ai.telemetry.deviceBackend).toBe('heuristic');
-  expect(destroyed).toBe(1); await ai.prepare(); expect(sessions).toBe(2); expect(ai.telemetry.modelReady).toBe(true);
+  expect(destroyed).toBe(1); await ai.prepare(); expect(sessions).toBe(1);
+  expect(ai.telemetry.deviceStatus).toContain('between duels');
+  state.phase='dead'; await ai.endRun(state.trace); await ai.prepare();
+  expect(sessions).toBe(2); expect(ai.telemetry.modelReady).toBe(true);
   ai.dispose(); expect(destroyed).toBe(2);
 });
 
@@ -162,4 +165,66 @@ test('saved Airplane choice survives reload while actual connectivity independen
   const env=JSON.stringify({FIREBASE_API_KEY:'fixture',FIREBASE_PROJECT_ID:'fixture',FIREBASE_APP_ID:'fixture'});
   const child=Bun.spawn([process.execPath,'--define',`__ASHENECHO_ENV__=${env}`,'--eval',fixture],{stdout:'pipe',stderr:'pipe'});
   expect(await child.exited).toBe(0);
+});
+
+test('native session preparation is primed once per fight and reset at run end and disposal',async()=>{
+  const events:string[]=[];
+  const native={availability:async()=>true,prime:async(lead:boolean)=>{events.push('prime:'+lead);return true;},
+    tactic:async()=>{events.push('tactic');return 'feint';},reset:async()=>{events.push('reset');}};
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{HamonNativeAI:native}});
+  const ai=createHybridAI(()=>{}), state=arena();
+  ai.setAirplane(true); await ai.prepare(); ai.tick(state); ai.tick(state); state.time=1; ai.tick(state);
+  await Bun.sleep(0); state.phase='dead'; await ai.endRun(state.trace);
+  state.run++; state.phase='combat'; state.time=0; ai.tick(state); ai.dispose();
+  expect(events).toEqual(['prime:false','prime:true','tactic','reset','prime:true','reset']);
+  expect(ai.telemetry.cloudCalls).toBe(0);
+});
+
+test('first-time combat preparation returns status without probing the browser or starting a download',async()=>{
+  let probes=0, creates=0;
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{LanguageModel:{
+    availability:async()=>{probes++;return 'downloadable';},create:async()=>{creates++;return {destroy(){},prompt:async()=>'feint'};}
+  }}});
+  const ai=createHybridAI(()=>{}), state=arena(); ai.tick(state); await ai.prepare();
+  expect(probes).toBe(0); expect(creates).toBe(0); expect(ai.telemetry.deviceStatus).toContain('between duels');
+  state.phase='dead'; await ai.endRun(state.trace); await ai.prepare(); expect(ai.telemetry.modelReady).toBe(true);
+  state.run++;state.time=0;state.phase='combat';ai.tick(state);state.time=1;ai.tick(state);await Bun.sleep(0);
+  expect(creates).toBe(1);expect(ai.telemetry.deviceBackend).toBe('browser-model');ai.dispose();
+});
+
+test('park retains a settled device without work on resume or a stale active native tactic',async()=>{
+  let resolve!:(value:string)=>void, calls=0, canceled=0, available=0;
+  const native={availability:async()=>{available++;return true;},tactic:()=>{calls++;return new Promise<string>(r=>{resolve=r;});},cancel:async()=>{canceled++;},reset:async()=>{}};
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{HamonNativeAI:native}});
+  const seen:Tactic[]=[], ai=createHybridAI(t=>seen.push(t)), state=arena();
+  ai.setAirplane(true); await ai.prepare(); ai.tick(state);state.time=1;ai.tick(state);
+  ai.setSuspended(true);ai.setSuspended(true); state.time=4;ai.tick(state);await ai.prepare();
+  await expect(ai.endRun(trace())).rejects.toHaveProperty('name','AbortError');
+  expect(canceled).toBe(1); expect(calls).toBe(1); expect(ai.telemetry.deviceStatus).toContain('paused');
+  ai.setSuspended(false);const restored={...ai.telemetry}; resolve('punish');await Bun.sleep(0);
+  expect(seen).toHaveLength(0);expect(ai.telemetry).toEqual(restored);expect(available).toBe(1);
+  expect(ai.telemetry.airplane).toBe(true);expect(ai.telemetry.modelReady).toBe(true);
+  ai.tick(state);resolve('feint');await Bun.sleep(0);expect(seen[0].source).toBe('native-model');ai.dispose();
+});
+
+test('park interrupts unfinished preparation and releases a late browser session after resume',async()=>{
+  let release!:(session:unknown)=>void, started!:()=>void, destroyed=0, creates=0;
+  const entered=new Promise<void>(r=>{started=r;});
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{LanguageModel:{availability:async()=>'available',create:()=>{
+    creates++;started();return new Promise(r=>{release=r;});
+  }}}});
+  const ai=createHybridAI(()=>{}), pending=ai.prepare();await entered;ai.setSuspended(true);await ai.prepare();
+  ai.setSuspended(false);const restored={...ai.telemetry};release({destroy(){destroyed++;}});await pending;
+  expect(ai.telemetry).toEqual(restored);expect(ai.telemetry.modelReady).toBe(false);expect(destroyed).toBe(1);expect(creates).toBe(1);ai.dispose();
+});
+
+test('idle raw context survives a park while an interrupted raw transcript is discarded',async()=>{
+  let creates=0,destroys=0,complete!:(text:string)=>void;
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{LanguageModel:{availability:async()=>'available',create:async()=>{
+    creates++;return {destroy(){destroys++;},prompt:()=>new Promise<string>(r=>{complete=r;})};
+  }}}});
+  const seen:Tactic[]=[], ai=createHybridAI(t=>seen.push(t)), state=arena();await ai.prepare();
+  ai.setSuspended(true);ai.setSuspended(false);expect(ai.telemetry.modelReady).toBe(true);expect(destroys).toBe(0);
+  ai.tick(state);state.time=1;ai.tick(state);ai.setSuspended(true);ai.setSuspended(false);complete('punish');await Bun.sleep(0);
+  expect(seen).toHaveLength(0);expect(ai.telemetry.modelReady).toBe(false);expect(destroys).toBe(1);expect(creates).toBe(1);ai.dispose();
 });

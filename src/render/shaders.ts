@@ -1,3 +1,5 @@
+import {paving} from "./paving";
+import {rainPlacement} from "./rain";
 export const vert = `#version 300 es
 layout(location=0) in vec3 pos;
 layout(location=1) in vec3 normal;
@@ -13,25 +15,26 @@ out vec3 world;
 out vec3 norm;
 out vec4 pigment;
 out vec4 shadow;
+out vec2 slabLocal;
 void main(){
+ slabLocal=pos.xz;
  mat3 basis=mat3(a.xyz,b.xyz,c.xyz);
+ norm=normalize(a.xyz*normal.x/dot(a.xyz,a.xyz)+b.xyz*normal.y/dot(b.xyz,b.xyz)+c.xyz*normal.z/dot(c.xyz,c.xyz));
+ vec3 local=basis*pos;
  vec3 origin=vec3(a.w,b.w,c.w);
  pigment=tint;
  if(tint.a<0.){
    if(tint.a < -2.){origin.x=sin(a.w+clock*.21)*7.;origin.y=mod(b.w+clock*.29,3.7);pigment.a=3.;}
    else{
-     float index=(-tint.a-1.)*128.;
-     if(index>=90.+34.*weather){gl_Position=vec4(2.,2.,2.,1.);return;}
-     origin.x=fract(a.w+clock*.014)*22.-11.;origin.y=(1.-fract(b.w+clock*.86))*11.;pigment.a=0.;
+${rainPlacement}
    }
  }
- world=basis*pos+origin;
- norm=normalize(a.xyz*normal.x/dot(a.xyz,a.xyz)+b.xyz*normal.y/dot(b.xyz,b.xyz)+c.xyz*normal.z/dot(c.xyz,c.xyz));
+ world=local+origin;
  shadow=light*vec4(world,1.); gl_Position=vp*vec4(world,1.);
 }`;
 export const frag = `#version 300 es
 precision highp float;
-in vec3 world;in vec3 norm;in vec4 pigment;in vec4 shadow;
+in vec3 world;in vec3 norm;in vec4 pigment;in vec4 shadow;in vec2 slabLocal;
 uniform sampler2D depthMap;
 uniform float shadowTexel;
 uniform vec3 eye;
@@ -80,6 +83,17 @@ void main(){
  vec2 rainCell=floor(world.xz*1.4);vec2 droplet=fract(world.xz*1.4)-vec2(.5)+(hash(rainCell)-.5)*.32;
  float life=fract(clock*.85+hash(rainCell+1.));float ring=abs(length(droplet)-life*.5);
  col+=vec3(.075,.09,.10)*(1.-smoothstep(.006,.035,ring))*(1.-life)*smoothstep(.42,.75,wet);
+ if(m==${paving.material} && n.y>.99){
+   // Integrate the actual mortar strip over this pixel footprint. As the
+   // joint recedes it contributes its fractional area instead of blinking.
+   vec2 edge=(1.-abs(slabLocal))*vec2(${paving.width/2},${paving.depth/2});
+   vec2 footprint=max(fwidth(world.xz),vec2(.00001));
+   vec2 halfJoint=vec2(${paving.jointX/2},${paving.jointZ/2});
+   vec2 lo=max(edge-.5*footprint,-halfJoint),hi=min(edge+.5*footprint,halfJoint);
+   vec2 joint=clamp((hi-lo)/footprint,0.,1.);
+   float cover=joint.x+joint.y-joint.x*joint.y;
+   col=mix(col,col*.41+vec3(.004,.006,.008),cover);
+ }
  float engraving=abs(length(world.xz)-4.25);
  col=mix(col,vec3(.47,.42,.33),.55*(1.-smoothstep(.012,.036,engraving))*(.3+.7*detail));
  float feet=min(length((world.xz-fighters.xy)*vec2(1.,1.35)),length((world.xz-fighters.zw)*vec2(.76,1.)));

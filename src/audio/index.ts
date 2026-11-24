@@ -25,10 +25,30 @@ function createGraph(ctx:AudioContext, muted:boolean) {
   return {ctx,master,noise,rain,rainLevel};
 }
 
-export function createAudio(): GameAudio {
+export function createAudio(): GameAudio & {resumeIfUnlocked():Promise<void>} {
   let graph:ReturnType<typeof createGraph>|undefined;
   let muted=false, disposed=false, nextDrum=1, lastWeather=-1;
   const voices=new Set<AudioScheduledSourceNode>();
+  let previouslyUnlocked=false;
+  let pendingResume:Promise<void>|undefined, cancelResume:(()=>void)|undefined;
+  function resumeContext(ctx:AudioContext) {
+    if(pendingResume)return pendingResume;
+    const platformResume=ctx.resume();
+    const cancelled=new Promise<void>(resolve=>{cancelResume=resolve;});
+    pendingResume=Promise.race([platformResume,cancelled]).finally(()=>{
+      pendingResume=undefined;
+      cancelResume=undefined;
+    });
+    return pendingResume;
+  }
+
+  async function resumeIfUnlocked() {
+    if(!graph||!previouslyUnlocked||muted||disposed)return;
+    const ctx=graph.ctx;
+    if(ctx.state==='running'||ctx.state==='closed')return;
+    try {await resumeContext(ctx);}
+    catch {/* A later foreground transition or gesture can retry. */}
+  }
 
   function stopVoices() {
     for(const source of voices)source.stop();
@@ -36,7 +56,7 @@ export function createAudio(): GameAudio {
   }
 
   async function unlock() {
-    if(disposed)return;
+    if(disposed||muted)return;
     if(!graph) {
       const Audio=window.AudioContext ?? (window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
       if(!Audio)return;
@@ -44,7 +64,12 @@ export function createAudio(): GameAudio {
       try {graph=createGraph(ctx,muted);}
       catch(error) {await ctx.close().catch(()=>{});throw error;}
     }
-    if(graph.ctx.state!=='running'&&graph.ctx.state!=='closed')await graph.ctx.resume();
+    const ctx=graph.ctx;
+    if(ctx.state!=='running'&&ctx.state!=='closed') {
+      try {await resumeContext(ctx);}
+      catch(error){if(!disposed)throw error;}
+    }
+    if(!disposed&&ctx.state==='running')previouslyUnlocked=true;
   }
 
   function tone(freq: number, endFreq: number, span: number, gain: number, delay = 0, type: OscillatorType = 'sine') {
@@ -121,7 +146,7 @@ export function createAudio(): GameAudio {
     }
   }
   return {
-    unlock, event, update,
+    unlock, resumeIfUnlocked, event, update,
     setMuted(value) {
       if(muted===value)return;
       muted=value;
@@ -130,6 +155,7 @@ export function createAudio(): GameAudio {
     },
     dispose() {
       disposed=true;
+      cancelResume?.();
       stopVoices();
       if(!graph)return;
       graph.rain.stop();

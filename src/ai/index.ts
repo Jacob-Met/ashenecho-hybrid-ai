@@ -14,13 +14,14 @@ function loadAirplanePreference(): boolean {
 const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 const errorText = (e:unknown) => e instanceof Error ? e.name === 'FirebaseError' ? 'Firebase service unavailable' : e.message.slice(0,100) : 'Service unavailable';
 
-export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
+export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI & {setSuspended:(enabled:boolean)=>void} {
   const telemetry:AITelemetry = {airplane:loadAirplanePreference(),deviceStatus:'Local heuristic',deviceBackend:'heuristic',cloudStatus:'Local director',cloudConfigured:configured,lastLatencyMs:0,tacticCount:0,cloudCalls:0,lastCallout:'',doctrineName:'',lastError:'',modelReady:false};
   const recentRuns = loadHistory();
   let device:Device | undefined, deviceLifetime:AbortController | undefined, preparation:AbortController | undefined, inference:AbortController | undefined, cloud:AbortController | undefined;
-  let modelBusy = false, disposed = false, currentRun = -1, nextDecision = 0;
+  let suspended=false, suspensionEpoch=0;
+  let modelBusy = false, disposed = false, inCombat = false, currentRun = -1, nextDecision = 0;
   let attacks = 0, parries = 0, blocks = 0, dodges = 0, greedy = 0;
-  const status = () => telemetry.airplane ? 'Airplane · local director' : offline() ? 'Offline · local director' : configured ? 'Cloud director ready' : 'Local director · no Firebase config';
+  const status = () => suspended ? 'Director paused' : telemetry.airplane ? 'Airplane · local director' : offline() ? 'Offline · local director' : configured ? (inCombat ? 'Cloud director · between duels only' : 'Cloud director ready') : 'Local director · no Firebase config';
   const cancelCloud = () => {if (cloud) {cloud.abort(); cloud = undefined; telemetry.cloudStatus = status();}};
   const cancelInference = () => {inference?.abort(); inference = undefined;};
   function releaseDevice() {
@@ -33,10 +34,14 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
     telemetry.lastCallout = tactic.callout; telemetry.tacticCount++; onTactic(tactic);
   };
   function tick(state:GameState) {
-    if (disposed || state.phase !== 'combat') return;
+    if (disposed || suspended || state.phase !== 'combat') return;
+    inCombat = true;
+    if (preparation) {
+      preparation.abort(); preparation=undefined; telemetry.deviceStatus='Local heuristic · prepare between duels';
+    }
     cancelCloud();
     if (state.run !== currentRun) {
-      cancelInference(); currentRun = state.run; nextDecision = state.time + 1;
+      cancelInference(); device?.beginRun?.(); currentRun = state.run; nextDecision = state.time + 1;
       attacks = parries = blocks = dodges = greedy = 0;
     }
     if (state.time < nextDecision || inference) return;
@@ -47,7 +52,9 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
     attacks = t.attacks; parries = t.parryAttempts; blocks = t.blocks; dodges = t.dodges; greedy = t.greedyChains;
     const heuristic = ():Tactic['kind'] => b >= 2 ? 'break-guard' : g > 0 || a >= 3 ? 'punish' : d >= 2 || p >= 2 ? 'feint' : 'wait';
     const applyRule = () => emit(heuristic(),'heuristic',performance.now()-started);
-    if (!device || modelBusy) {applyRule(); return;}
+    const waiting = device?.fallbackStatus?.();
+    if (waiting) telemetry.deviceStatus = waiting;
+    if (!device || modelBusy || waiting) {applyRule(); return;}
     const active = device;
     const controller = new AbortController(); inference = controller; modelBusy = true;
     const timeout = setTimeout(() => {if (inference === controller) {
@@ -73,7 +80,8 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
     }).finally(()=>{modelBusy = false; clearTimeout(timeout); if (inference === controller) inference = undefined;});
   }
   async function prepare() {
-    if (disposed || device || preparation) return;
+    if (disposed || suspended || device || preparation) return;
+    if (inCombat) {telemetry.deviceStatus='Local heuristic · prepare between duels'; return;}
     const controller = new AbortController(); preparation = controller;
     telemetry.deviceStatus = 'Checking device model';
     try {
@@ -84,7 +92,9 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
     finally {if (preparation === controller) preparation = undefined;}
   }
   async function endRun(original:CombatTrace):Promise<Doctrine> {
-    cancelInference(); cancelCloud();
+    if (suspended) throw new DOMException('Director suspended','AbortError');
+    const epoch = suspensionEpoch;
+    inCombat = false; cancelInference(); device?.endRun?.(); cancelCloud();
     const trace = snapshotTrace(original), fallback = localDoctrine(trace), previous = recentRuns.slice();
     if (disposed) return fallback;
     rememberRun(recentRuns,trace);
@@ -98,10 +108,12 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
       allowBetweenRunRequests(controller.signal);
       const result = await Promise.race([aborted,import('../firebase/director').then(({requestDoctrine})=>requestDoctrine(trace,previous,controller.signal,()=>{
         telemetry.cloudCalls++; telemetry.cloudStatus = 'Cloud director thinking';
-      },message=>{telemetry.lastError = message;}))]);
+      },message=>{if(epoch===suspensionEpoch && !controller.signal.aborted) telemetry.lastError = message;}))]);
+      if(epoch!==suspensionEpoch || disposed) throw new DOMException('Director interrupted','AbortError');
       telemetry.doctrineName = result.name; telemetry.cloudStatus = 'Cloud doctrine received';
       return result;
     } catch (e) {
+      if(epoch!==suspensionEpoch || disposed) throw new DOMException('Director interrupted','AbortError');
       if (cloud === controller) {
         telemetry.cloudStatus = 'Local doctrine · cloud unavailable';
         telemetry.lastError = controller.signal.reason === 'timeout' ? 'Cloud director timed out' : errorText(e);
@@ -113,13 +125,26 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
       if (controller.signal.aborted && cloud === controller) cloud = undefined;
     }
   }
+  function setSuspended(enabled:boolean) {
+    if (disposed || suspended===enabled) return;
+    suspended=enabled;
+    if (enabled) {
+      suspensionEpoch++;
+      preparation?.abort(); preparation=undefined;
+      const hadActivePrompt=modelBusy;
+      cancelCloud(); cancelInference();
+      if (device?.park && !device.park(hadActivePrompt)) releaseDevice();
+    }
+    telemetry.cloudStatus=status();
+    telemetry.deviceStatus=enabled ? 'Tactician paused' : device?.label ?? 'Local heuristic';
+  }
   function setAirplane(enabled:boolean) {
     telemetry.airplane = enabled;
     if (enabled) {cancelCloud(); if (preparation) {preparation.abort(); preparation = undefined; telemetry.deviceStatus = 'Local heuristic';}}
     telemetry.cloudStatus = status();
     try {window.localStorage.setItem(airplanePreferenceKey, enabled ? '1' : '0');} catch { /* The switch still applies for this session. */ }
   }
-  return {telemetry,tick,endRun,setAirplane,prepare,initialize:async()=>{telemetry.cloudStatus = status();},dispose:()=>{
+  return {telemetry,tick,endRun,setAirplane,setSuspended,prepare,initialize:async()=>{telemetry.cloudStatus = status();},dispose:()=>{
     disposed = true; preparation?.abort(); cancelCloud(); cancelInference(); releaseDevice(); telemetry.deviceStatus = 'Local heuristic';
   }};
 }

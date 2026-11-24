@@ -12,12 +12,19 @@ if(report.functionalStatus!=='passed')throw new Error('Browser functional verifi
 for(const key of ['version','sourceCommit','sourceTree','sourceDirty']){
   if(report.build?.[key]!==build[key])throw new Error('Verification does not match this build: '+key);
 }
+if(!await Bun.file('media/lifecycle-verification.json').exists())throw new Error('Run lifecycle verification before packaging');
+const lifecycle=await Bun.file('media/lifecycle-verification.json').json();
+if(lifecycle.synthetic?.status!=='passed'||lifecycle.navigation?.status!=='completed'||!Array.isArray(lifecycle.errors)||lifecycle.errors.length)throw new Error('Lifecycle verification must pass');
+for(const key of ['version','sourceCommit','sourceTree','sourceDirty']){
+  if(lifecycle.build?.[key]!==build[key])throw new Error('Lifecycle verification does not match this build: '+key);
+}
 const staging=await mkdtemp(resolve(tmpdir(),'ashenecho-release-'));
 const stage=resolve(staging,'web');
 try {
   await cp('dist',stage,{recursive:true});
   await cp('LICENSE',stage+'/LICENSE');
   await cp('media/verification.json',stage+'/verification.json');
+  await cp('media/lifecycle-verification.json',stage+'/lifecycle-verification.json');
   await Bun.write(stage+'/serve.mjs',`import {resolve,sep} from 'node:path';
 const root=import.meta.dir;const port=Number(process.env.PORT||4173);
 Bun.serve({hostname:'127.0.0.1',port,async fetch(req){let u;try{u=decodeURIComponent(new URL(req.url).pathname)}catch{return new Response('Invalid path',{status:400})}const path=resolve(root,'.'+(u==='/'?'/index.html':u));if(!path.startsWith(root+sep))return new Response('Forbidden',{status:403});const f=Bun.file(path);return await f.exists()?new Response(f):new Response('Not found',{status:404})}});

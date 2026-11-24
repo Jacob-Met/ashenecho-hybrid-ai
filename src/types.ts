@@ -14,7 +14,7 @@ export interface RenderStats { drawCalls:number; triangles:number; renderer:stri
 export interface Renderer { stats:RenderStats; render:(state:GameState,dt:number)=>void; resize:()=>void; dispose:()=>void }
 export interface PerformanceStats { fps:number; frameMs:number; cpuMs:number; cpuP95:number; frameP95:number; drawCalls:number; renderer:string; samples:number }
 export interface AITelemetry { airplane:boolean; deviceStatus:string; deviceBackend:'heuristic'|'browser-model'|'native-model'; cloudStatus:string; cloudConfigured:boolean; lastLatencyMs:number; tacticCount:number; cloudCalls:number; lastCallout:string; doctrineName:string; lastError:string; modelReady:boolean }
-export interface HybridAI { telemetry:AITelemetry; initialize:()=>Promise<void>; prepare:()=>Promise<void>; tick:(state:GameState)=>void; endRun:(trace:CombatTrace)=>Promise<Doctrine>; setAirplane:(enabled:boolean)=>void; dispose:()=>void }
+export interface HybridAI { telemetry:AITelemetry; initialize:()=>Promise<void>; prepare:()=>Promise<void>; tick:(state:GameState)=>void; endRun:(trace:CombatTrace)=>Promise<Doctrine>; setAirplane:(enabled:boolean)=>void; setSuspended:(enabled:boolean)=>void; dispose:()=>void }
 export interface UIActions { onStart:()=>void; onRetry:()=>void; onToggleAirplane:()=>void; onToggleAudio:()=>void; onEnableAI:()=>void; onPause:()=>void }
 export interface GameUI { input:GameInput; update:(state:GameState,ai:AITelemetry,perf:PerformanceStats)=>void; notice:(text:string)=>void; destroy:()=>void }
-export interface GameAudio { unlock:()=>Promise<void>; event:EventHandler; update:(state:GameState)=>void; setMuted:(muted:boolean)=>void; dispose:()=>void }
+export interface GameAudio { unlock:()=>Promise<void>; resumeIfUnlocked:()=>Promise<void>; event:EventHandler; update:(state:GameState)=>void; setMuted:(muted:boolean)=>void; dispose:()=>void }

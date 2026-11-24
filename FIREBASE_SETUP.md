@@ -20,11 +20,13 @@ Use a private development bootstrap to set `self.FIREBASE_APPCHECK_DEBUG_TOKEN =
 
 ## Browser on-device tactician
 
-Use **Prepare device model** in the Director drawer. This user gesture checks the actual Prompt API capability. If a model must download, complete preparation online before Airplane mode. The game does not invent a model version from the browser name.
+Use **Prepare device model** in the Director drawer before entering a duel or after it ends. Starting combat cancels unfinished preparation; an already-prepared device stays available. This user gesture checks the actual Prompt API capability. If a model must download, complete preparation online before Airplane mode. The game does not invent a model version from the browser name.
 
 With Firebase configuration, preparation uses `InferenceMode.ONLY_ON_DEVICE` and `initializeDeviceModel()`. Each response must report an on-device inference source. Without Firebase configuration, a supported native browser Prompt API can still provide local inference. Unsupported combinations retain the clearly labeled heuristic.
 
-Tactical inference has a 120 ms deadline and local fallback. That deadline is a model acceptance cutoff, not a guarantee of response time. A busy event loop can delay fallback application. The drawer shows the backend and latency of the applied decision. Model-ready state does not imply every decision came from the model.
+The raw browser path keeps an untouched session template when clone() is available. Its working conversational context is replaced after six submissions and at each run end. Older implementations without cloning replace only an already-installed model session between runs; once their six-prompt budget is exhausted, local rules cover the remainder of that duel. These boundaries prevent old-duel context from silently influencing a new fight.
+
+Combat observations are sampled at 4 Hz. A decision starts one simulation second into a duel and at most every 1.75 simulation seconds thereafter. The latency clock starts when that observation is submitted. Tactical inference has a 120 ms deadline and local fallback. That deadline is a model acceptance cutoff, not a guarantee of response time. A busy event loop can delay fallback application. The drawer shows the backend and latency of the applied decision. Model-ready state does not imply every decision came from the model.
 
 ## Offline demonstration
 
