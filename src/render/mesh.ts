@@ -1,5 +1,5 @@
 // Unit meshes occupy [-1, 1] in each dimension. Flat and round surfaces share one instanced pipeline.
-export const enum Shape { Box, Round, Taper, Ball, Roof, Hat, Blade, Peak, Drop, Count }
+export const enum Shape { Box, Round, Taper, Ball, Roof, Hat, Blade, Peak, Drop, Silk, Sword, Foliage, Count }
 export function geometry(shape:Shape) {
   const a:number[]=[];
   type V=[number,number,number];
@@ -10,7 +10,21 @@ export function geometry(shape:Shape) {
     for(const v of [p,q,r]) a.push(...v,...(smooth?v:[nx/len,ny/len,nz/len]));
   }
   const quad=(p:V,q:V,r:V,s:V)=>{tri(p,q,r);tri(p,r,s);};
-  if(shape===Shape.Roof) {
+  if(shape===Shape.Sword) {
+    // Forged cutting edge with gentle sori and a distinct pointed kissaki.
+    const sections=[[-1,.3,1],[-.2,.14,.95],[.65,-.13,.82],[.86,-.25,.8],[1,-.62,.025]];
+    for(let i=1;i<sections.length;i++) {
+      const ring=(v:number[])=>{const [y,x,r]=v;return [[x-r,y,0],[x,y,.49*r],[x+r,y,.04],[x,y,-.49*r]] as V[];};
+      const a=ring(sections[i-1]!),b=ring(sections[i]!);
+      for(let j=0;j<4;j++)quad(a[j]!,b[j]!,b[(j+1)%4]!,a[(j+1)%4]!);
+    }
+  }else if(shape===Shape.Silk) {
+    for(let j=0;j<8;j++) {
+      const p=(v:number,t:number):V=>[v*(.90+.1*Math.sin(t*8))+.18*Math.sin(t*6),1-2*t,.19*Math.cos(t*5+v*.75)+t*t*.52];
+      const t=j/8,u=(j+1)/8;
+      quad(p(-1,t),p(-1,u),p(1,u),p(1,t));
+    }
+  }else if(shape===Shape.Roof) {
     // Concave temple eaves lift at their four corners, capped by a long ridge.
     function surface(x:number,v:number,sign:number):V {
       const t=Math.abs(x);
@@ -26,16 +40,16 @@ export function geometry(shape:Shape) {
       const pu=surface(side,0,-1),pv=surface(side,0,1),q=surface(side,1,-1),r=surface(side,1,1);
       quad(pu,pv,r,q);
     }
-  } else if(shape===Shape.Ball || shape===Shape.Peak) {
-    const n=shape===Shape.Peak?13:12,m=shape===Shape.Peak?5:8;
+  } else if(shape===Shape.Ball || shape===Shape.Peak || shape===Shape.Foliage) {
+    const n=shape===Shape.Foliage?9:shape===Shape.Peak?13:12,m=shape===Shape.Foliage?4:shape===Shape.Peak?5:8;
     function point(i:number,j:number):V {
       const lon=i/n*Math.PI*2, lat=j/m*Math.PI-Math.PI/2;
-      const k=shape===Shape.Peak?1+.19*Math.sin(lon*3+lat*4)+.12*Math.cos(lon*5-lat):1;
+      const k=shape===Shape.Foliage?1+.085*Math.cos(lon*3+lat*2):shape===Shape.Peak?1+.19*Math.sin(lon*3+lat*4)+.12*Math.cos(lon*5-lat):1;
       return [k*Math.cos(lat)*Math.cos(lon),k*Math.sin(lat),k*Math.cos(lat)*Math.sin(lon)];
     }
     for(let i=0;i<n;i++) for(let j=0;j<m;j++) {
       const p=point(i,j),q=point(i+1,j),r=point(i+1,j+1),s=point(i,j+1);
-      tri(p,s,q,shape===Shape.Ball);tri(q,s,r,shape===Shape.Ball);
+      if(j>0)tri(p,s,q,shape!==Shape.Peak);if(j<m-1)tri(q,s,r,shape!==Shape.Peak);
     }
   } else {
     const n=shape===Shape.Box||shape===Shape.Blade?4:shape===Shape.Drop?3:16;
@@ -50,5 +64,12 @@ export function geometry(shape:Shape) {
       quad(q,p,s,r); tri(r,s,[0,1,0]);tri(q,p,[0,-1,0]);
     }
   }
-  return new Float32Array(a);
+  const points:number[]=[],indices:number[]=[],seen=new Map<string,number>();
+  for(let i=0;i<a.length;i+=6){
+    const key=a.slice(i,i+6).map(v=>Math.round(v*1e6)).join(",");
+    let index=seen.get(key);
+    if(index===undefined){index=points.length/6;seen.set(key,index);for(let j=0;j<6;j++)points.push(a[i+j]!);}
+    indices.push(index);
+  }
+  return {vertices:new Float32Array(points),indices:new Uint16Array(indices)};
 }

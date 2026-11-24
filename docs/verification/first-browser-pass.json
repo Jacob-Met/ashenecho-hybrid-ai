@@ -1,0 +1,260 @@
+{
+  "status": "passed",
+  "failure": null,
+  "stage": "captured 08-mobile-duel",
+  "mode": "mobile",
+  "url": "http://127.0.0.1:4187",
+  "browserVersion": "158.0.8127.0",
+  "executablePath": "/workspace/ashenecho/tmp/chromium",
+  "captures": [
+    {
+      "name": "01-title",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "02-courtyard",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "03-deflection",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "04-fallen",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "05-director",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "06-victory",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "07-mobile-title",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "08-mobile-duel",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "modes": [
+    {
+      "mode": "online",
+      "playViewport": {
+        "width": 960,
+        "height": 540
+      },
+      "parries": 4,
+      "controls": {
+        "drawerEscape": true,
+        "pauseFrozeTime": true,
+        "resume": true,
+        "keyboardMovement": true
+      },
+      "deathTrace": {
+        "run": 1,
+        "duration": 8.766666666666682,
+        "outcome": "death",
+        "attacks": 0,
+        "parries": 1,
+        "parryAttempts": 1,
+        "dodges": 0,
+        "blocks": 0,
+        "hitsTaken": 4,
+        "damageDealt": 0,
+        "dodgeLeft": 0,
+        "dodgeRight": 0,
+        "greedyChains": 0,
+        "parryHistogram": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "doctrineAtTitle": {
+        "id": "first-bell",
+        "name": "The First Bell",
+        "lore": "Listen to the space between the bells.",
+        "aggression": 1,
+        "feintChance": 0,
+        "comboLength": 2,
+        "weather": 0.6,
+        "hazard": 0,
+        "weights": {
+          "slash": 0.5,
+          "thrust": 0.3,
+          "sweep": 0.2
+        },
+        "source": "local"
+      },
+      "doctrineAtRetry": {
+        "id": "local-3-2",
+        "name": "Broken Cadence",
+        "lore": "The temple keeps the silence between your perfect strokes.",
+        "aggression": 0.47000000000000003,
+        "feintChance": 0.48,
+        "comboLength": 3,
+        "weather": 0.56,
+        "hazard": 0.24,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "retry": {
+        "elapsedMs": 0.900000000372529,
+        "phase": "combat",
+        "run": 2
+      },
+      "perf": {
+        "fps": 3.225806451612903,
+        "frameMs": 310,
+        "cpuMs": 0.9600000005215407,
+        "cpuP95": 5.400000000372529,
+        "frameP95": 1283.2000000000044,
+        "drawCalls": 15,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "samples": 382,
+        "errors": 0,
+        "triangles": 82511,
+        "width": 704,
+        "height": 396
+      },
+      "ai": {
+        "airplane": false,
+        "deviceStatus": "Local heuristic",
+        "deviceBackend": "heuristic",
+        "cloudStatus": "Local director · no Firebase config",
+        "cloudConfigured": false,
+        "lastLatencyMs": 0,
+        "tacticCount": 8,
+        "cloudCalls": 0,
+        "lastCallout": "Hear the still bell",
+        "doctrineName": "Broken Cadence",
+        "lastError": "",
+        "modelReady": false
+      },
+      "online": true,
+      "cpuTargetMet": false,
+      "frameTargetMet": false
+    },
+    {
+      "mode": "airplane + browser offline",
+      "playViewport": {
+        "width": 960,
+        "height": 540
+      },
+      "parries": 4,
+      "deathTrace": {
+        "run": 1,
+        "duration": 8.766666666666682,
+        "outcome": "death",
+        "attacks": 0,
+        "parries": 1,
+        "parryAttempts": 1,
+        "dodges": 0,
+        "blocks": 0,
+        "hitsTaken": 4,
+        "damageDealt": 0,
+        "dodgeLeft": 0,
+        "dodgeRight": 0,
+        "greedyChains": 0,
+        "parryHistogram": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "doctrineAtTitle": {
+        "id": "first-bell",
+        "name": "The First Bell",
+        "lore": "Listen to the space between the bells.",
+        "aggression": 1,
+        "feintChance": 0,
+        "comboLength": 2,
+        "weather": 0.6,
+        "hazard": 0,
+        "weights": {
+          "slash": 0.5,
+          "thrust": 0.3,
+          "sweep": 0.2
+        },
+        "source": "local"
+      },
+      "doctrineAtRetry": {
+        "id": "local-3-2",
+        "name": "Broken Cadence",
+        "lore": "The temple keeps the silence between your perfect strokes.",
+        "aggression": 0.47000000000000003,
+        "feintChance": 0.48,
+        "comboLength": 3,
+        "weather": 0.56,
+        "hazard": 0.24,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "retry": {
+        "elapsedMs": 0.6999999992549419,
+        "phase": "combat",
+        "run": 2
+      },
+      "perf": {
+        "fps": 3.2433309008351885,
+        "frameMs": 308.3249999999971,
+        "cpuMs": 1.0249999999068677,
+        "cpuP95": 2.5,
+        "frameP95": 1116.5999999999985,
+        "drawCalls": 24,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "samples": 307,
+        "errors": 0,
+        "triangles": 82511,
+        "width": 704,
+        "height": 396
+      },
+      "ai": {
+        "airplane": true,
+        "deviceStatus": "Local heuristic",
+        "deviceBackend": "heuristic",
+        "cloudStatus": "Airplane · local director",
+        "cloudConfigured": false,
+        "lastLatencyMs": 0.09999999962747097,
+        "tacticCount": 9,
+        "cloudCalls": 0,
+        "lastCallout": "Hear the still bell",
+        "doctrineName": "Broken Cadence",
+        "lastError": "",
+        "modelReady": false
+      },
+      "online": false,
+      "cpuTargetMet": true,
+      "frameTargetMet": false
+    }
+  ],
+  "mobile": {
+    "touchAttack": 1
+  },
+  "errors": [],
+  "requestedRenderer": "ANGLE SwiftShader (software)"
+}

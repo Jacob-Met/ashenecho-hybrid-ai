@@ -60,7 +60,7 @@ test('dodge is an edge trigger and a held guard persists across fixed ticks',()=
   input.dodge=true;input.moveX=-1;
   g.step(step,input);
   expect(input.dodge).toBe(false);
-  expect(g.state.player.invulnerable).toBeCloseTo(.25);
+  expect(g.state.player.invulnerable).toBeCloseTo(.25-step);
   expect(g.state.trace.dodgeLeft).toBe(1);
   input.moveX=0;input.block=true;
   for(let i=0;i<480&&g.state.trace.blocks===0;i++)g.step(step,input);

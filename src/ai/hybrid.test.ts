@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, spyOn, test } from 'bun:test';
 import type { CombatTrace, GameState, Tactic } from '../types';
 import { createHybridAI } from './index';
 import { localDoctrine, parseDoctrine, snapshotTrace } from './doctrine';
@@ -60,6 +60,7 @@ test('device deadline applies one heuristic and prevents overlapping model work'
   const seen:Tactic[]=[], ai=createHybridAI(t=>seen.push(t)), state=arena();
   await ai.prepare(); ai.tick(state); state.time=1; ai.tick(state); await Bun.sleep(150);
   expect(seen.map(t=>t.source)).toEqual(['heuristic']); expect(seen[0].callout.split(' ')).toHaveLength(4);
+  expect(seen[0].latencyMs).toBeGreaterThan(100); expect(ai.telemetry.lastLatencyMs).toBe(seen[0].latencyMs);
   state.time=3; ai.tick(state); expect(calls).toBe(1);
   resolve('punish'); await Bun.sleep(0);
   expect(seen.map(t=>t.source)).toEqual(['heuristic','heuristic']); ai.dispose();
@@ -77,4 +78,64 @@ test('configured airplane and immediate retry suppress all requests before dispa
   const env = JSON.stringify({FIREBASE_API_KEY:'test',FIREBASE_PROJECT_ID:'test',FIREBASE_APP_ID:'test'});
   const child = Bun.spawn([process.execPath,'--define',`__ASHENECHO_ENV__=${env}`,'--eval',source],{stdout:'pipe',stderr:'pipe'});
   expect(await child.exited).toBe(0);
+});
+
+test('late raw-browser preparation releases its session after disposal or airplane',async()=>{
+  for (const stop of ['dispose','airplane']) {
+    let start!:()=>void, complete!:(session:unknown)=>void, destroyed=0;
+    const started=new Promise<void>(r=>{start=r;});
+    Object.defineProperty(globalThis,'window',{configurable:true,value:{LanguageModel:{
+      availability:async()=>'available',create:()=>new Promise(r=>{complete=r;start();})
+    }}});
+    const ai=createHybridAI(()=>{}), pending=ai.prepare(); await started;
+    if (stop === 'dispose') ai.dispose(); else ai.setAirplane(true);
+    complete({destroy(){destroyed++;}}); await pending;
+    expect(destroyed).toBe(1); expect(ai.telemetry.modelReady).toBe(false);
+    ai.dispose(); expect(destroyed).toBe(1);
+  }
+});
+
+test('lost device capability releases the session and permits a fresh user-initiated preparation',async()=>{
+  let sessions=0, destroyed=0;
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{LanguageModel:{availability:async()=>'available',create:async()=>{
+    sessions++; return {destroy(){destroyed++;},prompt:async()=>{throw Error('Device unavailable');}};
+  }}}});
+  const ai=createHybridAI(()=>{}), state=arena(); await ai.prepare(); ai.tick(state); state.time=1; ai.tick(state);
+  await Bun.sleep(0); expect(ai.telemetry.modelReady).toBe(false); expect(ai.telemetry.deviceBackend).toBe('heuristic');
+  expect(destroyed).toBe(1); await ai.prepare(); expect(sessions).toBe(2); expect(ai.telemetry.modelReady).toBe(true);
+  ai.dispose(); expect(destroyed).toBe(2);
+});
+
+test('last three bounded traces survive reload and denied local storage falls back to memory',async()=>{
+  const {loadHistory}=await import('./history'); let saved='';
+  const localStorage={setItem(_key:string,value:string){saved=value;},getItem(){return saved;}};
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{localStorage}});
+  const ai=createHybridAI(()=>{}); ai.setAirplane(true);
+  for (let run=1;run<=5;run++) await ai.endRun({...trace(),run});
+  ai.dispose(); expect(loadHistory().map(t=>t.run)).toEqual([3,4,5]);
+  saved='{' ; expect(loadHistory()).toEqual([]);
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{get localStorage(){throw Error('Access denied');}}});
+  const other=createHybridAI(()=>{}); expect((await other.endRun(trace())).source).toBe('local'); other.dispose();
+});
+
+
+test('each applied decision measures from observation even if a promise beats an overdue timer',async()=>{
+  let clock=1000;
+  const timer=spyOn(performance,'now').mockImplementation(()=>clock);
+  try {
+    for (const [elapsed,fail] of [[120,false],[120.5,false],[47,true]] as const) {
+      bridge(async()=>{
+        clock+=elapsed;
+        if (fail) throw Error('Device busy');
+        return 'feint';
+      });
+      const seen:Tactic[]=[], ai=createHybridAI(t=>seen.push(t)), state=arena();
+      await ai.prepare(); ai.tick(state); state.time=1; ai.tick(state); await Bun.sleep(0);
+      const expected=fail || elapsed>120 ? 'heuristic' : 'native-model';
+      expect(seen).toHaveLength(1); expect(seen[0].source).toBe(expected);
+      expect(seen[0].latencyMs).toBe(elapsed); expect(ai.telemetry.lastLatencyMs).toBe(elapsed);
+      if (elapsed>120) expect(ai.telemetry.deviceStatus).toContain('deadline missed');
+      ai.dispose();
+    }
+  } finally {timer.mockRestore();}
 });

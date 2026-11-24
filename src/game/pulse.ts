@@ -8,7 +8,7 @@ export interface ArenaPulse {
   z: number;
   resolved: boolean;
 }
-export interface ArenaState extends GameState {arenaPulse?:ArenaPulse}
+export interface ArenaState extends GameState {arenaPulse?:ArenaPulse; feinting?:boolean}
 export function newPulse():ArenaPulse {
   return {phase:'quiet',time:4.5,radius:0,x:0,z:-6.45,resolved:false};
 }

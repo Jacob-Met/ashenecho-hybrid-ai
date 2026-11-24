@@ -1,23 +1,30 @@
 import type { AITelemetry, CombatTrace, Doctrine, GameState, HybridAI, Tactic } from '../types';
+import { loadHistory, rememberRun } from './history';
+import { allowBetweenRunRequests } from '../firebase/transport';
 import { configured } from '../firebase/config';
 import { localDoctrine, snapshotTrace } from './doctrine';
 import { prepareDevice, type Device } from './device';
 import { callouts, readTactic, tacticPrompt } from './tactic';
 
+const combatDeadlineMs = 120;
 const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 const errorText = (e:unknown) => e instanceof Error ? e.name === 'FirebaseError' ? 'Firebase service unavailable' : e.message.slice(0,100) : 'Service unavailable';
 
 export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
   const telemetry:AITelemetry = {airplane:false,deviceStatus:'Local heuristic',deviceBackend:'heuristic',cloudStatus:'Local director',cloudConfigured:configured,lastLatencyMs:0,tacticCount:0,cloudCalls:0,lastCallout:'',doctrineName:'',lastError:'',modelReady:false};
-  const recentRuns:CombatTrace[] = [];
-  let device:Device | undefined, preparation:AbortController | undefined, inference:AbortController | undefined, cloud:AbortController | undefined;
+  const recentRuns = loadHistory();
+  let device:Device | undefined, deviceLifetime:AbortController | undefined, preparation:AbortController | undefined, inference:AbortController | undefined, cloud:AbortController | undefined;
   let modelBusy = false, disposed = false, currentRun = -1, nextDecision = 0;
   let attacks = 0, parries = 0, blocks = 0, dodges = 0, greedy = 0;
   const status = () => telemetry.airplane ? 'Airplane · local director' : offline() ? 'Offline · local director' : configured ? 'Cloud director ready' : 'Local director · no Firebase config';
   const cancelCloud = () => {if (cloud) {cloud.abort(); cloud = undefined; telemetry.cloudStatus = status();}};
   const cancelInference = () => {inference?.abort(); inference = undefined;};
-  const emit = (kind:Tactic['kind'],source:Tactic['source'],start:number) => {
-    const tactic:Tactic = {kind,source,callout:callouts[kind],latencyMs:performance.now()-start};
+  function releaseDevice() {
+    deviceLifetime?.abort(); deviceLifetime = undefined;
+    device?.dispose(); device = undefined; telemetry.modelReady = false;
+  }
+  const emit = (kind:Tactic['kind'],source:Tactic['source'],latencyMs:number) => {
+    const tactic:Tactic = {kind,source,callout:callouts[kind],latencyMs};
     telemetry.deviceBackend = source; telemetry.lastLatencyMs = tactic.latencyMs;
     telemetry.lastCallout = tactic.callout; telemetry.tacticCount++; onTactic(tactic);
   };
@@ -35,25 +42,30 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
     const a = t.attacks-attacks, p = t.parryAttempts-parries, b = t.blocks-blocks, d = t.dodges-dodges, g = t.greedyChains-greedy;
     attacks = t.attacks; parries = t.parryAttempts; blocks = t.blocks; dodges = t.dodges; greedy = t.greedyChains;
     const heuristic = ():Tactic['kind'] => b >= 2 ? 'break-guard' : g > 0 || a >= 3 ? 'punish' : d >= 2 || p >= 2 ? 'feint' : 'wait';
-    if (!device || modelBusy) {emit(heuristic(),'heuristic',started); return;}
+    const applyRule = () => emit(heuristic(),'heuristic',performance.now()-started);
+    if (!device || modelBusy) {applyRule(); return;}
     const active = device;
     const controller = new AbortController(); inference = controller; modelBusy = true;
     const timeout = setTimeout(() => {if (inference === controller) {
       cancelInference();
       telemetry.deviceStatus = `${active.label} · deadline missed`;
-      if (state.phase === 'combat') {const ruleStart = performance.now(); emit(heuristic(),'heuristic',ruleStart);}
-    }},120);
+      if (state.phase === 'combat') applyRule();
+    }},combatDeadlineMs);
     void active.prompt(tacticPrompt(a,p,b,d,g),controller.signal).then(text=>{
       if (controller.signal.aborted || state.phase !== 'combat') return;
-      if (performance.now() - started > 120) {
+      const kind = readTactic(text);
+      const elapsed = performance.now() - started;
+      if (elapsed <= combatDeadlineMs) {
+        emit(kind,active.source,elapsed); telemetry.deviceStatus = active.label;
+      } else {
         telemetry.deviceStatus = `${active.label} · deadline missed`;
-        const ruleStart = performance.now(); emit(heuristic(),'heuristic',ruleStart); return;
+        applyRule();
       }
-      emit(readTactic(text),active.source,started); telemetry.deviceStatus = active.label;
     }).catch(e=>{
       if (controller.signal.aborted || state.phase !== 'combat') return;
       telemetry.lastError = errorText(e);
-      const ruleStart = performance.now(); emit(heuristic(),'heuristic',ruleStart);
+      releaseDevice(); telemetry.deviceStatus = 'Local heuristic · enable device to retry';
+      applyRule();
     }).finally(()=>{modelBusy = false; clearTimeout(timeout); if (inference === controller) inference = undefined;});
   }
   async function prepare() {
@@ -63,21 +75,23 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
     try {
       const next = await prepareDevice(()=>telemetry.airplane || offline(),controller.signal);
       if (controller.signal.aborted) {next.dispose(); return;}
-      device = next; telemetry.modelReady = true; telemetry.deviceStatus = next.label;
+      device = next; deviceLifetime = controller; telemetry.modelReady = true; telemetry.deviceStatus = next.label;
     } catch (e) {if (!controller.signal.aborted) telemetry.deviceStatus = `Local heuristic · ${errorText(e)}`;}
     finally {if (preparation === controller) preparation = undefined;}
   }
   async function endRun(original:CombatTrace):Promise<Doctrine> {
     cancelInference(); cancelCloud();
     const trace = snapshotTrace(original), fallback = localDoctrine(trace), previous = recentRuns.slice();
-    recentRuns.push(trace); if (recentRuns.length > 3) recentRuns.shift();
+    if (disposed) return fallback;
+    rememberRun(recentRuns,trace);
     telemetry.doctrineName = fallback.name;
-    if (disposed || telemetry.airplane || offline() || !configured) {telemetry.cloudStatus = status(); return fallback;}
+    if (telemetry.airplane || offline() || !configured) {telemetry.cloudStatus = status(); return fallback;}
     const controller = new AbortController(); cloud = controller;
     telemetry.cloudStatus = 'Reading run history';
     const timeout = setTimeout(()=>controller.abort('timeout'),9500);
     const aborted = new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(new Error('Director interrupted')),{once:true}));
     try {
+      allowBetweenRunRequests(controller.signal);
       const result = await Promise.race([aborted,import('../firebase/director').then(({requestDoctrine})=>requestDoctrine(trace,previous,controller.signal,()=>{
         telemetry.cloudCalls++; telemetry.cloudStatus = 'Cloud director thinking';
       },message=>{telemetry.lastError = message;}))]);
@@ -89,7 +103,11 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
         telemetry.lastError = controller.signal.reason === 'timeout' ? 'Cloud director timed out' : errorText(e);
       }
       return fallback;
-    } finally {clearTimeout(timeout); if (cloud === controller) cloud = undefined;}
+    } finally {
+      clearTimeout(timeout);
+      // Keep completed-run background writes inside this boundary until retry, airplane, or disposal.
+      if (controller.signal.aborted && cloud === controller) cloud = undefined;
+    }
   }
   function setAirplane(enabled:boolean) {
     telemetry.airplane = enabled;
@@ -97,6 +115,6 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
     telemetry.cloudStatus = status();
   }
   return {telemetry,tick,endRun,setAirplane,prepare,initialize:async()=>{telemetry.cloudStatus = status();},dispose:()=>{
-    disposed = true; preparation?.abort(); cancelCloud(); cancelInference(); device?.dispose(); device = undefined;
+    disposed = true; preparation?.abort(); cancelCloud(); cancelInference(); releaseDevice(); telemetry.deviceStatus = 'Local heuristic';
   }};
 }

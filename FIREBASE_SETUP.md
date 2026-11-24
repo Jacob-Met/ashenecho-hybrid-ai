@@ -24,11 +24,11 @@ Use **Prepare device model** in the Director drawer. This user gesture checks th
 
 With Firebase configuration, preparation uses `InferenceMode.ONLY_ON_DEVICE` and `initializeDeviceModel()`. Each response must report an on-device inference source. Without Firebase configuration, a supported native browser Prompt API can still provide local inference. Unsupported combinations retain the clearly labeled heuristic.
 
-Tactical inference has a 120 ms deadline and local fallback. That deadline is a responsiveness bound, not proof that the model completed in under 120 ms. The drawer shows the backend and latency of the applied decision. Model-ready state does not imply every decision came from the model.
+Tactical inference has a 120 ms deadline and local fallback. That deadline is a model acceptance cutoff, not a guarantee of response time. A busy event loop can delay fallback application. The drawer shows the backend and latency of the applied decision. Model-ready state does not imply every decision came from the model.
 
 ## Offline demonstration
 
-Open the built game once and wait for service worker installation. Prepare the device model if supported. Activate the Director drawer's Airplane mode, disable actual connectivity, reload the cached game, and play. No cloud request should start. Local rules remain available even without a downloaded model.
+Open the built game once and wait for service worker installation. Prepare the device model if supported. Activate the Director drawer's Airplane mode, disable actual connectivity, reload the cached game, and play. No cloud request should start. After reload, re-enable the in-game switch and press Prepare device model again for installed-model inference. These controls reset per session. Local rules remain available even without a downloaded model.
 
 A fresh, uncached web URL cannot download itself without connectivity. Native iOS bundles include the web assets. A browser offline toggle is not a substitute for physical-device airplane-mode evidence.
 
@@ -39,3 +39,7 @@ See `ios/README.md` for the pinned Firebase package, WKWebView bridge, bundled a
 ## Release evidence
 
 `bun run verify` records backend, renderer, JavaScript CPU timings, actual offline state, retry latency and combat outcomes. Without project credentials it validates local fallback only. Cloud generation, Firestore permissions, App Check enforcement and device-model latency also need proof against a configured project and supported device before submission.
+
+## Combat data
+
+Up to three recent bounded combat traces are retained in localStorage, including offline runs. A later configured online director request can include this history. A failed cloud generation can still save its trace with a local-source doctrine to the authenticated user’s Firestore collection. Clear this origin’s site data to remove the local journal. Native WKWebView cloud requests use the web App Check setup, whose live device attestation remains unverified.

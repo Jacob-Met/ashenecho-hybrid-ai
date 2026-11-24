@@ -51,3 +51,13 @@ The real Firebase AI Logic adapter and native bridge are optional. Without confi
 - `scripts`: Bun-only build and static server.
 
 The original SPEC.md and Apache-2.0 LICENSE are retained. No external images, fonts, game assets, or runtime framework are required.
+
+## Development build evidence
+
+The first integrated browser gate completed both online and real browser-offline playthroughs: timed parry, death, instant retry, posture break and deathblow. Pause/resume, keyboard movement, mobile touch, and cached offline reload also passed, with zero console/WebGL errors. See [the measured report](docs/verification/first-browser-pass.json).
+
+That run used Chromium 158 and SwiftShader at a 704×396 internal framebuffer. Desktop screenshots are 1920×1080, including native-resolution UI. JavaScript CPU p95 measured 5.4 ms online and 2.5 ms offline; software frame cadence missed the 60 FPS target. These are environment-limited development measurements, not hardware or iOS certification.
+
+The browser CI workflow is available by manual dispatch. Its first GitHub-hosted attempt failed before a runner was allocated, without executing any steps. Local verification uses the normal packaged headless-shell binary when installed; `CHROMIUM_PATH` can select another supported Chromium executable.
+
+`bun run package` creates a small prebuilt web ZIP with local launchers and the license. The ZIP requires Bun to serve its files but needs no dependency installation. Open the source Xcode project separately for native iOS development.

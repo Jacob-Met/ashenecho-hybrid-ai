@@ -4,8 +4,11 @@ import UniformTypeIdentifiers
 
 @MainActor
 struct ArenaView: UIViewRepresentable {
-    final class Coordinator: NSObject, WKURLSchemeHandler, WKNavigationDelegate {
-        let ai = Tactician()
+    let hasFirebase: Bool
+
+    @MainActor final class Coordinator: NSObject, WKURLSchemeHandler, WKNavigationDelegate {
+        let ai: Tactician
+        init(hasFirebase: Bool) { ai = Tactician(hasFirebase: hasFirebase) }
         // The app only serves files copied into its read-only web bundle.
         func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
             guard let url = task.request.url, url.host == "game",
@@ -39,7 +42,7 @@ struct ArenaView: UIViewRepresentable {
             decisionHandler(url?.scheme == "ashenecho" && url?.host == "game" ? .allow : .cancel)
         }
     }
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator { Coordinator(hasFirebase: hasFirebase) }
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true

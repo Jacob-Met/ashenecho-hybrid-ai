@@ -3,13 +3,21 @@ import FirebaseCore
 
 @main
 struct AshenEchoApp: App {
+    private let hasFirebase: Bool
+
     init() {
-        if Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist") != nil {
-            FirebaseApp.configure()
+        if let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
+           let options = FirebaseOptions(contentsOfFile: path),
+           let key = options.apiKey, !key.isEmpty,
+           let project = options.projectID, !project.isEmpty {
+            FirebaseApp.configure(options: options)
+            hasFirebase = true
+        } else {
+            hasFirebase = false
         }
     }
 
     var body: some Scene {
-        WindowGroup { ArenaView().ignoresSafeArea().persistentSystemOverlays(.hidden) }
+        WindowGroup { ArenaView(hasFirebase: hasFirebase).ignoresSafeArea().persistentSystemOverlays(.hidden) }
     }
 }

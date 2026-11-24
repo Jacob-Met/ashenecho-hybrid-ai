@@ -1,14 +1,12 @@
-import FirebaseCore
-#if canImport(FirebaseAILogic)
 import FirebaseAILogic
-#else
-import FirebaseAI
-#endif
 import FoundationModels
 import WebKit
 
 @MainActor
 final class Tactician: NSObject, WKScriptMessageHandlerWithReply {
+    private let hasFirebase: Bool
+    init(hasFirebase: Bool) { self.hasFirebase = hasFirebase }
+
     private var task: Task<String, Error>?
     private var generation = 0
 
@@ -29,7 +27,8 @@ final class Tactician: NSObject, WKScriptMessageHandlerWithReply {
               let body = message.body as? [String: Any], let action = body["action"] as? String else {
             replyHandler(nil, "Untrusted frame"); return
         }
-        let available = FoundationModels.SystemLanguageModel.default.isAvailable
+        let available = hasFirebase ? FirebaseAI.SystemLanguageModel.default.isAvailable
+                                    : FoundationModels.SystemLanguageModel.default.isAvailable
         switch action {
         case "availability": replyHandler(available, nil)
         case "cancel":
@@ -42,15 +41,20 @@ final class Tactician: NSObject, WKScriptMessageHandlerWithReply {
             generation += 1
             let current = generation
             let inference = Task { () throws -> String in
-                if FirebaseApp.app() != nil {
+                try Task.checkCancellation()
+                if hasFirebase {
                     let model = FirebaseAI.SystemLanguageModel.default
                     let ai = FirebaseAI.firebaseAI(backend: .googleAI())
                     let session = ai.generativeModelSession(model: model)
-                    return try await session.respond(to: prompt).content
+                    let decision = try await session.respond(to: prompt).content
+                    try Task.checkCancellation()
+                    return decision
                 }
                 let model = FoundationModels.SystemLanguageModel.default
                 let session = FoundationModels.LanguageModelSession(model: model)
-                return try await session.respond(to: prompt).content
+                let decision = try await session.respond(to: prompt).content
+                try Task.checkCancellation()
+                return decision
             }
             task = inference
             Task {

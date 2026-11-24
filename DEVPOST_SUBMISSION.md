@@ -17,11 +17,11 @@ A device-model fallback is not model inference. Software-rendered Chromium is no
 
 **0:15–0:35 · Combat.** Show one failed parry, then a perfect parry with steel impact, hitstop, and posture damage. Dodge a sweep, punish recovery, reveal the deathblow opening.
 
-**0:35–0:55 · Immediate adaptation.** Deliberately repeat a habit. Show the boss response and four-word callout. Briefly open the telemetry drawer; show the actual backend and observed inference latency. Only call this model inference when the model backend is confirmed active.
+**0:35–0:55 · Immediate adaptation.** Deliberately repeat a habit. Show the boss response and four-word callout. Briefly open the telemetry drawer; show the actual backend and measured applied-decision latency. Only call this model inference when the model backend is confirmed active.
 
 **0:55–1:15 · Airplane mode.** Turn off connectivity on the physical device. Continue the duel. Keep the frame counter and tactic backend visible for a short interval. State whether the demonstration uses a downloaded model or local rules.
 
-**1:15–1:40 · Cloud nemesis.** Restore connectivity after the run. Show the structured trace and real Firebase AI Logic result. The next encounter changes doctrine, attack distribution, and atmosphere. The cloud never decides an active combat frame.
+**1:15–1:40 · Cloud nemesis.** Restore connectivity and disable in-game Airplane mode before the finishing blow, then complete the run. Show the structured trace from the debug snapshot or authenticated Firestore record and the real Firebase AI Logic result. The next encounter changes doctrine, attack distribution, and atmosphere. The cloud never decides an active combat frame.
 
 **1:40–1:55 · Native and web.** Cut between the iOS wrapper and browser build. Show touch controls, then the narrow phone HUD. Avoid implying native proof from desktop browser emulation.
 

@@ -26,10 +26,13 @@ export async function prepareDevice(airplane:()=>boolean, signal:AbortSignal):Pr
   if (configured) {
     const [{gameAI},{getGenerativeModel,InferenceMode,InferenceSource}] = await Promise.all([import('../firebase/app'),import('firebase/ai')]);
     signal.throwIfAborted();
+    if ((window as DeviceWindow).LanguageModel !== LanguageModel) throw new Error('Browser model changed');
     if (airplane() && status !== 'available') throw new Error('Model download paused');
-    const model = getGenerativeModel(gameAI(), {mode:InferenceMode.ONLY_ON_DEVICE,onDeviceParams:{createOptions:{...textOptions,signal}}});
+    const model = getGenerativeModel(gameAI(true), {mode:InferenceMode.ONLY_ON_DEVICE,onDeviceParams:{createOptions:{...textOptions,signal}}});
     await model.initializeDeviceModel();
     return {source:'browser-model',label:'Chrome on-device · Firebase AI Logic',dispose:()=>{},prompt:async (prompt,signal)=>{
+      if ((window as DeviceWindow).LanguageModel !== LanguageModel || await LanguageModel.availability(textOptions) !== 'available') throw new Error('Device model unavailable');
+      signal.throwIfAborted();
       const result = await model.generateContent(prompt,{signal});
       if (result.response.inferenceSource !== InferenceSource.ON_DEVICE) throw new Error('Unexpected inference source');
       return result.response.text();

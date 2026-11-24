@@ -2,7 +2,7 @@ import type {GameState, Renderer} from '../types';
 import type {ArenaState} from "../game/pulse";
 import {Shape as S,geometry} from './mesh';
 import {actors,courtyard,type Place} from './scene';
-import {vert,frag,skyVert,skyFrag} from './shaders';
+import {vert,frag,skyVert,skyFrag,glowFrag,compositeFrag} from './shaders';
 
 function view(out:Float32Array, ex:number,ey:number,ez:number,tx:number,ty:number,tz:number,aspect:number,ortho=false) {
   let zx=ex-tx,zy=ey-ty,zz=ez-tz;
@@ -32,100 +32,160 @@ export function createRenderer(canvas:HTMLCanvasElement):Renderer {
   }
   const scene=program(vert,frag),sky=program(skyVert,skyFrag),depth=program(vert,`#version 300 es
 precision highp float;void main(){}`);
+  const glowProgram=program(skyVert,glowFrag),composite=program(skyVert,compositeFrag);
+  const glowSampler=gl.getUniformLocation(composite,"glowTex");
   const vp=gl.getUniformLocation(scene,'vp'),light=gl.getUniformLocation(scene,'light'),eye=gl.getUniformLocation(scene,'eye'),clock=gl.getUniformLocation(scene,'clock');
-  const bell=gl.getUniformLocation(scene,'bell');
+  const weather=gl.getUniformLocation(scene,'weather');
+  const bell=gl.getUniformLocation(scene,'bell'),fighters=gl.getUniformLocation(scene,'fighters');
   const depthVP=gl.getUniformLocation(depth,'vp'),skyAspect=gl.getUniformLocation(sky,'aspect');
   const camera=new Float32Array(16),lightMat=new Float32Array(16);
   view(lightMat,-17,25,-16,0,0,-4,1,true);
   const debug=gl.getExtension('WEBGL_debug_renderer_info');
   const renderer=String(debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
   const software=/swiftshader|llvmpipe/i.test(renderer);
+  const shadowSize=software?384:768, shadowPeriod=software?6:3;
+  gl.useProgram(scene);gl.uniformMatrix4fv(light,false,lightMat);gl.uniform1f(gl.getUniformLocation(scene,"shadowTexel"),1/shadowSize);
+  gl.useProgram(composite);gl.uniform1i(glowSampler,1);
+  gl.useProgram(depth);gl.uniformMatrix4fv(depthVP,false,lightMat);
   const stats={drawCalls:0,triangles:0,renderer,width:0,height:0,errorCount:0};
   function batch(shape:S){
-    const geom=geometry(shape),vao=gpu.createVertexArray()!,mesh=gpu.createBuffer()!,instances=gpu.createBuffer()!;
-    gpu.bindVertexArray(vao);gpu.bindBuffer(gpu.ARRAY_BUFFER,mesh);gpu.bufferData(gpu.ARRAY_BUFFER,geom,gpu.STATIC_DRAW);
-    for(let i=0;i<2;i++){gpu.enableVertexAttribArray(i);gpu.vertexAttribPointer(i,3,gpu.FLOAT,false,24,i*12);}
+    const geom=geometry(shape),mesh=gpu.createBuffer()!,index=gpu.createBuffer()!;
     const data=new Float32Array(16*2048);
-    gpu.bindBuffer(gpu.ARRAY_BUFFER,instances);gpu.bufferData(gpu.ARRAY_BUFFER,data.byteLength,gpu.DYNAMIC_DRAW);
-    for(let i=0;i<4;i++){gpu.enableVertexAttribArray(i+2);gpu.vertexAttribPointer(i+2,4,gpu.FLOAT,false,64,i*16);gpu.vertexAttribDivisor(i+2,1);}
-    return {vao,mesh,instances,data,count:0,fixed:0,vertices:geom.length/6};
+    gpu.bindVertexArray(null);
+    gpu.bindBuffer(gpu.ARRAY_BUFFER,mesh);gpu.bufferData(gpu.ARRAY_BUFFER,geom.vertices,gpu.STATIC_DRAW);
+    gpu.bindBuffer(gpu.ELEMENT_ARRAY_BUFFER,index);gpu.bufferData(gpu.ELEMENT_ARRAY_BUFFER,geom.indices,gpu.STATIC_DRAW);
+    const staticOnly=shape===S.Box||shape===S.Peak||shape===S.Foliage||shape===S.Roof;
+    const vaos:WebGLVertexArrayObject[]=[],streams:WebGLBuffer[]=[];
+    // Updating a region still referenced by queued draws can stall the driver.
+    // Keep static mesh data shared and rotate instance storage for moving geometry.
+    for(let j=0;j<(staticOnly?1:3);j++){
+      const vao=gpu.createVertexArray()!,instances=gpu.createBuffer()!;
+      gpu.bindVertexArray(vao);gpu.bindBuffer(gpu.ARRAY_BUFFER,mesh);gpu.bindBuffer(gpu.ELEMENT_ARRAY_BUFFER,index);
+      for(let i=0;i<2;i++){gpu.enableVertexAttribArray(i);gpu.vertexAttribPointer(i,3,gpu.FLOAT,false,24,i*12);}
+      gpu.bindBuffer(gpu.ARRAY_BUFFER,instances);
+      for(let i=0;i<4;i++){gpu.enableVertexAttribArray(i+2);gpu.vertexAttribPointer(i+2,4,gpu.FLOAT,false,64,i*16);gpu.vertexAttribDivisor(i+2,1);}
+      vaos.push(vao);streams.push(instances);
+    }
+    return {vaos,streams,mesh,index,data,count:0,fixed:0,vertices:geom.indices.length};
   }
   const batches=Array.from({length:S.Count},(_,i)=>batch(i));
+  let previousYaw=NaN,cy=1,sy=0;
   const place:Place=(s,x,y,z,w,h,d,color,m=0,yaw=0,lean=0,pitch=0)=>{
     const mesh=batches[s]!,a=mesh.data,i=mesh.count++*16;
-    const cy=Math.cos(yaw),sy=Math.sin(yaw),cl=Math.cos(lean),sl=Math.sin(lean),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    if(yaw!==previousYaw){cy=Math.cos(yaw);sy=Math.sin(yaw);previousYaw=yaw;}
+    const cl=lean===0?1:Math.cos(lean),sl=lean===0?0:Math.sin(lean);
+    const cp=pitch===0?1:Math.cos(pitch),sp=pitch===0?0:Math.sin(pitch);
     a[i]=cy*cl*w;a[i+1]=sl*w;a[i+2]=-sy*cl*w;a[i+3]=x;
     a[i+4]=(-cy*sl*cp+sy*sp)*h;a[i+5]=cl*cp*h;a[i+6]=(sy*sl*cp+cy*sp)*h;a[i+7]=y;
     a[i+8]=(cy*sl*sp+sy*cp)*d;a[i+9]=-cl*sp*d;a[i+10]=(-sy*sl*sp+cy*cp)*d;a[i+11]=z;
     a[i+12]=(color>>>16)/255;a[i+13]=(color>>8&255)/255;a[i+14]=(color&255)/255;a[i+15]=m;
   };
   courtyard(place);
-  for(const b of batches){b.fixed=b.count;gl.bindBuffer(gl.ARRAY_BUFFER,b.instances);if(b.count)gl.bufferSubData(gl.ARRAY_BUFFER,0,b.data,0,b.count*16);}
+  // Weather seeds share the fixed instance region. The vertex shader animates them.
+  for(let i=0;i<124;i++)place(S.Drop,(i*.618033)%1,(i*.43735)%1,(i*.38113%1)*24-17,.009,.13,.009,0xadb9b8,-1-i/128,0,-.19);
+  for(let i=0;i<22;i++)place(S.Drop,i*4.32,i*.427,Math.cos(i*7.16)*8,.018,.032,.015,0xff9b53,-3);
+  for(const b of batches){
+    b.fixed=b.count;
+    const dynamic=b.streams.length>1,bytes=(b.fixed+(dynamic?256:0))*64;
+    for(const stream of b.streams){
+      gl.bindBuffer(gl.ARRAY_BUFFER,stream);gl.bufferData(gl.ARRAY_BUFFER,bytes,dynamic?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
+      if(b.fixed)gl.bufferSubData(gl.ARRAY_BUFFER,0,b.data,0,b.fixed*16);
+    }
+  }
   const drawActors=actors(place);
   const shadow=gl.createTexture()!,fb=gl.createFramebuffer()!;
-  gl.bindTexture(gl.TEXTURE_2D,shadow);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,768,768,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+  gl.bindTexture(gl.TEXTURE_2D,shadow);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,shadowSize,shadowSize,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shadow,0);
   gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('Shadow framebuffer incomplete');
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  function target(depthBuffer:boolean) {
+    const tex=gpu.createTexture()!,buffer=gpu.createFramebuffer()!;
+    gpu.bindTexture(gpu.TEXTURE_2D,tex);
+    gpu.texParameteri(gpu.TEXTURE_2D,gpu.TEXTURE_MIN_FILTER,gpu.LINEAR);gpu.texParameteri(gpu.TEXTURE_2D,gpu.TEXTURE_MAG_FILTER,gpu.LINEAR);
+    gpu.texParameteri(gpu.TEXTURE_2D,gpu.TEXTURE_WRAP_S,gpu.CLAMP_TO_EDGE);gpu.texParameteri(gpu.TEXTURE_2D,gpu.TEXTURE_WRAP_T,gpu.CLAMP_TO_EDGE);
+    gpu.bindFramebuffer(gpu.FRAMEBUFFER,buffer);gpu.framebufferTexture2D(gpu.FRAMEBUFFER,gpu.COLOR_ATTACHMENT0,gpu.TEXTURE_2D,tex,0);
+    const z=depthBuffer?gpu.createRenderbuffer():null;
+    if(z){gpu.bindRenderbuffer(gpu.RENDERBUFFER,z);gpu.framebufferRenderbuffer(gpu.FRAMEBUFFER,gpu.DEPTH_ATTACHMENT,gpu.RENDERBUFFER,z);}
+    return {tex,buffer,z,width:0,height:0};
+  }
+  const image=target(true),bloom=target(false);
+  function dimensions(rt:typeof image,w:number,h:number){
+    rt.width=w;rt.height=h;
+    gpu.bindTexture(gpu.TEXTURE_2D,rt.tex);gpu.texImage2D(gpu.TEXTURE_2D,0,gpu.RGBA8,w,h,0,gpu.RGBA,gpu.UNSIGNED_BYTE,null);
+    if(rt.z){gpu.bindRenderbuffer(gpu.RENDERBUFFER,rt.z);gpu.renderbufferStorage(gpu.RENDERBUFFER,gpu.DEPTH_COMPONENT24,w,h);}
+    gpu.bindFramebuffer(gpu.FRAMEBUFFER,rt.buffer);
+    if(gpu.checkFramebufferStatus(gpu.FRAMEBUFFER)!==gpu.FRAMEBUFFER_COMPLETE)throw new Error('Color framebuffer incomplete');
+  }
   function resize(){
     const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;
-    const ratio=Math.min(devicePixelRatio||1,1.65,(software?1050:1920)/Math.max(w,h));
-    canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));
+    const ratio=Math.min(devicePixelRatio||1,1.65,(software?704:1920)/Math.max(w,h));
+    const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
+    if(width===stats.width && height===stats.height)return;
+    canvas.width=width;canvas.height=height;
     stats.width=canvas.width;stats.height=canvas.height;
+    dimensions(image,canvas.width,canvas.height);dimensions(bloom,Math.max(1,Math.ceil(canvas.width/6)),Math.max(1,Math.ceil(canvas.height/6)));
+    gpu.bindFramebuffer(gpu.FRAMEBUFFER,null);
   }
   resize();
+  let streamIndex=0;
   function draw(isDepth:boolean){
     for(let i=0;i<batches.length;i++){const b=batches[i]!;
-      if(!b.count||isDepth&&(i===S.Drop||i===S.Peak))continue;
-      gpu.bindVertexArray(b.vao);gpu.drawArraysInstanced(gpu.TRIANGLES,0,b.vertices,b.count);stats.drawCalls++;stats.triangles+=b.vertices*b.count/3;
+      if(!b.count||isDepth&&(i===S.Drop||i===S.Peak||i===S.Foliage))continue;
+      gpu.bindVertexArray(b.vaos[b.vaos.length===1?0:streamIndex]!);gpu.drawElementsInstanced(gpu.TRIANGLES,b.vertices,gpu.UNSIGNED_SHORT,0,b.count);stats.drawCalls++;stats.triangles+=b.vertices*b.count/3;
     }
   }
   let elapsed=0,frame=0;
   function render(st:GameState,dt:number){
-    elapsed+=Math.min(.1,dt);frame++;
+    elapsed+=Math.min(.1,dt);frame++;streamIndex=frame%3;
     const aspect=canvas.width/canvas.height,title=st.phase==='title',mobile=aspect<.95;
     const mx=(st.boss.x+st.player.x)*.5,mz=(st.boss.z+st.player.z)*.5;
     const orbit=title?Math.sin(elapsed*.10)*.62:0;
     const wide=mobile?Math.max(1,.84/aspect):1;
     const offset=title&&!mobile?-2.75:0;
     const shake=st.shake*.043*Math.sin(elapsed*103);
-    const ex=mx+offset+3.5*wide+orbit+shake,ey=(title?3.22:2.72)*wide,ez=mz+(title?7.65:6.0)*wide;
-    view(camera,ex,ey,ez,mx+offset, title?2.43:1.53,mz-.95,aspect);
-    for(const b of batches)b.count=b.fixed;
-    drawActors(st);
-    for(let i=0;i<90+st.doctrine.weather*34;i++){
-      const x=((i*.618033+elapsed*.014)%1)*22-11,z=((i*.38113)%1)*24-17;
-      const y=(1-((i*.43735+elapsed*.86)%1))*11;
-      place(S.Drop,x,y,z,.009,.13,.009,0xadb9b8,0,0,-.19);
-    }
-    for(let i=0;i<22;i++)place(S.Drop,Math.sin(i*4.32+elapsed*.21)*7,(i*.427+elapsed*.29)%3.7,Math.cos(i*7.16)*8,.018,.032,.015,0xff9b53,3);
+    const ex=mx+(title?4.65:3.85)*wide+orbit+shake,ey=(title?2.55:2.60)*wide,ez=mz+(title?8.8:6.65)*wide;
+    view(camera,ex,ey,ez,mx+offset, title?2.65:1.53,mz-.95,aspect);
+    for(let i=0;i<batches.length;i++){const b=batches[i]!;b.count=b.fixed;}
+    drawActors(st,Math.min(.1,Math.max(0,dt)));
     if(st.flash>.01)for(let i=0;i<38;i++){
       const r=(1-st.flash)*2+.1,theta=i*2.4,ex2=Math.sin(theta)*r,ez2=Math.cos(theta)*r;
       place(S.Drop,st.player.x*.55+st.boss.x*.45+ex2,1.68+Math.sin(i*4.353)*r,st.player.z*.55+st.boss.z*.45+ez2,.02,.12*st.flash+.02,.02,0xffba65,3,theta,0,i*2);
     }
-    for(const b of batches)if(b.count>b.fixed){gpu.bindBuffer(gpu.ARRAY_BUFFER,b.instances);gpu.bufferSubData(gpu.ARRAY_BUFFER,b.fixed*64,b.data,b.fixed*16,(b.count-b.fixed)*16);}
+    for(let i=0;i<batches.length;i++){const b=batches[i]!;if(b.count<=b.fixed)continue;gpu.bindBuffer(gpu.ARRAY_BUFFER,b.streams[streamIndex]!);gpu.bufferSubData(gpu.ARRAY_BUFFER,b.fixed*64,b.data,b.fixed*16,(b.count-b.fixed)*16);}
     stats.drawCalls=0;stats.triangles=0;
     gpu.enable(gpu.DEPTH_TEST);
-    if(frame%3===1 || st.flash>.8){
-      gpu.bindFramebuffer(gpu.FRAMEBUFFER,fb);gpu.viewport(0,0,768,768);gpu.clear(gpu.DEPTH_BUFFER_BIT);
-      gpu.useProgram(depth);gpu.uniformMatrix4fv(depthVP,false,lightMat);draw(true);
+    if(frame%shadowPeriod===1){
+      gpu.bindFramebuffer(gpu.FRAMEBUFFER,fb);gpu.viewport(0,0,shadowSize,shadowSize);gpu.clear(gpu.DEPTH_BUFFER_BIT);
+      gpu.useProgram(depth);draw(true);
     }
-    gpu.bindFramebuffer(gpu.FRAMEBUFFER,null);gpu.viewport(0,0,canvas.width,canvas.height);
+    gpu.bindFramebuffer(gpu.FRAMEBUFFER,image.buffer);gpu.viewport(0,0,canvas.width,canvas.height);
     gpu.clear(gpu.DEPTH_BUFFER_BIT);gpu.disable(gpu.DEPTH_TEST);gpu.useProgram(sky);gpu.uniform1f(skyAspect,aspect);
     gpu.bindVertexArray(null);gpu.drawArrays(gpu.TRIANGLES,0,3);stats.drawCalls++;
-    gpu.enable(gpu.DEPTH_TEST);gpu.useProgram(scene);gpu.uniformMatrix4fv(vp,false,camera);gpu.uniformMatrix4fv(light,false,lightMat);
+    gpu.enable(gpu.DEPTH_TEST);gpu.useProgram(scene);gpu.uniformMatrix4fv(vp,false,camera);gpu.uniform1f(weather,st.doctrine.weather);
+    gpu.uniform4f(fighters,st.player.x,st.player.z,st.boss.x,st.boss.z);
     gpu.uniform3f(eye,ex,ey,ez);gpu.uniform1f(clock,elapsed);
     const pulse=(st as ArenaState).arenaPulse, warning=pulse?.phase==="warning";
     gpu.uniform4f(bell,pulse?.x??0,pulse?.z??0,warning?.55+(1.15-pulse.time)*1.6:pulse?.radius??0,
       st.phase==="combat" && pulse?.phase!=="quiet" && pulse?(warning?.58+.35*Math.sin(elapsed*20):1):0);
     gpu.bindTexture(gpu.TEXTURE_2D,shadow);draw(false);
+    gpu.disable(gpu.DEPTH_TEST);gpu.bindVertexArray(null);gpu.activeTexture(gpu.TEXTURE0);
+    gpu.bindFramebuffer(gpu.FRAMEBUFFER,bloom.buffer);gpu.viewport(0,0,bloom.width,bloom.height);
+    gpu.bindTexture(gpu.TEXTURE_2D,image.tex);gpu.useProgram(glowProgram);gpu.drawArrays(gpu.TRIANGLES,0,3);
+    gpu.bindFramebuffer(gpu.FRAMEBUFFER,null);gpu.viewport(0,0,canvas.width,canvas.height);gpu.useProgram(composite);
+    gpu.activeTexture(gpu.TEXTURE1);gpu.bindTexture(gpu.TEXTURE_2D,bloom.tex);
+    gpu.drawArrays(gpu.TRIANGLES,0,3);gpu.activeTexture(gpu.TEXTURE0);stats.drawCalls+=2;stats.triangles+=3;
     if(frame===1 || frame%180===0)if(gpu.getError()!==gpu.NO_ERROR)stats.errorCount++;
   }
   return {stats,render,resize,dispose(){
-    for(const b of batches){gpu.deleteBuffer(b.instances);gpu.deleteBuffer(b.mesh);gpu.deleteVertexArray(b.vao);}
-    gpu.deleteTexture(shadow);gpu.deleteFramebuffer(fb);gpu.deleteProgram(scene);gpu.deleteProgram(depth);gpu.deleteProgram(sky);
+    for(const b of batches){
+      for(const stream of b.streams)gpu.deleteBuffer(stream);
+      for(const vao of b.vaos)gpu.deleteVertexArray(vao);
+      gpu.deleteBuffer(b.mesh);gpu.deleteBuffer(b.index);
+    }
+    for(const rt of [image,bloom]){gpu.deleteFramebuffer(rt.buffer);gpu.deleteTexture(rt.tex);gpu.deleteRenderbuffer(rt.z);}
+    gpu.deleteProgram(glowProgram);gpu.deleteProgram(composite);gpu.deleteTexture(shadow);gpu.deleteFramebuffer(fb);gpu.deleteProgram(scene);gpu.deleteProgram(depth);gpu.deleteProgram(sky);
   }};
 }

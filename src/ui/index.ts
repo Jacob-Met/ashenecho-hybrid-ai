@@ -107,25 +107,29 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
   window.addEventListener('keyup',ev=>{held.delete(ev.code);axes();},opts);
   const canvas=document.querySelector('canvas');
   canvas?.addEventListener('pointerdown',ev=>{
-    if(phase!=='combat'||ev.pointerType==='touch')return;
+    if(phase!=='combat'||paused||ev.pointerType==='touch')return;
     if(ev.button===0)input.attack=true;
     if(ev.button===2){rightMouse=true;input.parry=true;axes();}
   },opts);
   window.addEventListener('pointerup',ev=>{if(ev.button===2){rightMouse=false;axes();}},opts);
   canvas?.addEventListener('contextmenu',ev=>ev.preventDefault(),opts);
   stick.addEventListener('pointerdown',ev=>{
-    if(finger!==null)return;
+    if(phase!=='combat'||paused||finger!==null)return;
     finger=ev.pointerId;stick.setPointerCapture(finger);originX=ev.clientX;originY=ev.clientY;
   },opts);
   stick.addEventListener('pointermove',ev=>{
-    if(ev.pointerId!==finger)return;
+    if(phase!=='combat'||paused||ev.pointerId!==finger)return;
     const x=ev.clientX-originX,y=ev.clientY-originY,d=Math.max(24,Math.hypot(x,y));
     joyX=x/d;joyZ=y/d;knob.style.transform='translate('+joyX*18+'px,'+joyZ*18+'px)';axes();
   },opts);
   stick.addEventListener('lostpointercapture',()=>{finger=null;joyX=joyZ=0;knob.style.transform='';axes();},opts);
   for(const btn of root.querySelectorAll<HTMLButtonElement>('[data-act]')){
     const action=btn.dataset.act as 'attack'|'parry'|'dodge'|'deathblow';
-    btn.addEventListener('pointerdown',ev=>{ev.preventDefault();btn.setPointerCapture(ev.pointerId);input[action]=true;if(action==='parry'){touchGuard=true;axes();}},opts);
+    btn.addEventListener('pointerdown',ev=>{
+      if(phase!=='combat'||paused)return;
+      ev.preventDefault();btn.setPointerCapture(ev.pointerId);input[action]=true;
+      if(action==='parry'){touchGuard=true;axes();}
+    },opts);
     btn.addEventListener('lostpointercapture',()=>{if(action==='parry'){touchGuard=false;axes();}},opts);
   }
   function setMeter(index:number,n:number,max:number) {

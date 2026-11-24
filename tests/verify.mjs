@@ -8,22 +8,74 @@ const url = process.env.ASHEN_URL || 'http://127.0.0.1:4187';
 const viewport = { width:1920, height:1080 };
 const playViewport = { width:960, height:540 };
 const timeout = Number(process.env.ASHEN_VERIFY_TIMEOUT || 300000);
-const errors = [], captures = [], modes = [], mobile = {};
-const executablePath = process.env.CHROMIUM_PATH ||
-  (existsSync(chromium.executablePath()) ? chromium.executablePath() :
-   existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
-let browser, server, failure=null;
+const errors = [], captures = [], modes = [], mobile = {}, builds = {};
+const executablePath = process.env.CHROMIUM_PATH || [
+  chromium.executablePath(),
+  '/workspace/ashenecho/tmp/chromium',
+  '/usr/bin/chromium',
+].find(path=>existsSync(path));
+const bootTimeout=30_000;
+const pageFault=Promise.withResolvers();
+let browser, server, activePage, browserVersion=null, failure=null, stage='launch', mode='online';
+function milestone(message) {
+  stage=message;
+  console.log(new Date().toISOString(),mode,'·',stage);
+}
+let inspecting=false;
+const heartbeat=setInterval(async()=>{
+  if(inspecting||!activePage||activePage.isClosed())return;
+  inspecting=true;
+  try {
+    const progress=await activePage.evaluate(()=>{
+      const s=window.__ASHENECHO__?.snapshot();
+      return s?{phase:s.phase,simSeconds:s.time.toFixed(2),playerHP:s.player.hp,parries:s.trace.parries,windup:s.boss.windup.toFixed(2)}:'loading';
+    });
+    console.log(new Date().toISOString(),mode,'·',stage,progress);
+  } catch {/* A page can close between the check and evaluation. */}
+  finally {inspecting=false;}
+},20_000);
+async function boot(page,reload=false) {
+  milestone(reload?'reload from offline cache':'load game');
+  const start=performance.now();
+  if(reload)await page.reload({waitUntil:'load',timeout:bootTimeout});
+  else await page.goto(url,{waitUntil:'load',timeout:bootTimeout});
+  await page.waitForFunction(()=>window.__ASHENECHO__?.ready,null,{
+    timeout:Math.max(1,bootTimeout-(performance.now()-start)),
+  });
+  milestone('game ready');
+}
 await mkdir(out, { recursive:true });
+async function recordBuild(page,label) {
+  const metadata=await page.evaluate(async()=>{
+    const response=await fetch('/build.json');
+    if(!response.ok)throw new Error('GET /build.json returned '+response.status);
+    const {sourceCommit,sourceTree,version}=await response.json();
+    return {sourceCommit,sourceTree,version};
+  });
+  builds[label]=metadata;
+  const gitId=/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
+  assert.match(metadata.sourceCommit,gitId,'Build commit');
+  assert.match(metadata.sourceTree,gitId,'Build tree');
+  assert.equal(typeof metadata.version,'string');
+  assert.ok(metadata.version.length>0,'Build version missing');
+  if(label!=='online')assert.deepEqual(metadata,builds.online,label+' source differs from online build');
+  milestone('verified '+label+' build '+metadata.version+' '+metadata.sourceCommit.slice(0,12));
+}
 async function screenshot(page, name) {
   await page.screenshot({ path:out+'/'+name+'.png', timeout });
   captures.push({ name, ...page.viewportSize() });
+  milestone('captured '+name);
 }
 function watch(page) {
-  page.on('pageerror',e=>errors.push('pageerror: '+e.message));
+  activePage=page;
+  page.on('pageerror',e=>{
+    errors.push('pageerror: '+e.message);
+    pageFault.reject(new Error(mode+' / '+stage+' / '+e.message));
+  });
   page.on('console',m=>{
     if(m.type()==='error'||/GL_INVALID_|WebGL: (?:CONTEXT_LOST|INVALID_)/.test(m.text()))errors.push(m.type()+': '+m.text());
   });
-  page.setDefaultTimeout(timeout);
+  page.setDefaultTimeout(bootTimeout);
 }
 async function snapshot(page) { return page.evaluate(()=>window.__ASHENECHO__.snapshot()); }
 async function fightUntil(page, goal) {
@@ -49,9 +101,12 @@ async function fightUntil(page, goal) {
   }),{goal,timeout});
 }
 async function phase(page, value) {
-  await page.waitForFunction(v=>window.__ASHENECHO__?.snapshot().phase===v,value,{timeout});
+  milestone('waiting for '+value);
+  await page.waitForFunction(v=>window.__ASHENECHO__?.snapshot().phase===v&&document.querySelector('#ui').dataset.phase===v,value,{timeout});
+  milestone(value);
 }
 async function checkControls(page) {
+  milestone('checking controls');
   await page.keyboard.press('i');
   await page.locator('#director-sheet').waitFor({state:'visible'});
   await page.keyboard.press('Escape');
@@ -73,24 +128,25 @@ async function checkControls(page) {
   return {drawerEscape:true,pauseFrozeTime:true,resume:true,keyboardMovement:true};
 }
 async function runMode(offline) {
+  mode=offline?'airplane':'online';
   const context=await browser.newContext({viewport, deviceScaleFactor:1});
   const page=await context.newPage();
   watch(page);
-  await page.goto(url);
-  await page.waitForFunction(()=>window.__ASHENECHO__?.ready);
-  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
-  if(!offline)await screenshot(page,'01-title');
+  await boot(page);
+  if(!offline){await recordBuild(page,'online');await screenshot(page,'01-title');}
   if(offline) {
+    milestone('waiting for offline cache');
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
     await context.setOffline(true);
-    await page.reload({waitUntil:'load'});
-    await page.waitForFunction(()=>window.__ASHENECHO__?.ready);
+    await boot(page,true);
+    await recordBuild(page,'offline');
     await page.locator('#director').click();
     await page.locator('#airplane').click();
     await page.waitForFunction(()=>window.__ASHENECHO__.telemetry().airplane);
     await page.keyboard.press('Escape');
   }
   const before=await page.evaluate(()=>window.__ASHENECHO__.telemetry());
+  const titleDoctrine=(await snapshot(page)).doctrine;
   await page.locator('#start').click();
   await phase(page,'combat');
   await page.locator('.fight-hud').waitFor({state:'visible'});
@@ -99,7 +155,9 @@ async function runMode(offline) {
     await screenshot(page,'02-courtyard');
     controls=await checkControls(page);
   } else await page.setViewportSize(playViewport);
+  milestone('attempting timed deflection');
   const parry=await fightUntil(page,'parry');
+  milestone('deflected');
   assert.ok(parry.trace.parries>=1);
   if(!offline) {
     await screenshot(page,'03-deflection');
@@ -117,27 +175,49 @@ async function runMode(offline) {
     await page.keyboard.press('Escape');
     await page.setViewportSize(playViewport);
   }
+  await page.waitForFunction(id=>window.__ASHENECHO__.snapshot().doctrine.id!==id,titleDoctrine.id);
   const retry=await page.evaluate(()=>{
     const api=window.__ASHENECHO__, t=performance.now();
     document.getElementById('retry').click();
-    return { elapsedMs:performance.now()-t, phase:api.snapshot().phase, run:api.snapshot().run };
+    const elapsedMs=performance.now()-t;
+    const s=api.snapshot();
+    return { elapsedMs, phase:s.phase, run:s.run, doctrine:s.doctrine };
   });
   assert.ok(retry.elapsedMs<500,'Retry exceeded 0.5 s');
   assert.equal(retry.phase,'combat');
   assert.ok(retry.run>dead.run);
+  assert.notEqual(retry.doctrine.id,titleDoctrine.id,'Retry must use the doctrine earned by the previous run');
+  milestone('retry '+retry.elapsedMs.toFixed(2)+' ms; duelling to victory');
   const win=await fightUntil(page,'victory');
+  milestone('victory');
   await page.waitForFunction(()=>document.querySelector('#ui').dataset.phase==='victory');
-  assert.notEqual(win.doctrine.id,parry.doctrine.id,'Between-run doctrine must change');
+  await page.waitForFunction(id=>window.__ASHENECHO__.snapshot().doctrine.id!==id,retry.doctrine.id);
+  const afterVictoryDoctrine=(await snapshot(page)).doctrine;
   const evidence=await page.evaluate(()=>({perf:window.__ASHENECHO__.performance(),ai:window.__ASHENECHO__.telemetry(),online:navigator.onLine}));
   assert.equal(evidence.perf.errors,0);
   assert.ok(evidence.perf.drawCalls>0&&evidence.perf.triangles>0&&evidence.perf.samples>0);
   if(offline){assert.equal(evidence.online,false);assert.equal(evidence.ai.airplane,true);assert.equal(evidence.ai.cloudCalls,before.cloudCalls);}
   if(!offline){await page.setViewportSize(viewport);await screenshot(page,'06-victory');}
   modes.push({mode:offline?'airplane + browser offline':'online',playViewport,parries:win.trace.parries,
-    controls,deathTrace:dead.trace,doctrineAtTitle:parry.doctrine,doctrineAtRetry:win.doctrine,retry,...evidence,
+    controls,deathTrace:dead.trace,doctrineAtTitle:titleDoctrine,doctrineAtRetry:retry.doctrine,doctrineAfterVictory:afterVictoryDoctrine,retry,...evidence,
     cpuTargetMet:evidence.perf.cpuP95<4,frameTargetMet:evidence.perf.frameP95<16.6});
   console.log('Verified',modes.at(-1).mode,'retry',retry.elapsedMs,'ms; CPU p95',evidence.perf.cpuP95,'ms; frame p95',evidence.perf.frameP95,'ms');
   await context.close();
+}
+async function runMobile() {
+  mode='mobile';
+  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+  const page=await ctx.newPage();
+  watch(page);
+  await boot(page);
+  await recordBuild(page,'mobile');
+  await screenshot(page,'07-mobile-title');
+  await page.locator('#start').tap();
+  await page.locator('[data-act="attack"]').tap();
+  await page.waitForFunction(()=>window.__ASHENECHO__.snapshot().trace.attacks>0);
+  await screenshot(page,'08-mobile-duel');
+  mobile.touchAttack=(await snapshot(page)).trace.attacks;
+  await ctx.close();
 }
 try {
   if(!process.env.ASHEN_URL) {
@@ -148,25 +228,22 @@ try {
     assert.ok(served,'Verification server did not start');
   }
   browser=await chromium.launch({headless:true,executablePath,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});
-  for(const offline of [false,true])await runMode(offline);
-  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
-  const page=await ctx.newPage();
-  watch(page);
-  await page.goto(url);
-  await page.waitForFunction(()=>window.__ASHENECHO__?.ready);
-  await screenshot(page,'07-mobile-title');
-  await page.locator('#start').tap();
-  await page.locator('[data-act="attack"]').tap();
-  await page.waitForFunction(()=>window.__ASHENECHO__.snapshot().trace.attacks>0);
-  await screenshot(page,'08-mobile-duel');
-  mobile.touchAttack=(await snapshot(page)).trace.attacks;
-  await ctx.close();
+  browserVersion=browser.version();
+  console.log('Launched Chromium',browserVersion);
+  for(const offline of [false,true])await Promise.race([runMode(offline),pageFault.promise]);
+  await Promise.race([runMobile(),pageFault.promise]);
   assert.deepEqual(errors,[]);
 } catch(e) {
   failure=String(e?.message||e).split('Call log:')[0].slice(0,6000);
   throw e;
 } finally {
+  clearInterval(heartbeat);
   await browser?.close();
   server?.kill();
-  await Bun.write(out+'/verification.json',JSON.stringify({status:failure?'failed':'passed',failure,url,captures,modes,mobile,errors,rendererMode:'Chromium ANGLE SwiftShader (software)'},null,2)+'\n');
+  const functionalStatus=failure?'failed':'passed';
+  const performanceTargets={
+    cpuP95Below4ms:modes.length===2?modes.every(result=>result.cpuTargetMet):null,
+    frameP95Below16_6ms:modes.length===2?modes.every(result=>result.frameTargetMet):null,
+  };
+  await Bun.write(out+'/verification.json',JSON.stringify({status:functionalStatus,functionalStatus,performanceTargets,build:builds.online||null,builds,failure,stage,mode,url,browserVersion,executablePath:executablePath||'Playwright bundled browser',captures,modes,mobile,errors,requestedRenderer:'ANGLE SwiftShader (software)'},null,2)+'\n');
 }

@@ -20,6 +20,8 @@ let runGeneration=0;
 const perf:PerformanceStats={fps:0,frameMs:0,cpuMs:0,cpuP95:0,frameP95:0,drawCalls:0,renderer:'initializing',samples:0};
 const frameSamples=new Float64Array(600);
 const cpuSamples=new Float64Array(600);
+const simSamples=new Float64Array(600), renderSamples=new Float64Array(600), uiSamples=new Float64Array(600);
+const cpuStages={simulationP95:0,renderP95:0,uiAudioP95:0};
 const sortScratch=new Float64Array(600);
 let ring=0;
 let count=0;
@@ -65,6 +67,7 @@ function report(now:number){
  perf.frameMs=frameCount?totalFrame/frameCount:0;
  perf.cpuMs=frameCount?totalCpu/frameCount:0;
  perf.cpuP95=percentile(cpuSamples);
+ cpuStages.simulationP95=percentile(simSamples);cpuStages.renderP95=percentile(renderSamples);cpuStages.uiAudioP95=percentile(uiSamples);
  perf.frameP95=percentile(frameSamples);
  perf.samples=count;
  perf.drawCalls=renderer.stats.drawCalls;
@@ -101,13 +104,17 @@ function frame(now:number){
   aiClock+=dt;
   if(aiClock>=.25){aiClock=0;if(game.state.phase==='combat')ai.tick(game.state);}
  }
+ const afterSim=performance.now();
  renderer.render(game.state,paused?0:dt);
+ const afterRender=performance.now();
  uiClock+=dt;
  if(uiClock>=.1){uiClock=0;ui.update(game.state,ai.telemetry,perf);audio.update(game.state);}
+ const afterUI=performance.now();
+ if(now-lastReport>=1000)report(now);
  const cpu=performance.now()-begin;
+ simSamples[ring]=afterSim-begin;renderSamples[ring]=afterRender-afterSim;uiSamples[ring]=afterUI-afterRender;
  frameSamples[ring]=elapsed;cpuSamples[ring]=cpu;ring=(ring+1)%600;count=Math.min(600,count+1);
  totalCpu+=cpu;totalFrame+=elapsed;frameCount++;
- if(now-lastReport>=1000)report(now);
  frameHandle=requestAnimationFrame(frame);
 }
 function resize(){renderer.resize()}
@@ -120,7 +127,7 @@ window.addEventListener('pagehide',()=>{cancelAnimationFrame(frameHandle);audio.
 // This surface uses real combat input. Snapshots cannot mutate the live simulation.
 const testSurface={
  snapshot:()=>structuredClone(game.state),
- performance:()=>({...perf,errors:renderer.stats.errorCount,triangles:renderer.stats.triangles,width:renderer.stats.width,height:renderer.stats.height}),
+ performance:()=>({...perf,cpuStages:{...cpuStages},errors:renderer.stats.errorCount,triangles:renderer.stats.triangles,width:renderer.stats.width,height:renderer.stats.height}),
  telemetry:()=>({...ai.telemetry}),
  input:(action:keyof GameInput,value:boolean|number=true)=>{
   if(action==='moveX'||action==='moveZ')ui.input[action]=Math.max(-1,Math.min(1,Number(value)));

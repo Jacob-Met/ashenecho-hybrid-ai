@@ -1,0 +1,58 @@
+import { expect, test } from 'bun:test';
+import type { CombatTrace, GameState, HybridAI } from '../types';
+
+// Use the browser-targeted Firebase package. Only the device and HTTP endpoints are simulated.
+test('device warm-up preserves cloud Auth and a rejected director still saves a local doctrine',async()=>{
+  const env={FIREBASE_API_KEY:'fixture',FIREBASE_PROJECT_ID:'fixture',FIREBASE_APP_ID:'fixture'};
+  const bundle=await Bun.build({entrypoints:['src/ai/index.ts'],target:'browser',format:'esm',minify:true,define:{__ASHENECHO_ENV__:JSON.stringify(env)}});
+  expect(bundle.success).toBe(true);
+  const originalWindow=Object.getOwnPropertyDescriptor(globalThis,'window');
+  const originalFetch=Object.getOwnPropertyDescriptor(globalThis,'fetch')!;
+  const uid='only-this-fixture-user', now=Math.floor(Date.now()/1000);
+  const encode=(value:unknown)=>Buffer.from(JSON.stringify(value)).toString('base64url');
+  const token=`${encode({alg:'none'})}.${encode({sub:uid,iat:now,exp:now+3600,auth_time:now})}.fixture`;
+  const trace:CombatTrace={run:3,duration:20,outcome:'death',attacks:6,parries:2,parryAttempts:3,dodges:1,blocks:0,hitsTaken:3,damageDealt:16,dodgeLeft:1,dodgeRight:0,greedyChains:1,parryHistogram:[0,2]};
+  const routes:string[]=[]; let accessToken='',writePath='',savedSource='',devicePrompts=0;
+  let pauseSignup=true, observedSignup!:()=>void, releaseSignup!:()=>void, requestSignal:AbortSignal|null|undefined;
+  const signupStarted=new Promise<void>(r=>{observedSignup=r;});
+  const signupRelease=new Promise<void>(r=>{releaseSignup=r;});
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{LanguageModel:{availability:async()=>'available',create:async()=>({prompt:async()=>{devicePrompts++;return 'feint';},destroy(){}})}}});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,value:async(resource:RequestInfo|URL,options:RequestInit={})=>{
+    const url=new URL(resource instanceof Request ? resource.url : String(resource)); routes.push(url.pathname);
+    if (url.pathname.endsWith('accounts:signUp')) {
+      if (pauseSignup) {requestSignal=options.signal; observedSignup(); await signupRelease;}
+      return Response.json({idToken:token,refreshToken:'fixture',expiresIn:'3600',localId:uid});
+    }
+    if (url.pathname.endsWith('accounts:lookup')) return Response.json({users:[{localId:uid,createdAt:String(now*1000),lastLoginAt:String(now*1000)}]});
+    if (url.pathname.endsWith(':runQuery')) return Response.json([]);
+    if (url.pathname.endsWith(':generateContent')) {
+      accessToken=new Headers(options.headers).get('authorization') || '';
+      return Response.json({candidates:[{content:{role:'model',parts:[{text:'{}'}]},finishReason:'STOP'}]});
+    }
+    if (url.pathname.endsWith(':commit')) {
+      const document=JSON.parse(String(options.body)).writes[0].update;
+      writePath=document.name; savedSource=document.fields.doctrine.mapValue.fields.source.stringValue;
+      return Response.json({writeResults:[{updateTime:new Date().toISOString()}],commitTime:new Date().toISOString()});
+    }
+    return Response.json({error:{message:'Unexpected test route'}},{status:400});
+  }});
+  let ai:HybridAI|undefined;
+  try {
+    const module=await import('data:text/javascript;base64,'+Buffer.from(await bundle.outputs[0].arrayBuffer()).toString('base64'));
+    ai=module.createHybridAI(()=>{}) as HybridAI;
+    ai.setAirplane(true); await ai.prepare(); const state={phase:'combat',time:0,run:trace.run,trace} as GameState;
+    ai.tick(state); state.time=1; ai.tick(state); await Bun.sleep(0);
+    expect(devicePrompts).toBe(1); expect(ai.telemetry.deviceBackend).toBe('browser-model'); expect(routes).toHaveLength(0);
+    ai.setAirplane(false); const pending=ai.endRun(trace); await signupStarted;
+    ai.setAirplane(true); expect(requestSignal?.aborted).toBe(true); releaseSignup();
+    expect((await pending).source).toBe('local'); await Bun.sleep(15);
+    expect(routes.some(route=>route.endsWith('accounts:lookup'))).toBe(false);
+    expect(ai.telemetry.cloudCalls).toBe(0);
+    pauseSignup=false; ai.setAirplane(false); const result=await ai.endRun(trace); await Bun.sleep(20);
+    expect(result.source).toBe('local'); expect(ai.telemetry.cloudCalls).toBe(1);
+    expect(accessToken).toBe('Firebase '+token); expect(writePath).toContain(`/users/${uid}/runs/`); expect(savedSource).toBe('local');
+  } finally {
+    ai?.dispose(); Object.defineProperty(globalThis,'fetch',originalFetch);
+    if (originalWindow) Object.defineProperty(globalThis,'window',originalWindow); else Reflect.deleteProperty(globalThis,'window');
+  }
+});
