@@ -1,2 +1,140 @@
-// Composition root is completed by the lead while peers implement their modules.
-console.info('AshenEcho scaffold');
+import {createGame} from './game';
+import {createRenderer} from './render';
+import {createHybridAI} from './ai';
+import {createUI} from './ui';
+import {createAudio} from './audio';
+import './ui/style.css';
+import type {Doctrine,GameInput,PerformanceStats,GameEvent} from './types';
+
+const canvas=document.querySelector<HTMLCanvasElement>('#arena')!;
+const root=document.querySelector<HTMLElement>('#ui')!;
+const game=createGame();
+const audio=createAudio();
+const ai=createHybridAI(tactic=>game.applyTactic(tactic));
+let pendingDoctrine:Doctrine|null=null;
+let paused=false;
+let muted=false;
+let initialized=false;
+let completeRun=0;
+let runGeneration=0;
+const perf:PerformanceStats={fps:0,frameMs:0,cpuMs:0,cpuP95:0,frameP95:0,drawCalls:0,renderer:'initializing',samples:0};
+const frameSamples=new Float64Array(600);
+const cpuSamples=new Float64Array(600);
+const sortScratch=new Float64Array(600);
+let ring=0;
+let count=0;
+let totalCpu=0;
+let totalFrame=0;
+let frameCount=0;
+let lastReport=0;
+let frameHandle=0;
+let contextLost=false;
+
+function unlockAudio(){void audio.unlock().catch(()=>ui.notice('Tap sound to enable audio.'));}
+function applyPending(){if(pendingDoctrine){game.applyDoctrine(pendingDoctrine);pendingDoctrine=null;}}
+function start(){unlockAudio();applyPending();game.start();ai.tick(game.state);paused=false;runGeneration++;}
+function retry(){unlockAudio();applyPending();game.retry();ai.tick(game.state);paused=false;runGeneration++;}
+function setAirplane(enabled:boolean){ai.setAirplane(enabled);ui.notice(enabled?'Airplane mode · the duel stays local.':'Online mode · cloud requires project setup.');}
+function toggleAudio(){muted=!muted;audio.setMuted(muted);if(!muted)unlockAudio();ui.notice(muted?'Sound muted.':'Sound on.');}
+const ui=createUI(root,{
+ onStart:start,onRetry:retry,
+ onToggleAirplane:()=>setAirplane(!ai.telemetry.airplane),
+ onToggleAudio:toggleAudio,
+ onEnableAI:()=>{void ai.prepare().catch(()=>ui.notice('Device model unavailable. Local tactics stay active.'));},
+ onPause:()=>{paused=!paused;ui.notice(paused?'Paused · press Esc to return.':'');},
+});
+
+let renderer:ReturnType<typeof createRenderer>;
+try{renderer=createRenderer(canvas)}catch(error){
+ root.innerHTML='<section class="compatibility"><h1>AshenEcho</h1><p>This duel needs WebGL 2. Enable graphics acceleration, then reload.</p><button onclick="location.reload()">Try again</button></section>';
+ throw error;
+}
+perf.renderer=renderer.stats.renderer;
+function onEvent(event:GameEvent,x:number,z:number,power:number){audio.event(event,x,z,power);}
+game.setEventHandler(onEvent);
+
+function percentile(source:Float64Array):number{
+ sortScratch.fill(Infinity);
+ for(let i=0;i<count;i++)sortScratch[i]=source[i];
+ sortScratch.sort();
+ return count?sortScratch[Math.min(count-1,Math.floor(count*.95))]:0;
+}
+function report(now:number){
+ const elapsed=now-lastReport;
+ perf.fps=elapsed>0?frameCount*1000/elapsed:0;
+ perf.frameMs=frameCount?totalFrame/frameCount:0;
+ perf.cpuMs=frameCount?totalCpu/frameCount:0;
+ perf.cpuP95=percentile(cpuSamples);
+ perf.frameP95=percentile(frameSamples);
+ perf.samples=count;
+ perf.drawCalls=renderer.stats.drawCalls;
+ totalCpu=0;totalFrame=0;frameCount=0;lastReport=now;
+}
+function finishRun(){
+ if(game.state.run===completeRun)return;
+ completeRun=game.state.run;
+ const generation=runGeneration;
+ const trace=structuredClone(game.state.trace);
+ void ai.endRun(trace).then(doctrine=>{
+  if(generation!==runGeneration||game.state.phase==='combat'){pendingDoctrine=doctrine;return;}
+  game.applyDoctrine(doctrine);
+ }).catch(()=>ui.notice('The local director is ready for your next duel.'));
+}
+const STEP=1/60;
+let last=performance.now();
+let accumulator=0;
+let uiClock=0;
+let aiClock=0;
+lastReport=last;
+function frame(now:number){
+ if(contextLost)return;
+ const begin=performance.now();
+ const elapsed=Math.max(0,now-last);
+ last=now;
+ const dt=Math.min(.0667,elapsed/1000);
+ if(!paused){
+  accumulator+=dt;
+  let steps=0;
+  while(accumulator>=STEP&&steps<4){game.step(STEP,ui.input);accumulator-=STEP;steps++;}
+  if(steps===4)accumulator=0;
+  if(game.state.phase==='dead'||game.state.phase==='victory')finishRun();
+  aiClock+=dt;
+  if(aiClock>=.25){aiClock=0;if(game.state.phase==='combat')ai.tick(game.state);}
+ }
+ renderer.render(game.state,paused?0:dt);
+ uiClock+=dt;
+ if(uiClock>=.1){uiClock=0;ui.update(game.state,ai.telemetry,perf);audio.update(game.state);}
+ const cpu=performance.now()-begin;
+ frameSamples[ring]=elapsed;cpuSamples[ring]=cpu;ring=(ring+1)%600;count=Math.min(600,count+1);
+ totalCpu+=cpu;totalFrame+=elapsed;frameCount++;
+ if(now-lastReport>=1000)report(now);
+ frameHandle=requestAnimationFrame(frame);
+}
+function resize(){renderer.resize()}
+window.addEventListener('resize',resize,{passive:true});
+canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;cancelAnimationFrame(frameHandle);ui.notice('Graphics paused. Restoring the courtyard…');});
+canvas.addEventListener('webglcontextrestored',()=>location.reload());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){ui.input.attack=false;ui.input.parry=false;ui.input.dodge=false;ui.input.deathblow=false;ui.input.block=false;ui.input.moveX=0;ui.input.moveZ=0;}last=performance.now();accumulator=0;});
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(frameHandle);audio.dispose();ai.dispose();renderer.dispose();ui.destroy();},{once:true});
+
+// This surface uses real combat input. Snapshots cannot mutate the live simulation.
+const testSurface={
+ snapshot:()=>structuredClone(game.state),
+ performance:()=>({...perf,errors:renderer.stats.errorCount,triangles:renderer.stats.triangles,width:renderer.stats.width,height:renderer.stats.height}),
+ telemetry:()=>({...ai.telemetry}),
+ input:(action:keyof GameInput,value:boolean|number=true)=>{
+  if(action==='moveX'||action==='moveZ')ui.input[action]=Math.max(-1,Math.min(1,Number(value)));
+  else ui.input[action]=Boolean(value);
+ },
+ start,retry,setAirplane,
+ get ready(){return initialized},
+ get paused(){return paused},
+};
+Object.defineProperty(window,'__ASHENECHO__',{value:Object.freeze(testSurface),writable:false});
+void ai.initialize().catch(()=>ui.notice('Offline tactics ready.')).finally(()=>{initialized=true;});
+ui.update(game.state,ai.telemetry,perf);
+resize();
+frameHandle=requestAnimationFrame(frame);
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ window.addEventListener('load',()=>{void navigator.serviceWorker.register('/sw.js').catch(()=>{/* Private browsing may disable offline installation. */});},{once:true});
+}

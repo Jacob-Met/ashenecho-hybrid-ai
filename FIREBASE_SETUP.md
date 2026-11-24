@@ -1,0 +1,41 @@
+# Firebase and device model setup
+
+The cold build is playable with no credentials. Its telemetry says **Local heuristic** and **Local director**. This is the expected default, not a model-inference claim.
+
+## Web cloud director
+
+1. Register a web app in your Firebase project and enable Firebase AI Logic with the Gemini Developer API provider.
+2. Enable anonymous Firebase Authentication. Anonymous identity isolates each installation's run documents. Identity across devices requires linking the anonymous user to a sign-in provider; this game does not yet provide account-linking UI.
+3. Create Firestore and deploy this repository's `firestore.rules`. Users can read their own `users/{uid}/runs` documents and create a structured run record; other user paths are denied. Server rules, not the visible Firebase API key, provide access control.
+4. Copy `.env.example` to `.env` and enter the public web app configuration. Set `FIREBASE_AI_MODEL` to a Gemini model available in your project. Do not enter service-account or admin credentials.
+5. Register the web app with App Check reCAPTCHA v3 and set `FIREBASE_APPCHECK_SITE_KEY`. Check successful requests before enabling enforcement in the console.
+6. Optionally set `FIREBASE_REMOTE_CONFIG=true` and publish a string parameter named `director_model`. It is fetched only between runs with a short timeout.
+7. Rebuild with `bun run build`. Public configuration is compiled into the browser bundle. Keep `.env` untracked.
+
+The adapter imports `getAI`, `GoogleAIBackend`, `getGenerativeModel` and `InferenceMode` from the installed `firebase/ai` SDK. It explicitly uses `InferenceMode.ONLY_IN_CLOUD`, a JSON response schema, validation and numeric bounds. Auth, history reads and optional Remote Config precede between-run inference. A new fight or Airplane mode aborts pending inference; a missed deadline returns a local doctrine. The game never waits for the network to simulate or render.
+
+## Local App Check debugging
+
+Use a private development bootstrap to set `self.FIREBASE_APPCHECK_DEBUG_TOKEN = true` before App Check initializes. Register the generated development token in Firebase Console > App Check. Do not commit or distribute a registered token or put it into the public build allowlist. A production build uses its registered production provider.
+
+## Browser on-device tactician
+
+Use **Prepare device model** in the Director drawer. This user gesture checks the actual Prompt API capability. If a model must download, complete preparation online before Airplane mode. The game does not invent a model version from the browser name.
+
+With Firebase configuration, preparation uses `InferenceMode.ONLY_ON_DEVICE` and `initializeDeviceModel()`. Each response must report an on-device inference source. Without Firebase configuration, a supported native browser Prompt API can still provide local inference. Unsupported combinations retain the clearly labeled heuristic.
+
+Tactical inference has a 120 ms deadline and local fallback. That deadline is a responsiveness bound, not proof that the model completed in under 120 ms. The drawer shows the backend and latency of the applied decision. Model-ready state does not imply every decision came from the model.
+
+## Offline demonstration
+
+Open the built game once and wait for service worker installation. Prepare the device model if supported. Activate the Director drawer's Airplane mode, disable actual connectivity, reload the cached game, and play. No cloud request should start. Local rules remain available even without a downloaded model.
+
+A fresh, uncached web URL cannot download itself without connectivity. Native iOS bundles include the web assets. A browser offline toggle is not a substitute for physical-device airplane-mode evidence.
+
+## Native iOS
+
+See `ios/README.md` for the pinned Firebase package, WKWebView bridge, bundled assets and model availability checks. iOS compilation, signing and physical-device inference require a supported Apple environment and are not verified by Linux TypeScript or Chromium tests.
+
+## Release evidence
+
+`bun run verify` records backend, renderer, JavaScript CPU timings, actual offline state, retry latency and combat outcomes. Without project credentials it validates local fallback only. Cloud generation, Firestore permissions, App Check enforcement and device-model latency also need proof against a configured project and supported device before submission.

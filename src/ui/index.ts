@@ -1,0 +1,165 @@
+import type { GameInput, GameUI, UIActions } from '../types';
+import './style.css';
+
+const crest = '<svg class="crest" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="1.4"/><path fill="currentColor" d="M20 5 8 25l7-2 5-9 6 12 7 2-12-23h-1ZM9 29l11-5 11 7-11-3-11 3z"/></svg>';
+const arrow = '<svg viewBox="0 0 24 16" fill="none" aria-hidden="true"><path d="M1 8h20m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.4"/></svg>';
+const sound = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/><path class="mute" d="m16 9 5 6m0-6-5 6"/></svg>';
+const keys = [
+  ['W A S D / Arrows', 'Move'], ['J / Left click', 'Strike'], ['K / Right click', 'Deflect · hold to guard'],
+  ['Space', 'Dodge'], ['E', 'Deathblow'], ['I / Tab', 'Director telemetry'],
+];
+const fields = [['backend','Tactician'],['latency','Last decision'],['tactics','Tactical decisions'],['cloud','Cloud director'],['calls','Cloud calls'],['doctrine','Doctrine'],['cpu','Frame CPU · p95']];
+const actKeys: Record<string, 'attack'|'parry'|'dodge'|'deathblow'> = { KeyJ:'attack', KeyK:'parry', Space:'dodge', KeyE:'deathblow' };
+function meter(id: string, label: string) {
+  return '<div class="meter '+id+'" role="meter" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100"><i></i></div>';
+}
+export function createUI(root: HTMLElement, a: UIActions): GameUI {
+  root.dataset.phase = 'title';
+  root.innerHTML = `
+    <header class="rail"><div class="location">${crest}<span>RAIN TEMPLE</span></div><nav aria-label="Game settings">
+      <button id="pause" aria-label="Pause duel">Pause</button><button id="sound" aria-label="Mute sound" aria-pressed="false">${sound}</button>
+      <button id="guide" aria-expanded="false" aria-controls="guide-sheet">Controls <kbd>?</kbd></button></nav></header>
+    <section class="title-view"><div class="duel-label"><i></i> A duel of echoes</div>
+      <h1>Ashen<br><em>Echo</em><span class="title-seal" aria-hidden="true">${crest}</span></h1>
+      <p>Face the warden of the rain temple.<br>Every duel teaches him your hand.</p>
+      <button class="blade-button" id="start">Enter the courtyard ${arrow}</button></section>
+    <section class="fight-hud" aria-label="Combat status">
+      <div class="boss-hud"><div class="boss-name">The Bell Warden</div>${meter('boss-hp','Boss vitality')}${meter('boss-posture','Boss posture')}</div>
+      <div class="player-hud"><span class="player-name">The Wanderer</span>${meter('player-hp','Player vitality')}${meter('player-posture','Player posture')}</div>
+      <div class="callout" id="callout"></div><div id="finish" hidden><kbd>E</kbd> Deathblow</div>
+      <div class="combat-keys"><kbd>J</kbd> Strike <kbd>K</kbd> Deflect <kbd>SPACE</kbd> Dodge</div>
+    </section>
+    <div class="touch-zone"><div id="stick" aria-label="Movement pad"><i></i></div><div class="touch-attacks">
+      <button data-act="dodge">Dodge</button><button data-act="parry">Deflect</button><button data-act="attack">Strike</button><button data-act="deathblow">Finish</button></div></div>
+    <section class="pause-view" hidden><h2>Duel paused</h2><button id="resume" class="blade-button">Resume duel ${arrow}</button></section>
+    <section class="end-view"><div class="duel-label" id="end-run"></div><h2 id="end-title"></h2><p id="end-lore"></p>
+      <button class="blade-button" id="retry">Duel again ${arrow}</button></section>
+    <footer class="foot"><button id="director" aria-expanded="false" aria-controls="director-sheet"><i></i><span>Director</span><span id="source"></span><kbd>I</kbd></button><span class="edition">ASHEN ECHO <i></i> TEMPLE DUEL</span></footer>
+    <aside class="sheet" id="guide-sheet" hidden><div class="sheet-heading"><h2>Controls</h2><button data-close aria-label="Close controls">×</button></div>
+      <dl>${keys.map(([k,v])=>'<div><dt>'+v+'</dt><dd>'+k+'</dd></div>').join('')}</dl>
+      <p>Deflect as steel falls. Break the warden’s posture, then close in for a deathblow.</p></aside>
+    <aside class="sheet" id="director-sheet" hidden><div class="sheet-heading"><h2>Director</h2><button data-close aria-label="Close director">×</button></div>
+      <dl>${fields.map(([k,v])=>'<div><dt>'+v+'</dt><dd id="t-'+k+'">—</dd></div>').join('')}</dl>
+      <p id="ai-status"></p><p id="ai-error"></p><button class="drawer-action" id="airplane" role="switch" aria-checked="false">Airplane mode <strong id="airplane-val">OFF</strong></button>
+      <button class="drawer-action" id="enable">Prepare device model ${arrow}</button></aside>
+    <div class="notice" role="status" id="notice" hidden></div>`;
+  const find = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const controller = new AbortController(), opts = { signal:controller.signal };
+  const input: GameInput = { moveX:0, moveZ:0, attack:false, parry:false, dodge:false, deathblow:false, block:false };
+  const held = new Set<string>(), mob = matchMedia('(pointer: coarse)');
+  const meters = ['.boss-hp','.boss-posture','.player-hp','.player-posture'].map(s=>find(s));
+  const stats = fields.map(([k])=>find('#t-'+k));
+  const callout = find('#callout'), finish = find('#finish'), notice = find('#notice'), stick = find('#stick'), knob = find('#stick i');
+  const source = find('#source'), airplane = find('#airplane'), planeVal = find('#airplane-val'), status = find('#ai-status'), error = find('#ai-error'), enable = find<HTMLButtonElement>('#enable');
+  const guide = find('#guide'), director = find('#director'), guideSheet = find('#guide-sheet'), directorSheet = find('#director-sheet');
+  let phase = 'title', paused=false, muted=false, timer=0, finger:number|null=null, originX=0, originY=0, joyX=0, joyZ=0, rightMouse=false, touchGuard=false;
+  function text(el:HTMLElement, value:string) { if(el.textContent!==value) el.textContent=value; }
+  function sheet(target?: HTMLElement) {
+    guideSheet.hidden=target!==guideSheet;
+    directorSheet.hidden=target!==directorSheet;
+    guide.setAttribute('aria-expanded', String(!guideSheet.hidden));
+    director.setAttribute('aria-expanded', String(!directorSheet.hidden));
+  }
+  function toggle(target:HTMLElement) { sheet(target.hidden ? target : undefined); }
+  find('#start').addEventListener('click',a.onStart,opts);
+  find('#retry').addEventListener('click',a.onRetry,opts);
+  airplane.addEventListener('click',a.onToggleAirplane,opts);
+  enable.addEventListener('click',a.onEnableAI,opts);
+  guide.addEventListener('click',()=>toggle(guideSheet),opts);
+  director.addEventListener('click',()=>toggle(directorSheet),opts);
+  for(const btn of root.querySelectorAll('[data-close]')) btn.addEventListener('click',()=>{const prior=guideSheet.hidden?director:guide;sheet();prior.focus();},opts);
+  const soundBtn=find('#sound');
+  soundBtn.addEventListener('click',()=>{muted=!muted; soundBtn.setAttribute('aria-label',muted?'Enable sound':'Mute sound');soundBtn.setAttribute('aria-pressed',String(muted));a.onToggleAudio();},opts);
+  function axes() {
+    input.moveX=Math.max(-1,Math.min(1,joyX+Number(held.has('KeyD')||held.has('ArrowRight'))-Number(held.has('KeyA')||held.has('ArrowLeft'))));
+    input.moveZ=Math.max(-1,Math.min(1,joyZ+Number(held.has('KeyS')||held.has('ArrowDown'))-Number(held.has('KeyW')||held.has('ArrowUp'))));
+    input.block=held.has('KeyK')||rightMouse||touchGuard;
+  }
+  function reset() { held.clear(); joyX=joyZ=0; rightMouse=touchGuard=false; finger=null; knob.style.transform=''; input.attack=input.parry=input.dodge=input.deathblow=false; axes(); }
+  const pauseView=find('.pause-view');
+  function togglePause() {
+    if(phase!=='combat')return;
+    paused=!paused;reset();sheet();pauseView.hidden=!paused;
+    a.onPause();
+    if(paused)find('#resume').focus();
+    else if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+  }
+  find('#pause').addEventListener('click',togglePause,opts);
+  find('#resume').addEventListener('click',togglePause,opts);
+  window.addEventListener('blur',reset,opts);
+  window.addEventListener('keydown',ev=>{
+    const k=ev.code;
+    if(k==='Escape'){if(ev.repeat)return;if(!guideSheet.hidden||!directorSheet.hidden)sheet();else togglePause();return;}
+    if(!paused&&(k==='KeyI'||(k==='Tab'&&phase==='combat'&&!ev.shiftKey&&(ev.target===document.body||ev.target===document.documentElement))||k==='Slash')){
+      ev.preventDefault();
+      if(!ev.repeat){toggle(k==='Slash'?guideSheet:directorSheet);if(k==='Tab'&&!directorSheet.hidden)directorSheet.querySelector('button')?.focus();}
+      return;
+    }
+    if(k==='Enter'&&phase==='title'&&!(ev.target instanceof HTMLButtonElement)){a.onStart();return;}
+    if(k==='KeyR'&&(phase==='dead'||phase==='victory')&&!ev.repeat){a.onRetry();return;}
+    if(phase!=='combat'||paused)return;
+    if(k in actKeys || k.startsWith('Arrow') || ['KeyW','KeyA','KeyS','KeyD'].includes(k)){
+      if(ev.target instanceof HTMLButtonElement && k==='Space')return;
+      ev.preventDefault();held.add(k);axes();
+      if(!ev.repeat && k in actKeys)input[actKeys[k]]=true;
+    }
+  },opts);
+  window.addEventListener('keyup',ev=>{held.delete(ev.code);axes();},opts);
+  const canvas=document.querySelector('canvas');
+  canvas?.addEventListener('pointerdown',ev=>{
+    if(phase!=='combat'||ev.pointerType==='touch')return;
+    if(ev.button===0)input.attack=true;
+    if(ev.button===2){rightMouse=true;input.parry=true;axes();}
+  },opts);
+  window.addEventListener('pointerup',ev=>{if(ev.button===2){rightMouse=false;axes();}},opts);
+  canvas?.addEventListener('contextmenu',ev=>ev.preventDefault(),opts);
+  stick.addEventListener('pointerdown',ev=>{
+    if(finger!==null)return;
+    finger=ev.pointerId;stick.setPointerCapture(finger);originX=ev.clientX;originY=ev.clientY;
+  },opts);
+  stick.addEventListener('pointermove',ev=>{
+    if(ev.pointerId!==finger)return;
+    const x=ev.clientX-originX,y=ev.clientY-originY,d=Math.max(24,Math.hypot(x,y));
+    joyX=x/d;joyZ=y/d;knob.style.transform='translate('+joyX*18+'px,'+joyZ*18+'px)';axes();
+  },opts);
+  stick.addEventListener('lostpointercapture',()=>{finger=null;joyX=joyZ=0;knob.style.transform='';axes();},opts);
+  for(const btn of root.querySelectorAll<HTMLButtonElement>('[data-act]')){
+    const action=btn.dataset.act as 'attack'|'parry'|'dodge'|'deathblow';
+    btn.addEventListener('pointerdown',ev=>{ev.preventDefault();btn.setPointerCapture(ev.pointerId);input[action]=true;if(action==='parry'){touchGuard=true;axes();}},opts);
+    btn.addEventListener('lostpointercapture',()=>{if(action==='parry'){touchGuard=false;axes();}},opts);
+  }
+  function setMeter(index:number,n:number,max:number) {
+    const value=String(Math.round(Math.min(1,Math.max(0,n/Math.max(1,max)))*100));
+    if(meters[index].getAttribute('aria-valuenow')===value)return;
+    meters[index].setAttribute('aria-valuenow',value);
+    meters[index].style.setProperty('--fill',value+'%');
+  }
+  return {input,
+    update(s,ai,p){
+      if(phase!==s.phase){
+        phase=s.phase;root.dataset.phase=phase;paused=false;pauseView.hidden=true;sheet();reset();
+        if(phase==='combat'&&document.activeElement instanceof HTMLElement)document.activeElement.blur();
+        if(phase==='dead'||phase==='victory'){
+          text(find('#end-run'),'Duel '+String(s.run).padStart(2,'0')+' / '+(phase==='dead'?'Fallen':'Complete'));
+          text(find('#end-title'),phase==='dead'?'Steel remembers.':'The bell falls silent.');
+          text(find('#end-lore'),phase==='dead'?'The warden holds the courtyard.':'The warden yields the courtyard.');
+        }
+      }
+      if(phase==='combat'){
+        setMeter(0,s.boss.hp,s.boss.maxHp);setMeter(1,s.boss.posture,s.boss.maxPosture);
+        setMeter(2,s.player.hp,s.player.maxHp);setMeter(3,s.player.posture,s.player.maxPosture);
+        text(callout,s.calloutTime>0?s.callout:'');finish.hidden=s.boss.stagger<=0;
+      }
+      text(source,ai.deviceBackend==='heuristic'?'Heuristic':ai.deviceBackend==='browser-model'?'Browser model':'Native model');
+      if(!directorSheet.hidden){
+        text(stats[0],ai.deviceBackend);text(stats[1],ai.tacticCount?ai.lastLatencyMs.toFixed(1)+' ms':'—');text(stats[2],String(ai.tacticCount));
+        text(stats[3],ai.cloudStatus);text(stats[4],String(ai.cloudCalls));text(stats[5],ai.doctrineName||s.doctrine.name);
+        text(stats[6],p.samples?p.cpuP95.toFixed(2)+' ms':'—');text(status,ai.deviceStatus);text(error,ai.lastError);
+        airplane.setAttribute('aria-checked',String(ai.airplane));text(planeVal,ai.airplane?'ON':'OFF');enable.disabled=ai.modelReady;
+      }
+      root.classList.toggle('touch',mob.matches);
+    },
+    notice(value){text(notice,value);notice.hidden=!value;clearTimeout(timer);if(value)timer=window.setTimeout(()=>notice.hidden=true,2800);},
+    destroy(){controller.abort();clearTimeout(timer);root.replaceChildren();},
+  };
+}

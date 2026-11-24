@@ -1,0 +1,206 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+
+	};
+	objectVersion = 56;
+	objects = {
+		000000000000000000000006 = {
+			isa = PBXProject;
+			buildConfigurationList = 000000000000000000000001;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			knownRegions = (en, Base);
+			hasScannedForEncodings = 0;
+			mainGroup = 000000000000000000000002;
+			packageReferences = (000000000000000000000003);
+			productRefGroup = 000000000000000000000004;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (000000000000000000000005);
+		};
+		000000000000000000000007 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AshenEchoApp.swift;
+			sourceTree = "<group>";
+		};
+		000000000000000000000008 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000007;
+		};
+		000000000000000000000009 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ArenaView.swift;
+			sourceTree = "<group>";
+		};
+		000000000000000000000010 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000009;
+		};
+		000000000000000000000011 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Tactician.swift;
+			sourceTree = "<group>";
+		};
+		000000000000000000000012 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000011;
+		};
+		000000000000000000000013 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder;
+			name = dist;
+			path = "../dist";
+			sourceTree = "<group>";
+		};
+		000000000000000000000014 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000013;
+		};
+		000000000000000000000002 = {
+			isa = PBXGroup;
+			children = (000000000000000000000007, 000000000000000000000009, 000000000000000000000011, 000000000000000000000013, 000000000000000000000004);
+			sourceTree = "<group>";
+		};
+		000000000000000000000004 = {
+			isa = PBXGroup;
+			name = Products;
+			children = (000000000000000000000015);
+			sourceTree = "<group>";
+		};
+		000000000000000000000015 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = AshenEcho.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		000000000000000000000003 = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 12.13.0;
+			};
+		};
+		000000000000000000000016 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000003;
+			productName = FirebaseAILogic;
+		};
+		000000000000000000000017 = {
+			isa = PBXBuildFile;
+			productRef = 000000000000000000000016;
+		};
+		000000000000000000000018 = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000003;
+			productName = FirebaseCore;
+		};
+		000000000000000000000019 = {
+			isa = PBXBuildFile;
+			productRef = 000000000000000000000018;
+		};
+		000000000000000000000020 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (000000000000000000000008, 000000000000000000000010, 000000000000000000000012);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000021 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (000000000000000000000017, 000000000000000000000019);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000022 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (000000000000000000000014);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000005 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000023;
+			buildPhases = (000000000000000000000020, 000000000000000000000021, 000000000000000000000022);
+			buildRules = ();
+			dependencies = ();
+			name = AshenEcho;
+			packageProductDependencies = (000000000000000000000016, 000000000000000000000018);
+			productName = AshenEcho;
+			productReference = 000000000000000000000015;
+			productType = com.apple.product-type.application;
+		};
+		000000000000000000000024 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SWIFT_VERSION = 5.0;
+				SWIFT_OPTIMIZATION_LEVEL = -Onone;
+			};
+		};
+		000000000000000000000025 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SWIFT_VERSION = 5.0;
+				SWIFT_OPTIMIZATION_LEVEL = -O;
+			};
+		};
+		000000000000000000000001 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (000000000000000000000024, 000000000000000000000025);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000026 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.games;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jacobmet.AshenEcho;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+		};
+		000000000000000000000027 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.games;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jacobmet.AshenEcho;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+		};
+		000000000000000000000023 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (000000000000000000000026, 000000000000000000000027);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = 000000000000000000000006;
+}

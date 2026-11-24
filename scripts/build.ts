@@ -1,6 +1,6 @@
 import {mkdir, readdir, copyFile} from 'node:fs/promises';
 await mkdir('dist', {recursive:true});
-const envKeys=['FIREBASE_API_KEY','FIREBASE_AUTH_DOMAIN','FIREBASE_PROJECT_ID','FIREBASE_STORAGE_BUCKET','FIREBASE_MESSAGING_SENDER_ID','FIREBASE_APP_ID','FIREBASE_APPCHECK_SITE_KEY','FIREBASE_APPCHECK_DEBUG_TOKEN','FIREBASE_AI_MODEL'];
+const envKeys=['FIREBASE_API_KEY','FIREBASE_AUTH_DOMAIN','FIREBASE_PROJECT_ID','FIREBASE_STORAGE_BUCKET','FIREBASE_MESSAGING_SENDER_ID','FIREBASE_APP_ID','FIREBASE_APPCHECK_SITE_KEY','FIREBASE_REMOTE_CONFIG','FIREBASE_AI_MODEL'];
 const publicEnv:Record<string,string>={};
 for(const key of envKeys) publicEnv[key]=process.env[key]||'';
 const result=await Bun.build({entrypoints:['src/main.ts'],outdir:'dist',target:'browser',format:'esm',minify:true,splitting:true,define:{'__ASHENECHO_ENV__':JSON.stringify(publicEnv)},naming:{entry:'[name].[ext]',chunk:'chunks/[name]-[hash].[ext]'}});
