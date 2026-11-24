@@ -1,4 +1,4 @@
-import {wardenPose,type WeaponPose} from "./weapon";
+import {sampleStrike,wardenPose,type WeaponPose} from "./weapon";
 import type {ArenaState} from "../game/pulse";
 import {Shape as S} from './mesh';
 import type {Fighter,GameState} from '../types';
@@ -94,6 +94,7 @@ export function courtyard(p:Place) {
 export function actors(p:Place) {
   let X=0,Z=0,Y=0,scale=1,angle=0,sn=0,cs=1,bend=0,bendSin=0,bendCos=1,pivot=0;
   const sword:WeaponPose={x:0,y:0,z:0,yaw:0,elevation:0};
+  const trailSample:WeaponPose={x:0,y:0,z:0,yaw:0,elevation:0};
   const lastX=[0,0],lastZ=[1.3,-1.1],pace=[0,0],stride=[0,0];
   let lastPhase:GameState['phase']='title',phaseAge=0;
   function part(s:S,x:number,y:number,z:number,w:number,h:number,d:number,c:number,m=0,yaw=0,lean=0,pitch=0) {
@@ -103,6 +104,23 @@ export function actors(p:Place) {
   function limb(x:number,y:number,z:number,bx:number,by:number,bz:number,w:number,c:number,mat=0,shape=S.Taper) {
     const dx=bx-x,dy=by-y,dz=bz-z;
     part(shape,(x+bx)/2,(y+by)/2,(z+bz)/2,w,Math.hypot(dx,dy,dz)/2,w*.80,c,mat,Math.atan2(dx,dz),0,Math.atan2(Math.hypot(dx,dz),dy));
+  }
+  function bladeTrail(st:GameState,shoulder:number,contactAge:number,recovery:number) {
+    const history=.055, fade=1-recovery/history;
+    let px=0,py=0,pz=0;
+    for(let i=0;i<=4;i++){
+      const alpha=i*.25;
+      sampleStrike(trailSample,st.boss.attackType,contactAge-history*(1-alpha));
+      const radius=1.54, horizontal=Math.cos(trailSample.elevation)*radius;
+      const x=trailSample.x+Math.sin(trailSample.yaw)*horizontal;
+      const y=shoulder+trailSample.y+Math.sin(trailSample.elevation)*radius;
+      const z=trailSample.z+Math.cos(trailSample.yaw)*horizontal;
+      if(i>0){
+        const bright=st.flash>.60 && i>2;
+        limb(px,py,pz,x,y,z,.017*alpha*fade,bright?0xf7b768:0xc7bca7,bright?3:2,S.Drop);
+      }
+      px=x;py=y;pz=z;
+    }
   }
   function actor(f:Fighter,b:boolean,st:GameState,dt:number) {
     X=f.x; Z=f.z; angle=f.angle;scale=b?1.50:1;sn=Math.sin(angle);cs=Math.cos(angle);
@@ -185,6 +203,10 @@ export function actors(p:Place) {
         part(S.Ball,hx+vx*.18,hy+vy*.18,hz+vz*.18,.093,.04,.103,trim,2);
         const len=b?1.65:1.48;
         limb(hx+vx*.18,hy+vy*.18,hz+vz*.18,hx+vx*len,hy+vy*len,hz+vz*len,b?.069:.054,0xdce1dc,2,S.Sword);
+        if(b && st.phase==='combat' && (phase==='active'||(phase==='recover'&&f.actionTime<.055))){
+          const recovery=phase==='recover'?f.actionTime:0;
+          bladeTrail(st,shoulder,phase==='recover'?.14+recovery:f.actionTime,recovery);
+        }
         if(b && phase==='windup' && st.boss.windup<=.15){
           const px=hx+vx*len*.83,py=hy+vy*len*.83,pz=hz+vz*len*.83;
           part(S.Ball,px,py,pz,.115,.022,.022,0xffe29b,3);

@@ -113,6 +113,7 @@ precision highp float;void main(){}`);
     return {tex,buffer,z,width:0,height:0};
   }
   const image=target(true),bloom=target(false);
+  const bakedSky=software?target(false):null;
   function dimensions(rt:typeof image,w:number,h:number){
     rt.width=w;rt.height=h;
     gpu.bindTexture(gpu.TEXTURE_2D,rt.tex);gpu.texImage2D(gpu.TEXTURE_2D,0,gpu.RGBA8,w,h,0,gpu.RGBA,gpu.UNSIGNED_BYTE,null);
@@ -129,11 +130,20 @@ precision highp float;void main(){}`);
     canvas.width=width;canvas.height=height;
     stats.width=canvas.width;stats.height=canvas.height;
     dimensions(image,canvas.width,canvas.height);dimensions(bloom,Math.max(1,Math.ceil(canvas.width/6)),Math.max(1,Math.ceil(canvas.height/6)));
+    gpu.useProgram(sky);gpu.uniform1f(skyAspect,width/height);
+    if(bakedSky){
+      // The sky depends only on UV and aspect. Bake into exactly the same
+      // RGBA8 pixel grid as the scene, with the original shader.
+      dimensions(bakedSky,width,height);
+      gpu.viewport(0,0,width,height);gpu.disable(gpu.DEPTH_TEST);gpu.bindVertexArray(null);
+      gpu.drawArrays(gpu.TRIANGLES,0,3);gpu.enable(gpu.DEPTH_TEST);
+      gpu.useProgram(null);
+    }
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,null);
     gpu.activeTexture(gpu.TEXTURE2);gpu.bindTexture(gpu.TEXTURE_2D,bloom.tex);
     gpu.activeTexture(gpu.TEXTURE1);gpu.bindTexture(gpu.TEXTURE_2D,image.tex);
     gpu.activeTexture(gpu.TEXTURE0);gpu.bindTexture(gpu.TEXTURE_2D,shadow);
-    gpu.useProgram(sky);gpu.uniform1f(skyAspect,width/height);cameraDirty=true;
+    cameraDirty=true;
   }
   resize();
   let streamIndex=0;
@@ -173,8 +183,17 @@ precision highp float;void main(){}`);
       gpu.useProgram(depth);draw(true);
     }
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,image.buffer);gpu.viewport(0,0,canvas.width,canvas.height);
-    gpu.clear(gpu.DEPTH_BUFFER_BIT);gpu.disable(gpu.DEPTH_TEST);gpu.useProgram(sky);
-    gpu.bindVertexArray(null);gpu.drawArrays(gpu.TRIANGLES,0,3);stats.drawCalls++;
+    gpu.clear(gpu.DEPTH_BUFFER_BIT);
+    if(bakedSky){
+      // A blit copies color only. Both framebuffer bindings are restored to
+      // the scene target, whose depth attachment remains clear for the duel.
+      gpu.bindFramebuffer(gpu.READ_FRAMEBUFFER,bakedSky.buffer);
+      gpu.blitFramebuffer(0,0,image.width,image.height,0,0,image.width,image.height,gpu.COLOR_BUFFER_BIT,gpu.NEAREST);
+      gpu.bindFramebuffer(gpu.FRAMEBUFFER,image.buffer);
+    }else{
+      gpu.disable(gpu.DEPTH_TEST);gpu.useProgram(sky);gpu.bindVertexArray(null);
+      gpu.drawArrays(gpu.TRIANGLES,0,3);stats.drawCalls++;stats.triangles++;
+    }
     gpu.enable(gpu.DEPTH_TEST);gpu.useProgram(scene);
     if(cameraDirty){
       view(camera,ex,ey,ez,tx,ty,tz,aspect);
@@ -196,7 +215,7 @@ precision highp float;void main(){}`);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,bloom.buffer);gpu.viewport(0,0,bloom.width,bloom.height);
     gpu.useProgram(glowProgram);gpu.drawArrays(gpu.TRIANGLES,0,3);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,null);gpu.viewport(0,0,canvas.width,canvas.height);gpu.useProgram(composite);
-    gpu.drawArrays(gpu.TRIANGLES,0,3);stats.drawCalls+=2;stats.triangles+=3;
+    gpu.drawArrays(gpu.TRIANGLES,0,3);stats.drawCalls+=2;stats.triangles+=2;
     if(frame===1 || frame%180===0)if(gpu.getError()!==gpu.NO_ERROR)stats.errorCount++;
   }
   return {stats,render,resize,dispose(){
@@ -205,7 +224,9 @@ precision highp float;void main(){}`);
       for(const vao of b.vaos)gpu.deleteVertexArray(vao);
       gpu.deleteBuffer(b.mesh);gpu.deleteBuffer(b.index);
     }
-    for(const rt of [image,bloom]){gpu.deleteFramebuffer(rt.buffer);gpu.deleteTexture(rt.tex);gpu.deleteRenderbuffer(rt.z);}
+    for(const rt of [image,bloom,bakedSky])if(rt){
+      gpu.deleteFramebuffer(rt.buffer);gpu.deleteTexture(rt.tex);gpu.deleteRenderbuffer(rt.z);
+    }
     gpu.deleteProgram(glowProgram);gpu.deleteProgram(composite);gpu.deleteTexture(shadow);gpu.deleteFramebuffer(fb);gpu.deleteProgram(scene);gpu.deleteProgram(depth);gpu.deleteProgram(sky);
   }};
 }

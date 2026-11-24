@@ -4,20 +4,19 @@ import {createHybridAI} from './ai';
 import {createUI} from './ui';
 import {createAudio} from './audio';
 import {percentile95} from './metrics';
+import {prepareNextDuel} from './next-duel';
 import './ui/style.css';
-import type {Doctrine,GameInput,PerformanceStats,GameEvent} from './types';
+import type {GameInput,PerformanceStats,GameEvent} from './types';
 
 const canvas=document.querySelector<HTMLCanvasElement>('#arena')!;
 const root=document.querySelector<HTMLElement>('#ui')!;
 const game=createGame();
 const audio=createAudio();
 const ai=createHybridAI(tactic=>game.applyTactic(tactic));
-let pendingDoctrine:Doctrine|null=null;
 let paused=false;
 let muted=false;
 let initialized=false;
 let completeRun=0;
-let runGeneration=0;
 const perf:PerformanceStats={fps:0,frameMs:0,cpuMs:0,cpuP95:0,frameP95:0,drawCalls:0,renderer:'initializing',samples:0};
 const frameSamples=new Float64Array(600);
 const cpuSamples=new Float64Array(600);
@@ -34,10 +33,9 @@ let frameHandle=0;
 let contextLost=false;
 
 function unlockAudio(){void audio.unlock().catch(()=>ui.notice('Tap sound to enable audio.'));}
-function applyPending(){if(pendingDoctrine){game.applyDoctrine(pendingDoctrine);pendingDoctrine=null;}}
 function syncAudio(){audio.setMuted(muted||paused||document.hidden||contextLost);}
-function start(){paused=false;syncAudio();unlockAudio();applyPending();game.start();ai.tick(game.state);runGeneration++;}
-function retry(){paused=false;syncAudio();unlockAudio();applyPending();game.retry();ai.tick(game.state);runGeneration++;}
+function start(){paused=false;syncAudio();unlockAudio();game.start();ai.tick(game.state);}
+function retry(){paused=false;syncAudio();unlockAudio();game.retry();ai.tick(game.state);}
 function setAirplane(enabled:boolean){ai.setAirplane(enabled);ui.notice(enabled?'Airplane mode · the duel stays local.':'Online mode · cloud requires project setup.');}
 function toggleAudio(){muted=!muted;syncAudio();if(!muted&&!paused&&!document.hidden)unlockAudio();ui.notice(muted?'Sound muted.':'Sound on.');}
 const ui=createUI(root,{
@@ -74,12 +72,13 @@ function report(now:number){
 function finishRun(){
  if(game.state.run===completeRun)return;
  completeRun=game.state.run;
- const generation=runGeneration;
+ const endedRun=game.state.run;
  const trace=structuredClone(game.state.trace);
- void ai.endRun(trace).then(doctrine=>{
-  if(generation!==runGeneration||game.state.phase==='combat'){pendingDoctrine=doctrine;return;}
-  game.applyDoctrine(doctrine);
- }).catch(()=>ui.notice('The local director is ready for your next duel.'));
+ void prepareNextDuel(game,trace,ai.endRun).catch(()=>{
+  if(game.state.run===endedRun&&(game.state.phase==='dead'||game.state.phase==='victory')){
+   ui.notice('The local director is ready for your next duel.');
+  }
+ });
 }
 const STEP=1/60;
 let last=performance.now();
@@ -125,6 +124,13 @@ window.addEventListener('pagehide',()=>{cancelAnimationFrame(frameHandle);audio.
 
 // This surface uses real combat input. Snapshots cannot mutate the live simulation.
 const testSurface={
+ cue:Object.freeze({
+  get phase(){return game.state.phase},
+  get parries(){return game.state.trace.parries},
+  get action(){return game.state.boss.action},
+  get windup(){return game.state.boss.windup},
+  get stagger(){return game.state.boss.stagger},
+ }),
  snapshot:()=>structuredClone(game.state),
  performance:()=>({...perf,cpuStages:{...cpuStages},errors:renderer.stats.errorCount,triangles:renderer.stats.triangles,width:renderer.stats.width,height:renderer.stats.height}),
  telemetry:()=>({...ai.telemetry}),

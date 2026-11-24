@@ -82,20 +82,21 @@ async function snapshot(page) { return page.evaluate(()=>window.__ASHENECHO__.sn
 async function fightUntil(page, goal) {
   // React only to public windup/posture cues. Every input enters the normal simulation.
   return page.evaluate(({goal,timeout})=>new Promise((resolve,reject)=>{
-    const api=window.__ASHENECHO__, start=performance.now();
+    const api=window.__ASHENECHO__, cue=api.cue, start=performance.now();
     let pressed=false;
     function watchFrame() {
-      const s=api.snapshot();
-      if((goal==='parry'&&s.trace.parries>0)||(goal==='victory'&&s.phase==='victory')) {
+      if((goal==='parry'&&cue.parries>0)||(goal==='victory'&&cue.phase==='victory')) {
+        const s=api.snapshot();
         resolve({trace:s.trace,state:s.phase,doctrine:s.doctrine});return;
       }
-      if(s.phase!=='combat'||performance.now()-start>timeout){
+      if(cue.phase!=='combat'||performance.now()-start>timeout){
+        const s=api.snapshot();
         reject(new Error(goal+' failed: '+JSON.stringify({phase:s.phase,player:s.player,boss:s.boss,trace:s.trace})));return;
       }
-      if(s.boss.action==='windup') {
-        if(!pressed && s.boss.windup<=0.12) {api.input('parry',true);pressed=true;}
+      if(cue.action==='windup') {
+        if(!pressed && cue.windup<=0.12) {api.input('parry',true);pressed=true;}
       } else pressed=false;
-      if(s.boss.action==='stagger'||s.boss.stagger>0)api.input('deathblow',true);
+      if(cue.action==='stagger'||cue.stagger>0)api.input('deathblow',true);
       requestAnimationFrame(watchFrame);
     }
     requestAnimationFrame(watchFrame);
@@ -103,8 +104,20 @@ async function fightUntil(page, goal) {
 }
 async function phase(page, value) {
   milestone('waiting for '+value);
-  await page.waitForFunction(v=>window.__ASHENECHO__?.snapshot().phase===v&&document.querySelector('#ui').dataset.phase===v,value,{timeout});
+  await page.waitForFunction(v=>window.__ASHENECHO__?.cue.phase===v&&document.querySelector('#ui').dataset.phase===v,value,{timeout});
   milestone(value);
+}
+async function waitForDirector(page) {
+  await page.waitForFunction(()=>{
+    const api=window.__ASHENECHO__,s=api.snapshot(),ai=api.telemetry(),t=s.trace;
+    const value=id=>document.getElementById(id)?.textContent;
+    const bins=Array.from(document.querySelectorAll('.timing-bands b'),el=>Number(el.textContent));
+    return value('trace-parries')===t.parries+' / '+t.parryAttempts &&
+      value('trace-dodges')===t.dodgeLeft+' left · '+t.dodgeRight+' right' &&
+      value('t-tactics')===String(ai.tacticCount) &&
+      value('t-doctrine')===s.doctrine.name &&
+      bins.length===5 && bins.every((n,i)=>n===t.parryHistogram[i]);
+  });
 }
 async function checkControls(page) {
   milestone('checking controls');
@@ -172,6 +185,7 @@ async function runMode(offline) {
     await page.setViewportSize(viewport);
     await screenshot(page,'04-fallen');
     await page.locator('#director').click();
+    await waitForDirector(page);
     await page.waitForFunction(()=>document.querySelector('#t-cpu').textContent.includes('ms'));
     await screenshot(page,'05-director');
     await page.keyboard.press('Escape');
@@ -243,13 +257,9 @@ async function runMobile() {
   assert.equal(mobile.finishDisabledBeforeStagger,true,'Finish must wait for a posture break');
   const touchControls=['#stick','[data-act="dodge"]','[data-act="parry"]','[data-act="attack"]','[data-act="deathblow"]','#pause'];
   mobile.portraitControls=await checkMobileBounds(page,touchControls);
-  const deflected=await fightUntil(page,'parry');
+  await fightUntil(page,'parry');
   await page.locator('#director').tap();
-  await page.waitForFunction(t=>{
-    const bins=Array.from(document.querySelectorAll('.timing-bands b'),el=>Number(el.textContent));
-    return document.querySelector('#trace-parries')?.textContent===t.parries+' / '+t.parryAttempts &&
-      bins.length===5 && bins.every((n,i)=>n===t.parryHistogram[i]);
-  },deflected.trace);
+  await waitForDirector(page);
   mobile.portraitDirector=await checkMobileBounds(page,['#director-sheet','.timing-bands','#airplane','#enable']);
   await screenshot(page,'09-mobile-director');
   await page.locator('#director-sheet [data-close]').tap();

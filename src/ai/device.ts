@@ -1,18 +1,21 @@
+import { prepareRawBrowser, type BrowserProvider } from './browser';
 import type { Tactic } from '../types';
 import { configured } from '../firebase/config';
 
-interface BrowserSession {prompt:(prompt:string,options:{signal:AbortSignal})=>Promise<string>; destroy:()=>void}
-interface BrowserProvider { availability:(options:object)=>Promise<string>; create:(options:object)=>Promise<BrowserSession> }
-interface NativeBridge { availability:()=>Promise<boolean>; tactic:(prompt:string)=>Promise<string>; cancel?:()=>Promise<unknown> }
+interface NativeBridge { availability:()=>Promise<boolean>; tactic:(prompt:string)=>Promise<string>; cancel?:()=>Promise<unknown>; prime?:(lead:boolean)=>Promise<boolean>; reset?:()=>Promise<unknown> }
 type DeviceWindow = Window & {LanguageModel?:BrowserProvider; HamonNativeAI?:NativeBridge};
 const textOptions = { expectedInputs:[{type:'text' as const,languages:['en']}],expectedOutputs:[{type:'text' as const,languages:['en']}] };
-export interface Device {source:Exclude<Tactic['source'],'heuristic'>; label:string; prompt:(prompt:string,signal:AbortSignal)=>Promise<string>; dispose:()=>void}
+export interface Device {source:Exclude<Tactic['source'],'heuristic'>; label:string; prompt:(prompt:string,signal:AbortSignal)=>Promise<string>; dispose:()=>void; beginRun?:()=>void; endRun?:()=>void; fallbackStatus?:()=>string|undefined}
 export async function prepareDevice(airplane:()=>boolean, signal:AbortSignal):Promise<Device> {
   if (typeof window === 'undefined') throw new Error('No device model');
   const {HamonNativeAI,LanguageModel} = window as DeviceWindow;
   if (HamonNativeAI && await HamonNativeAI.availability()) {
     signal.throwIfAborted();
-    return {source:'native-model',label:'Apple Foundation Models',dispose:()=>{},prompt:async (prompt,signal)=>{
+    const reset = () => {void HamonNativeAI.reset?.().catch(()=>{});};
+    if (HamonNativeAI.prime && !(await HamonNativeAI.prime(false))) throw new Error('Native model unavailable');
+    if (signal.aborted) {reset(); signal.throwIfAborted();}
+    return {source:'native-model',label:'Apple Foundation Models',dispose:reset,endRun:reset,
+      beginRun:()=>{void HamonNativeAI.prime?.(true).catch(()=>{});},prompt:async (prompt,signal)=>{
       const cancel = () => {void HamonNativeAI.cancel?.().catch(()=>{});};
       signal.throwIfAborted();
       signal.addEventListener('abort',cancel,{once:true});
@@ -38,6 +41,5 @@ export async function prepareDevice(airplane:()=>boolean, signal:AbortSignal):Pr
       return result.response.text();
     }};
   }
-  const session = await LanguageModel.create({...textOptions,signal});
-  return {source:'browser-model',label:'Browser Prompt API',prompt:(prompt,signal)=>session.prompt(prompt,{signal}),dispose:()=>session.destroy()};
+  return prepareRawBrowser(LanguageModel,textOptions,signal);
 }
