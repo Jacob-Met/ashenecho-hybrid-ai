@@ -40,3 +40,12 @@ test('deathblow pressed during the posture-break freeze fires on the first playa
   for(let i=0;i<3;i++)game.step(dt,input());
   expect(game.state.phase).toBe('victory');expect(game.state.kills).toBe(1);
 });
+test('a new tactic during posture-break hitstop preserves the actionable deathblow cue',()=>{
+  const game=strike(dt,'parry',84),state=game.state;
+  game.applyTactic({kind:'feint',callout:'Strike the empty air',source:'heuristic',latencyMs:1});
+  game.step(dt,input());expect(state.hitstop).toBeGreaterThan(0);
+  expect(state.callout).toBe('Deathblow');expect(state.calloutTime).toBe(state.boss.stagger);
+  const edge=input();edge.deathblow=true;
+  for(let i=0;i<3;i++)game.step(dt,edge);
+  expect(state.phase).toBe('victory');
+});

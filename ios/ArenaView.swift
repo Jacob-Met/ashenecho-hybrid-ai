@@ -38,6 +38,8 @@ struct ArenaView: UIViewRepresentable {
             task.didReceive(response); task.didReceive(data); task.didFinish()
         }
         func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { ai.invalidateOwner() }
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { ai.invalidateOwner() }
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             let url = navigationAction.request.url

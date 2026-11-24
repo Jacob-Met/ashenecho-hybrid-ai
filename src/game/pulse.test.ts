@@ -26,3 +26,18 @@ test('zero hazard remains quiet across multiple bell cycles',()=>{
   for(let i=0;i<1800;i++)stepPulse(state,pulse,dt,false,e=>events.push(e));
   expect(events).toEqual([]);expect(pulse.phase).toBe('quiet');expect(state.player.hp).toBe(100);
 });
+test('the 4.800s tactic decision preserves the gate warning and still queues the next counter',()=>{
+  const {game,state}=fixture(.24),pulse=(state as ArenaState).arenaPulse!;
+  const input:GameInput={moveX:0,moveZ:0,dodge:false,block:false,attack:false,parry:false,deathblow:false};
+  while(pulse.phase!=='warning' && state.time<5)game.step(dt,input);
+  expect(state.time).toBeCloseTo(271/60,9);
+  for(let tick=271;tick<288;tick++)game.step(dt,input);
+  expect(state.time).toBeCloseTo(4.8,9);expect(state.boss.action).toBe('windup');
+  const remaining=state.boss.windup;
+  game.applyTactic({kind:'wait',callout:'Hear the still bell',source:'heuristic',latencyMs:0});
+  expect(state.callout).toBe('The gate bell tolls');expect(state.calloutTime).toBeCloseTo(52/60,9);
+  game.applyTactic({kind:'break-guard',callout:'Even stone must yield',source:'heuristic',latencyMs:0});
+  expect(state.boss.windup).toBe(remaining);expect(state.callout).toBe('The gate bell tolls');
+  while(state.boss.attackType!=='break-guard' && state.phase==='combat' && state.time<8)game.step(dt,input);
+  expect(state.boss.attackType).toBe('break-guard');
+});

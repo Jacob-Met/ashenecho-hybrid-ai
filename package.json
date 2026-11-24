@@ -10,7 +10,8 @@
     "start": "bun scripts/serve.ts",
     "typecheck": "tsc --noEmit",
     "verify": "bun tests/verify.mjs && bun tests/lifecycle.mjs",
-    "package": "bun scripts/package.ts"
+    "package": "bun scripts/package.ts",
+    "verify:package": "bun tests/package.mjs"
   },
   "dependencies": {
     "firebase": "12.19.0"

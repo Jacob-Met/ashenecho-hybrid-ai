@@ -12,16 +12,19 @@ final class Tactician: NSObject, WKScriptMessageHandlerWithReply {
     private var task: Task<String, Error>?
     private var cached: Respond?
     private var expiration: Task<Void, Never>?
+    private var owner: String?
     private var generation = 0
     private var sceneActive = true
 
     static let script = """
     Object.defineProperty(window, 'HamonNativeAI', { value: Object.freeze({
       availability: () => window.webkit.messageHandlers.ashenAI.postMessage({action:'availability'}),
-      prime: lead => window.webkit.messageHandlers.ashenAI.postMessage({action:'prime',lead}),
-      tactic: prompt => window.webkit.messageHandlers.ashenAI.postMessage({action:'tactic',prompt}),
-      cancel: () => window.webkit.messageHandlers.ashenAI.postMessage({action:'cancel'}),
-      reset: () => window.webkit.messageHandlers.ashenAI.postMessage({action:'reset'})
+      acquire: owner => window.webkit.messageHandlers.ashenAI.postMessage({action:'acquire',owner}),
+      release: owner => window.webkit.messageHandlers.ashenAI.postMessage({action:'release',owner}),
+      prime: (lead,owner) => window.webkit.messageHandlers.ashenAI.postMessage({action:'prime',lead,owner}),
+      tactic: (prompt,owner) => window.webkit.messageHandlers.ashenAI.postMessage({action:'tactic',prompt,owner}),
+      cancel: owner => window.webkit.messageHandlers.ashenAI.postMessage({action:'cancel',owner}),
+      reset: owner => window.webkit.messageHandlers.ashenAI.postMessage({action:'reset',owner})
     }) });
     """
 
@@ -66,6 +69,11 @@ final class Tactician: NSObject, WKScriptMessageHandlerWithReply {
         task?.cancel()
     }
 
+    func invalidateOwner() {
+        reset()
+        owner = nil
+    }
+
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage,
                                replyHandler: @escaping (Any?, String?) -> Void) {
@@ -75,8 +83,18 @@ final class Tactician: NSObject, WKScriptMessageHandlerWithReply {
               let body = message.body as? [String: Any], let action = body["action"] as? String else {
             replyHandler(nil, "Untrusted frame"); return
         }
+        if action == "availability" { replyHandler(available, nil); return }
+        guard let token = body["owner"] as? String, token.utf8.count == 32 else {
+            replyHandler(nil, "Missing session owner"); return
+        }
+        if action == "acquire" {
+            guard available else { replyHandler(false, nil); return }
+            if owner != token { reset(); owner = token }
+            replyHandler(true, nil); return
+        }
+        guard token == owner else { replyHandler(nil, "Native session replaced"); return }
         switch action {
-        case "availability": replyHandler(available, nil)
+        case "release": invalidateOwner(); replyHandler(true, nil)
         case "prime": prime(lead: body["lead"] as? Bool == true); replyHandler(available, nil)
         case "cancel": task?.cancel(); replyHandler(true, nil)
         case "reset": reset(); replyHandler(true, nil)

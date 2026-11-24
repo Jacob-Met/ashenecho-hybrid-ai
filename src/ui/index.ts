@@ -98,6 +98,8 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
     const earned=s.run===endedRun&&(s.doctrine.source==='cloud'
       ? endedDoctrineId==='cloud-'+nextRun
       : endedDoctrineId.startsWith('local-'+nextRun+'-'));
+    endLore.tabIndex=earned?0:-1;
+    endLore.scrollTop=0;
     text(endLore,earned?s.doctrine.lore:s.phase==='dead'?'The warden holds the courtyard.':'The warden yields the courtyard.');
   }
   function paintDirector(s:GameState,ai:AITelemetry,p:PerformanceStats) {

@@ -86,6 +86,10 @@ export function createGame(): Game {
       advance(slice,input,actions);
       remaining-=slice;
     }
+    if(state.phase==='combat'){
+      if(boss.action==='stagger')state.calloutTime=boss.stagger;
+      else if(arenaPulse.phase==='warning')state.calloutTime=arenaPulse.time;
+    }
   }
   function advance(dt:number,input:GameInput,actions:number){
     const block=input.block;
@@ -156,6 +160,11 @@ export function createGame(): Game {
     }
   }
   return {state,step,start,retry:start,applyDoctrine(d){state.doctrine=d;},
-    applyTactic(t:Tactic){if(state.phase==='combat'){tactic=t.kind;state.callout=t.callout;state.calloutTime=2;}},
+    applyTactic(t:Tactic){
+      if(state.phase!=='combat')return;
+      tactic=t.kind;
+      if(arenaPulse.phase==='warning' || boss.action==='stagger')return;
+      state.callout=t.callout;state.calloutTime=2;
+    },
     setEventHandler(handler){emit=handler;}};
 }
