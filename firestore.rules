@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /users/{uid}/runs/{runId} {
+   allow read: if request.auth != null && request.auth.uid == uid;
+   allow create: if request.auth != null && request.auth.uid == uid && request.resource.data.keys().hasOnly(['trace','doctrine','createdAt']) && request.resource.data.trace is map && request.resource.data.doctrine is map;
+   allow update, delete: if false;
+  }
+ }
+}

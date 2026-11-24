@@ -1,0 +1,10 @@
+node_modules/
+dist/
+media/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+ios/.build/
+ios/DerivedData/
