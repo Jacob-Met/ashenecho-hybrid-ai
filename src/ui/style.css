@@ -100,3 +100,14 @@ h1,h2,p{margin:0}
 .pause-view{position:absolute;inset:0;z-index:4;pointer-events:auto;background:#0a1414cf;display:grid;align-content:center;justify-items:center;text-align:center}
 .pause-view h2{font:clamp(43px,6vw,84px) var(--serif);letter-spacing:-.06em}
 @media(max-width:480px){[data-phase=combat] .rail nav{gap:0}[data-phase=combat] #sound{width:30px}[data-phase=combat] .rail{right:12px}}
+#trace-run{margin:0 auto 0 10px;align-self:center;font-size:10px;color:var(--dim);letter-spacing:.08em}
+.sheet .trace-readout{margin-top:0;font-variant-numeric:tabular-nums}
+.sheet .trace-timing{display:block}
+.trace-timing dt small{font-size:10px;color:var(--dim)}
+.sheet dd.timing-bands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:5px;text-align:left}
+.timing-bands span{display:grid;border-left:1px solid #bdad8d55;padding-left:5px}
+.timing-bands small{color:#c8bcaa;font-size:9px;letter-spacing:0}
+.timing-bands b{font-weight:500;color:#a8a190}
+.timing-bands b.populated{color:#f2b083}
+.touch-attacks [data-act=deathblow]:disabled{opacity:.36}
+.touch-attacks [data-act=deathblow]:enabled{background:#a64230;border-color:#f1b089;color:#fff2d4}

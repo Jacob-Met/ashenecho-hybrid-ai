@@ -33,7 +33,7 @@ export function createRenderer(canvas:HTMLCanvasElement):Renderer {
   const scene=program(vert,frag),sky=program(skyVert,skyFrag),depth=program(vert,`#version 300 es
 precision highp float;void main(){}`);
   const glowProgram=program(skyVert,glowFrag),composite=program(skyVert,compositeFrag);
-  const glowSampler=gl.getUniformLocation(composite,"glowTex");
+  // Texture units 0, 1 and 2 always hold shadow depth, scene color and bloom.
   const vp=gl.getUniformLocation(scene,'vp'),light=gl.getUniformLocation(scene,'light'),eye=gl.getUniformLocation(scene,'eye'),clock=gl.getUniformLocation(scene,'clock');
   const weather=gl.getUniformLocation(scene,'weather');
   const bell=gl.getUniformLocation(scene,'bell'),fighters=gl.getUniformLocation(scene,'fighters');
@@ -45,7 +45,8 @@ precision highp float;void main(){}`);
   const software=/swiftshader|llvmpipe/i.test(renderer);
   const shadowSize=software?384:768, shadowPeriod=software?6:3;
   gl.useProgram(scene);gl.uniformMatrix4fv(light,false,lightMat);gl.uniform1f(gl.getUniformLocation(scene,"shadowTexel"),1/shadowSize);
-  gl.useProgram(composite);gl.uniform1i(glowSampler,1);
+  gl.useProgram(glowProgram);gl.uniform1i(gl.getUniformLocation(glowProgram,"sceneTex"),1);
+  gl.useProgram(composite);gl.uniform1i(gl.getUniformLocation(composite,"sceneTex"),1);gl.uniform1i(gl.getUniformLocation(composite,"glowTex"),2);
   gl.useProgram(depth);gl.uniformMatrix4fv(depthVP,false,lightMat);
   const stats={drawCalls:0,triangles:0,renderer,width:0,height:0,errorCount:0};
   function batch(shape:S){
@@ -119,6 +120,7 @@ precision highp float;void main(){}`);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,rt.buffer);
     if(gpu.checkFramebufferStatus(gpu.FRAMEBUFFER)!==gpu.FRAMEBUFFER_COMPLETE)throw new Error('Color framebuffer incomplete');
   }
+  let cameraDirty=true;
   function resize(){
     const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;
     const ratio=Math.min(devicePixelRatio||1,1.65,(software?704:1920)/Math.max(w,h));
@@ -128,6 +130,10 @@ precision highp float;void main(){}`);
     stats.width=canvas.width;stats.height=canvas.height;
     dimensions(image,canvas.width,canvas.height);dimensions(bloom,Math.max(1,Math.ceil(canvas.width/6)),Math.max(1,Math.ceil(canvas.height/6)));
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,null);
+    gpu.activeTexture(gpu.TEXTURE2);gpu.bindTexture(gpu.TEXTURE_2D,bloom.tex);
+    gpu.activeTexture(gpu.TEXTURE1);gpu.bindTexture(gpu.TEXTURE_2D,image.tex);
+    gpu.activeTexture(gpu.TEXTURE0);gpu.bindTexture(gpu.TEXTURE_2D,shadow);
+    gpu.useProgram(sky);gpu.uniform1f(skyAspect,width/height);cameraDirty=true;
   }
   resize();
   let streamIndex=0;
@@ -138,6 +144,8 @@ precision highp float;void main(){}`);
     }
   }
   let elapsed=0,frame=0;
+  let eyeX=NaN,eyeY=NaN,eyeZ=NaN,targetX=NaN,targetY=NaN,targetZ=NaN;
+  let playerX=NaN,playerZ=NaN,bossX=NaN,bossZ=NaN,lastWeather=NaN,hadBell=false;
   function render(st:GameState,dt:number){
     elapsed+=Math.min(.1,dt);frame++;streamIndex=frame%3;
     const aspect=canvas.width/canvas.height,title=st.phase==='title',mobile=aspect<.95;
@@ -147,7 +155,10 @@ precision highp float;void main(){}`);
     const offset=title&&!mobile?-2.75:0;
     const shake=st.shake*.043*Math.sin(elapsed*103);
     const ex=mx+(title?4.65:3.85)*wide+orbit+shake,ey=(title?2.55:2.60)*wide,ez=mz+(title?8.8:6.65)*wide;
-    view(camera,ex,ey,ez,mx+offset, title?2.65:1.53,mz-.95,aspect);
+    const tx=mx+offset,ty=title?2.65:1.53,tz=mz-.95;
+    if(ex!==eyeX||ey!==eyeY||ez!==eyeZ||tx!==targetX||ty!==targetY||tz!==targetZ){
+      cameraDirty=true;eyeX=ex;eyeY=ey;eyeZ=ez;targetX=tx;targetY=ty;targetZ=tz;
+    }
     for(let i=0;i<batches.length;i++){const b=batches[i]!;b.count=b.fixed;}
     drawActors(st,Math.min(.1,Math.max(0,dt)));
     if(st.flash>.01)for(let i=0;i<38;i++){
@@ -162,21 +173,30 @@ precision highp float;void main(){}`);
       gpu.useProgram(depth);draw(true);
     }
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,image.buffer);gpu.viewport(0,0,canvas.width,canvas.height);
-    gpu.clear(gpu.DEPTH_BUFFER_BIT);gpu.disable(gpu.DEPTH_TEST);gpu.useProgram(sky);gpu.uniform1f(skyAspect,aspect);
+    gpu.clear(gpu.DEPTH_BUFFER_BIT);gpu.disable(gpu.DEPTH_TEST);gpu.useProgram(sky);
     gpu.bindVertexArray(null);gpu.drawArrays(gpu.TRIANGLES,0,3);stats.drawCalls++;
-    gpu.enable(gpu.DEPTH_TEST);gpu.useProgram(scene);gpu.uniformMatrix4fv(vp,false,camera);gpu.uniform1f(weather,st.doctrine.weather);
-    gpu.uniform4f(fighters,st.player.x,st.player.z,st.boss.x,st.boss.z);
-    gpu.uniform3f(eye,ex,ey,ez);gpu.uniform1f(clock,elapsed);
+    gpu.enable(gpu.DEPTH_TEST);gpu.useProgram(scene);
+    if(cameraDirty){
+      view(camera,ex,ey,ez,tx,ty,tz,aspect);
+      gpu.uniformMatrix4fv(vp,false,camera);gpu.uniform3f(eye,ex,ey,ez);cameraDirty=false;
+    }
+    if(st.doctrine.weather!==lastWeather){lastWeather=st.doctrine.weather;gpu.uniform1f(weather,lastWeather);}
+    if(st.player.x!==playerX||st.player.z!==playerZ||st.boss.x!==bossX||st.boss.z!==bossZ){
+      playerX=st.player.x;playerZ=st.player.z;bossX=st.boss.x;bossZ=st.boss.z;
+      gpu.uniform4f(fighters,playerX,playerZ,bossX,bossZ);
+    }
+    gpu.uniform1f(clock,elapsed);
     const pulse=(st as ArenaState).arenaPulse, warning=pulse?.phase==="warning";
-    gpu.uniform4f(bell,pulse?.x??0,pulse?.z??0,warning?.55+(1.15-pulse.time)*1.6:pulse?.radius??0,
-      st.phase==="combat" && pulse?.phase!=="quiet" && pulse?(warning?.58+.35*Math.sin(elapsed*20):1):0);
-    gpu.bindTexture(gpu.TEXTURE_2D,shadow);draw(false);
-    gpu.disable(gpu.DEPTH_TEST);gpu.bindVertexArray(null);gpu.activeTexture(gpu.TEXTURE0);
+    if(st.phase==="combat" && pulse && pulse.phase!=="quiet"){
+      gpu.uniform4f(bell,pulse.x,pulse.z,warning?.55+(1.15-pulse.time)*1.6:pulse.radius,
+        warning?.58+.35*Math.sin(elapsed*20):1);hadBell=true;
+    }else if(hadBell){gpu.uniform4f(bell,0,0,0,0);hadBell=false;}
+    draw(false);
+    gpu.disable(gpu.DEPTH_TEST);gpu.bindVertexArray(null);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,bloom.buffer);gpu.viewport(0,0,bloom.width,bloom.height);
-    gpu.bindTexture(gpu.TEXTURE_2D,image.tex);gpu.useProgram(glowProgram);gpu.drawArrays(gpu.TRIANGLES,0,3);
+    gpu.useProgram(glowProgram);gpu.drawArrays(gpu.TRIANGLES,0,3);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,null);gpu.viewport(0,0,canvas.width,canvas.height);gpu.useProgram(composite);
-    gpu.activeTexture(gpu.TEXTURE1);gpu.bindTexture(gpu.TEXTURE_2D,bloom.tex);
-    gpu.drawArrays(gpu.TRIANGLES,0,3);gpu.activeTexture(gpu.TEXTURE0);stats.drawCalls+=2;stats.triangles+=3;
+    gpu.drawArrays(gpu.TRIANGLES,0,3);stats.drawCalls+=2;stats.triangles+=3;
     if(frame===1 || frame%180===0)if(gpu.getError()!==gpu.NO_ERROR)stats.errorCount++;
   }
   return {stats,render,resize,dispose(){

@@ -139,3 +139,27 @@ test('each applied decision measures from observation even if a promise beats an
     }
   } finally {timer.mockRestore();}
 });
+
+test('saved Airplane choice survives reload while actual connectivity independently gates cloud dispatch',async()=>{
+  const fixture=`import {createHybridAI} from './src/ai/index';
+    const values=new Map(); let fetches=0;
+    globalThis.window={localStorage:{getItem:key=>values.get(key)??null,setItem:(key,v)=>values.set(key,v)}};
+    globalThis.fetch=async()=>{fetches++;throw Error('unexpected network')};
+    Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
+    const make=()=>createHybridAI(()=>{}), t=${JSON.stringify(trace())};
+    const first=make(); first.setAirplane(true); first.dispose();
+    const reload=make(); await reload.initialize();
+    if(!reload.telemetry.airplane || !navigator.onLine || !reload.telemetry.cloudConfigured || (await reload.endRun(t)).source!=='local') throw Error('lost switch');
+    reload.setAirplane(false); reload.dispose();
+    Object.defineProperty(navigator,'onLine',{configurable:true,value:false});
+    const physical=make(); await physical.initialize();
+    if(physical.telemetry.airplane || !physical.telemetry.cloudStatus.startsWith('Offline') || (await physical.endRun(t)).source!=='local') throw Error('lost physical state');
+    physical.dispose(); Object.defineProperty(window,'localStorage',{get(){throw Error('Access denied');}});
+    Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
+    const denied=make(); denied.setAirplane(true);
+    if(!denied.telemetry.airplane || (await denied.endRun(t)).source!=='local' || fetches!==0 || denied.telemetry.cloudCalls!==0) throw Error('denied storage broke offline');
+    denied.dispose();`;
+  const env=JSON.stringify({FIREBASE_API_KEY:'fixture',FIREBASE_PROJECT_ID:'fixture',FIREBASE_APP_ID:'fixture'});
+  const child=Bun.spawn([process.execPath,'--define',`__ASHENECHO_ENV__=${env}`,'--eval',fixture],{stdout:'pipe',stderr:'pipe'});
+  expect(await child.exited).toBe(0);
+});

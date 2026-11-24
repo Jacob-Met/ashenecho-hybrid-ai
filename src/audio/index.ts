@@ -1,46 +1,55 @@
 import type { GameAudio, GameEvent, GameState } from '../types';
 
-export function createAudio(): GameAudio {
-  let ctx: AudioContext | undefined;
-  let master: GainNode, rainLevel: GainNode, rain: AudioBufferSourceNode, noise: AudioBuffer;
-  let muted = false, nextDrum = 0, lastWeather = -1;
+function createGraph(ctx:AudioContext, muted:boolean) {
+  const master = ctx.createGain();
+  master.gain.value = muted ? 0 : 0.43;
+  const limiter = ctx.createDynamicsCompressor();
+  master.connect(limiter).connect(ctx.destination);
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const samples = noise.getChannelData(0);
+  let previous = 0;
+  for (let i = 0; i < samples.length; i++) {
+    previous = 0.32 * previous + 0.68 * (Math.random() * 2 - 1);
+    samples[i] = previous;
+  }
+  const rain = ctx.createBufferSource();
+  rain.buffer = noise;
+  rain.loop = true;
+  const rainLevel = ctx.createGain();
+  rainLevel.gain.value = 0.075;
+  const canopy = ctx.createBiquadFilter();
+  canopy.type = 'highpass';
+  canopy.frequency.value = 1500;
+  rain.connect(canopy).connect(rainLevel).connect(master);
+  rain.start();
+  return {ctx,master,noise,rain,rainLevel};
+}
 
-  function level(value: number) {
-    if (ctx && master) master.gain.setTargetAtTime(value, ctx.currentTime, 0.045);
+export function createAudio(): GameAudio {
+  let graph:ReturnType<typeof createGraph>|undefined;
+  let muted=false, disposed=false, nextDrum=1, lastWeather=-1;
+  const voices=new Set<AudioScheduledSourceNode>();
+
+  function stopVoices() {
+    for(const source of voices)source.stop();
+    voices.clear();
   }
 
   async function unlock() {
-    if (!ctx) {
-      const Audio = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Audio) return;
-      ctx = new Audio();
-      master = ctx.createGain();
-      master.gain.value = muted ? 0 : 0.43;
-      const limiter = ctx.createDynamicsCompressor();
-      master.connect(limiter).connect(ctx.destination);
-      noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-      const samples = noise.getChannelData(0);
-      let previous = 0;
-      for (let i = 0; i < samples.length; i++) {
-        previous = 0.32 * previous + 0.68 * (Math.random() * 2 - 1);
-        samples[i] = previous;
-      }
-      rain = ctx.createBufferSource();
-      rain.buffer = noise;
-      rain.loop = true;
-      rainLevel = ctx.createGain();
-      rainLevel.gain.value = 0.075;
-      const canopy = ctx.createBiquadFilter();
-      canopy.type = 'highpass';
-      canopy.frequency.value = 1500;
-      rain.connect(canopy).connect(rainLevel).connect(master);
-      rain.start();
+    if(disposed)return;
+    if(!graph) {
+      const Audio=window.AudioContext ?? (window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
+      if(!Audio)return;
+      const ctx=new Audio();
+      try {graph=createGraph(ctx,muted);}
+      catch(error) {await ctx.close().catch(()=>{});throw error;}
     }
-    if (ctx.state === 'suspended') await ctx.resume();
+    if(graph.ctx.state!=='running'&&graph.ctx.state!=='closed')await graph.ctx.resume();
   }
 
   function tone(freq: number, endFreq: number, span: number, gain: number, delay = 0, type: OscillatorType = 'sine') {
-    if (!ctx) return;
+    if (!graph) return;
+    const {ctx,master}=graph;
     const at = ctx.currentTime + delay;
     const source = ctx.createOscillator(), env = ctx.createGain();
     source.type = type;
@@ -52,10 +61,12 @@ export function createAudio(): GameAudio {
     source.connect(env).connect(master);
     source.start(at);
     source.stop(at + span + 0.01);
-    source.onended = () => { source.disconnect(); env.disconnect(); };
+    voices.add(source);
+    source.onended = () => { voices.delete(source); source.disconnect(); env.disconnect(); };
   }
   function scrape(freq: number, span: number, strength: number) {
-    if (!ctx) return;
+    if (!graph) return;
+    const {ctx,noise,master}=graph;
     const at = ctx.currentTime;
     const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), env = ctx.createGain();
     src.buffer = noise;
@@ -67,7 +78,8 @@ export function createAudio(): GameAudio {
     src.connect(f).connect(env).connect(master);
     src.start(at, Math.random());
     src.stop(at + span);
-    src.onended = () => { src.disconnect(); f.disconnect(); env.disconnect(); };
+    voices.add(src);
+    src.onended = () => { voices.delete(src); src.disconnect(); f.disconnect(); env.disconnect(); };
   }
   function drum(strength: number) {
     tone(124, 42, 0.58, strength);
@@ -76,7 +88,8 @@ export function createAudio(): GameAudio {
   }
 
   function event(e: GameEvent) {
-    if (!ctx || muted || ctx.state !== 'running') return;
+    if(e==='start'){stopVoices();nextDrum=1;}
+    if (!graph || muted || graph.ctx.state !== 'running') return;
     switch (e) {
       case 'parry':
         scrape(5600, 0.09, 0.85);
@@ -95,20 +108,34 @@ export function createAudio(): GameAudio {
     }
   }
   function update(s: GameState) {
-    if (!ctx || ctx.state !== 'running' || muted) return;
+    if (!graph || graph.ctx.state !== 'running' || muted) return;
+    const {ctx,rainLevel}=graph;
     if (lastWeather !== s.doctrine.weather) {
       lastWeather = s.doctrine.weather;
       rainLevel.gain.setTargetAtTime(0.055 + Math.min(1, Math.max(0, lastWeather)) * 0.085, ctx.currentTime, 0.9);
     }
-    if (s.phase === 'combat' && ctx.currentTime >= nextDrum) {
+    if (s.phase === 'combat' && s.time >= nextDrum) {
       const tension = Math.max(1 - s.player.hp / s.player.maxHp, s.boss.posture / s.boss.maxPosture);
       drum(0.12 + tension * 0.09);
-      nextDrum = ctx.currentTime + 2.9 - 1.45 * tension;
+      nextDrum = s.time + 2.9 - 1.45 * tension;
     }
   }
   return {
     unlock, event, update,
-    setMuted(value) { muted = value; level(value ? 0 : 0.43); },
-    dispose() { if (ctx) { rain.stop(); void ctx.close(); ctx = undefined; } },
+    setMuted(value) {
+      if(muted===value)return;
+      muted=value;
+      if(value)stopVoices();
+      if(graph)graph.master.gain.setTargetAtTime(value?0:0.43,graph.ctx.currentTime,0.045);
+    },
+    dispose() {
+      disposed=true;
+      stopVoices();
+      if(!graph)return;
+      graph.rain.stop();
+      graph.master.disconnect();
+      void graph.ctx.close().catch(()=>{});
+      graph=undefined;
+    },
   };
 }

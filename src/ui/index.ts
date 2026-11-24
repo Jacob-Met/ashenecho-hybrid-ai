@@ -1,4 +1,4 @@
-import type { GameInput, GameUI, UIActions } from '../types';
+import type { CombatTrace, GameInput, GameUI, UIActions } from '../types';
 import './style.css';
 
 const crest = '<svg class="crest" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="1.4"/><path fill="currentColor" d="M20 5 8 25l7-2 5-9 6 12 7 2-12-23h-1ZM9 29l11-5 11 7-11-3-11 3z"/></svg>';
@@ -8,6 +8,7 @@ const keys = [
   ['W A S D / Arrows', 'Move'], ['J / Left click', 'Strike'], ['K / Right click', 'Deflect · hold to guard'],
   ['Space', 'Dodge'], ['E', 'Deathblow'], ['I / Tab', 'Director telemetry'],
 ];
+const timingBands = ['0–29','30–59','60–89','90–119','120–150'];
 const fields = [['backend','Tactician'],['latency','Last decision'],['tactics','Tactical decisions'],['cloud','Cloud director'],['calls','Cloud calls'],['doctrine','Doctrine'],['cpu','Frame CPU · p95']];
 const actKeys: Record<string, 'attack'|'parry'|'dodge'|'deathblow'> = { KeyJ:'attack', KeyK:'parry', Space:'dodge', KeyE:'deathblow' };
 function meter(id: string, label: string) {
@@ -30,7 +31,7 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
       <div class="combat-keys"><kbd>J</kbd> Strike <kbd>K</kbd> Deflect <kbd>SPACE</kbd> Dodge</div>
     </section>
     <div class="touch-zone"><div id="stick" aria-label="Movement pad"><i></i></div><div class="touch-attacks">
-      <button data-act="dodge">Dodge</button><button data-act="parry">Deflect</button><button data-act="attack">Strike</button><button data-act="deathblow">Finish</button></div></div>
+      <button data-act="dodge">Dodge</button><button data-act="parry">Deflect</button><button data-act="attack">Strike</button><button data-act="deathblow" disabled>Finish</button></div></div>
     <section class="pause-view" hidden><h2>Duel paused</h2><button id="resume" class="blade-button">Resume duel ${arrow}</button></section>
     <section class="end-view"><div class="duel-label" id="end-run"></div><h2 id="end-title"></h2><p id="end-lore"></p>
       <button class="blade-button" id="retry">Duel again ${arrow}</button></section>
@@ -38,8 +39,13 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
     <aside class="sheet" id="guide-sheet" hidden><div class="sheet-heading"><h2>Controls</h2><button data-close aria-label="Close controls">×</button></div>
       <dl>${keys.map(([k,v])=>'<div><dt>'+v+'</dt><dd>'+k+'</dd></div>').join('')}</dl>
       <p>Deflect as steel falls. Break the warden’s posture, then close in for a deathblow.</p></aside>
-    <aside class="sheet" id="director-sheet" hidden><div class="sheet-heading"><h2>Director</h2><button data-close aria-label="Close director">×</button></div>
+    <aside class="sheet" id="director-sheet" hidden><div class="sheet-heading"><h2>Director</h2><span id="trace-run"></span><button data-close aria-label="Close director">×</button></div>
       <dl>${fields.map(([k,v])=>'<div><dt>'+v+'</dt><dd id="t-'+k+'">—</dd></div>').join('')}</dl>
+      <dl class="trace-readout">
+        <div><dt>Parries landed / attempted</dt><dd id="trace-parries">0 / 0</dd></div>
+        <div class="trace-timing"><dt>Time from deflect to impact <small>(ms)</small></dt>
+          <dd class="timing-bands">${timingBands.map(label=>'<span><small>'+label+'</small><b>0</b></span>').join('')}</dd></div>
+        <div><dt>Dodge bias</dt><dd id="trace-dodges">0 left · 0 right</dd></div></dl>
       <p id="ai-status"></p><p id="ai-error"></p><button class="drawer-action" id="airplane" role="switch" aria-checked="false">Airplane mode <strong id="airplane-val">OFF</strong></button>
       <button class="drawer-action" id="enable">Prepare device model ${arrow}</button></aside>
     <div class="notice" role="status" id="notice" hidden></div>`;
@@ -48,12 +54,39 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
   const input: GameInput = { moveX:0, moveZ:0, attack:false, parry:false, dodge:false, deathblow:false, block:false };
   const held = new Set<string>(), mob = matchMedia('(pointer: coarse)');
   const meters = ['.boss-hp','.boss-posture','.player-hp','.player-posture'].map(s=>find(s));
+  const runLabel=find('#trace-run'), parryLabel=find('#trace-parries'), dodgeLabel=find('#trace-dodges');
+  const binLabels=root.querySelectorAll<HTMLElement>('.timing-bands b');
+  const shownBins=new Float64Array(timingBands.length).fill(-1);
+  const finishTouch=find<HTMLButtonElement>('[data-act="deathblow"]');
+  let shownRun=-1, shownAttempts=-1, shownParries=-1, shownLeft=-1, shownRight=-1;
+  const shownMeters=new Int16Array(meters.length).fill(-1);
   const stats = fields.map(([k])=>find('#t-'+k));
   const callout = find('#callout'), finish = find('#finish'), notice = find('#notice'), stick = find('#stick'), knob = find('#stick i');
   const source = find('#source'), airplane = find('#airplane'), planeVal = find('#airplane-val'), status = find('#ai-status'), error = find('#ai-error'), enable = find<HTMLButtonElement>('#enable');
   const guide = find('#guide'), director = find('#director'), guideSheet = find('#guide-sheet'), directorSheet = find('#director-sheet');
   let phase = 'title', paused=false, muted=false, timer=0, finger:number|null=null, originX=0, originY=0, joyX=0, joyZ=0, rightMouse=false, touchGuard=false;
   function text(el:HTMLElement, value:string) { if(el.textContent!==value) el.textContent=value; }
+  function showTrace(trace:CombatTrace) {
+    if(shownRun!==trace.run) {
+      shownRun=trace.run;
+      text(runLabel,trace.run?'Duel '+String(trace.run).padStart(2,'0'):'Before first duel');
+    }
+    if(shownAttempts!==trace.parryAttempts||shownParries!==trace.parries) {
+      shownAttempts=trace.parryAttempts;shownParries=trace.parries;
+      text(parryLabel,shownParries+' / '+shownAttempts);
+    }
+    if(shownLeft!==trace.dodgeLeft||shownRight!==trace.dodgeRight) {
+      shownLeft=trace.dodgeLeft;shownRight=trace.dodgeRight;
+      text(dodgeLabel,shownLeft+' left · '+shownRight+' right');
+    }
+    for(let i=0;i<shownBins.length;i++) {
+      const n=trace.parryHistogram[i]??0;
+      if(shownBins[i]===n)continue;
+      shownBins[i]=n;
+      text(binLabels[i],String(n));
+      binLabels[i].classList.toggle('populated',n>0);
+    }
+  }
   function sheet(target?: HTMLElement) {
     guideSheet.hidden=target!==guideSheet;
     directorSheet.hidden=target!==directorSheet;
@@ -133,8 +166,10 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
     btn.addEventListener('lostpointercapture',()=>{if(action==='parry'){touchGuard=false;axes();}},opts);
   }
   function setMeter(index:number,n:number,max:number) {
-    const value=String(Math.round(Math.min(1,Math.max(0,n/Math.max(1,max)))*100));
-    if(meters[index].getAttribute('aria-valuenow')===value)return;
+    const percent=Math.round(Math.min(1,Math.max(0,n/Math.max(1,max)))*100);
+    if(shownMeters[index]===percent)return;
+    shownMeters[index]=percent;
+    const value=String(percent);
     meters[index].setAttribute('aria-valuenow',value);
     meters[index].style.setProperty('--fill',value+'%');
   }
@@ -152,10 +187,14 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
       if(phase==='combat'){
         setMeter(0,s.boss.hp,s.boss.maxHp);setMeter(1,s.boss.posture,s.boss.maxPosture);
         setMeter(2,s.player.hp,s.player.maxHp);setMeter(3,s.player.posture,s.player.maxPosture);
-        text(callout,s.calloutTime>0?s.callout:'');finish.hidden=s.boss.stagger<=0;
+        text(callout,s.calloutTime>0?s.callout:'');
+        const staggered=s.boss.action==='stagger'&&s.boss.stagger>0;
+        if(finish.hidden===staggered)finish.hidden=!staggered;
+        if(finishTouch.disabled===staggered)finishTouch.disabled=!staggered;
       }
       text(source,ai.deviceBackend==='heuristic'?'Heuristic':ai.deviceBackend==='browser-model'?'Browser model':'Native model');
       if(!directorSheet.hidden){
+        showTrace(s.trace);
         text(stats[0],ai.deviceBackend);text(stats[1],ai.tacticCount?ai.lastLatencyMs.toFixed(1)+' ms':'—');text(stats[2],String(ai.tacticCount));
         text(stats[3],ai.cloudStatus);text(stats[4],String(ai.cloudCalls));text(stats[5],ai.doctrineName||s.doctrine.name);
         text(stats[6],p.samples?p.cpuP95.toFixed(2)+' ms':'—');text(status,ai.deviceStatus);text(error,ai.lastError);

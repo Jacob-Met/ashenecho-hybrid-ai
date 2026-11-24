@@ -7,11 +7,15 @@ import { prepareDevice, type Device } from './device';
 import { callouts, readTactic, tacticPrompt } from './tactic';
 
 const combatDeadlineMs = 120;
+const airplanePreferenceKey = 'ashenecho.airplane.v1';
+function loadAirplanePreference(): boolean {
+  try {return window.localStorage.getItem(airplanePreferenceKey) === '1';} catch {return false;}
+}
 const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 const errorText = (e:unknown) => e instanceof Error ? e.name === 'FirebaseError' ? 'Firebase service unavailable' : e.message.slice(0,100) : 'Service unavailable';
 
 export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
-  const telemetry:AITelemetry = {airplane:false,deviceStatus:'Local heuristic',deviceBackend:'heuristic',cloudStatus:'Local director',cloudConfigured:configured,lastLatencyMs:0,tacticCount:0,cloudCalls:0,lastCallout:'',doctrineName:'',lastError:'',modelReady:false};
+  const telemetry:AITelemetry = {airplane:loadAirplanePreference(),deviceStatus:'Local heuristic',deviceBackend:'heuristic',cloudStatus:'Local director',cloudConfigured:configured,lastLatencyMs:0,tacticCount:0,cloudCalls:0,lastCallout:'',doctrineName:'',lastError:'',modelReady:false};
   const recentRuns = loadHistory();
   let device:Device | undefined, deviceLifetime:AbortController | undefined, preparation:AbortController | undefined, inference:AbortController | undefined, cloud:AbortController | undefined;
   let modelBusy = false, disposed = false, currentRun = -1, nextDecision = 0;
@@ -113,6 +117,7 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI {
     telemetry.airplane = enabled;
     if (enabled) {cancelCloud(); if (preparation) {preparation.abort(); preparation = undefined; telemetry.deviceStatus = 'Local heuristic';}}
     telemetry.cloudStatus = status();
+    try {window.localStorage.setItem(airplanePreferenceKey, enabled ? '1' : '0');} catch { /* The switch still applies for this session. */ }
   }
   return {telemetry,tick,endRun,setAirplane,prepare,initialize:async()=>{telemetry.cloudStatus = status();},dispose:()=>{
     disposed = true; preparation?.abort(); cancelCloud(); cancelInference(); releaseDevice(); telemetry.deviceStatus = 'Local heuristic';

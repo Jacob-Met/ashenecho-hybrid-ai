@@ -3,6 +3,7 @@ import {createRenderer} from './render';
 import {createHybridAI} from './ai';
 import {createUI} from './ui';
 import {createAudio} from './audio';
+import {percentile95} from './metrics';
 import './ui/style.css';
 import type {Doctrine,GameInput,PerformanceStats,GameEvent} from './types';
 
@@ -34,16 +35,17 @@ let contextLost=false;
 
 function unlockAudio(){void audio.unlock().catch(()=>ui.notice('Tap sound to enable audio.'));}
 function applyPending(){if(pendingDoctrine){game.applyDoctrine(pendingDoctrine);pendingDoctrine=null;}}
-function start(){unlockAudio();applyPending();game.start();ai.tick(game.state);paused=false;runGeneration++;}
-function retry(){unlockAudio();applyPending();game.retry();ai.tick(game.state);paused=false;runGeneration++;}
+function syncAudio(){audio.setMuted(muted||paused||document.hidden||contextLost);}
+function start(){paused=false;syncAudio();unlockAudio();applyPending();game.start();ai.tick(game.state);runGeneration++;}
+function retry(){paused=false;syncAudio();unlockAudio();applyPending();game.retry();ai.tick(game.state);runGeneration++;}
 function setAirplane(enabled:boolean){ai.setAirplane(enabled);ui.notice(enabled?'Airplane mode · the duel stays local.':'Online mode · cloud requires project setup.');}
-function toggleAudio(){muted=!muted;audio.setMuted(muted);if(!muted)unlockAudio();ui.notice(muted?'Sound muted.':'Sound on.');}
+function toggleAudio(){muted=!muted;syncAudio();if(!muted&&!paused&&!document.hidden)unlockAudio();ui.notice(muted?'Sound muted.':'Sound on.');}
 const ui=createUI(root,{
  onStart:start,onRetry:retry,
  onToggleAirplane:()=>setAirplane(!ai.telemetry.airplane),
  onToggleAudio:toggleAudio,
  onEnableAI:()=>{void ai.prepare().catch(()=>ui.notice('Device model unavailable. Local tactics stay active.'));},
- onPause:()=>{paused=!paused;ui.notice(paused?'Paused · press Esc to return.':'');},
+ onPause:()=>{paused=!paused;syncAudio();ui.notice(paused?'Paused · press Esc to return.':'');},
 });
 
 let renderer:ReturnType<typeof createRenderer>;
@@ -55,11 +57,7 @@ perf.renderer=renderer.stats.renderer;
 function onEvent(event:GameEvent,x:number,z:number,power:number){audio.event(event,x,z,power);}
 game.setEventHandler(onEvent);
 
-function percentile(source:Float64Array):number{
- sortScratch.fill(Infinity);
- for(let i=0;i<count;i++)sortScratch[i]=source[i];
- sortScratch.sort();
- return count?sortScratch[Math.min(count-1,Math.floor(count*.95))]:0;
+function percentile(source:Float64Array):number{return percentile95(source,count,sortScratch);
 }
 function report(now:number){
  const elapsed=now-lastReport;
@@ -95,7 +93,8 @@ function frame(now:number){
  const elapsed=Math.max(0,now-last);
  last=now;
  const dt=Math.min(.0667,elapsed/1000);
- if(!paused){
+ const active=!paused&&!document.hidden;
+ if(active){
   accumulator+=dt;
   let steps=0;
   while(accumulator>=STEP&&steps<4){game.step(STEP,ui.input);accumulator-=STEP;steps++;}
@@ -105,7 +104,7 @@ function frame(now:number){
   if(aiClock>=.25){aiClock=0;if(game.state.phase==='combat')ai.tick(game.state);}
  }
  const afterSim=performance.now();
- renderer.render(game.state,paused?0:dt);
+ renderer.render(game.state,active?dt:0);
  const afterRender=performance.now();
  uiClock+=dt;
  if(uiClock>=.1){uiClock=0;ui.update(game.state,ai.telemetry,perf);audio.update(game.state);}
@@ -119,9 +118,9 @@ function frame(now:number){
 }
 function resize(){renderer.resize()}
 window.addEventListener('resize',resize,{passive:true});
-canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;cancelAnimationFrame(frameHandle);ui.notice('Graphics paused. Restoring the courtyard…');});
+canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;syncAudio();cancelAnimationFrame(frameHandle);ui.notice('Graphics paused. Restoring the courtyard…');});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
-document.addEventListener('visibilitychange',()=>{if(document.hidden){ui.input.attack=false;ui.input.parry=false;ui.input.dodge=false;ui.input.deathblow=false;ui.input.block=false;ui.input.moveX=0;ui.input.moveZ=0;}last=performance.now();accumulator=0;});
+document.addEventListener('visibilitychange',()=>{syncAudio();if(document.hidden){ui.input.attack=false;ui.input.parry=false;ui.input.dodge=false;ui.input.deathblow=false;ui.input.block=false;ui.input.moveX=0;ui.input.moveZ=0;}last=performance.now();accumulator=0;});
 window.addEventListener('pagehide',()=>{cancelAnimationFrame(frameHandle);audio.dispose();ai.dispose();renderer.dispose();ui.destroy();},{once:true});
 
 // This surface uses real combat input. Snapshots cannot mutate the live simulation.

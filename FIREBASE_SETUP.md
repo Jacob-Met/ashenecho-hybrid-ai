@@ -28,7 +28,7 @@ Tactical inference has a 120 ms deadline and local fallback. That deadline is a 
 
 ## Offline demonstration
 
-Open the built game once and wait for service worker installation. Prepare the device model if supported. Activate the Director drawer's Airplane mode, disable actual connectivity, reload the cached game, and play. No cloud request should start. After reload, re-enable the in-game switch and press Prepare device model again for installed-model inference. These controls reset per session. Local rules remain available even without a downloaded model.
+Open the built game once and wait for service worker installation. Prepare the device model if supported. Activate the Director drawer's Airplane mode, disable actual connectivity, reload the cached game, and play. No cloud request should start. The Airplane choice survives reload where local storage is available. Press Prepare device model again after each reload for installed-model inference; preparation remains a user gesture. Turn Airplane mode off before ending a later online run to allow the between-run cloud director. Local rules remain available even without a downloaded model.
 
 A fresh, uncached web URL cannot download itself without connectivity. Native iOS bundles include the web assets. A browser offline toggle is not a substitute for physical-device airplane-mode evidence.
 

@@ -1,7 +1,7 @@
 # AshenEcho architecture
 
 ## Authority and isolation
-The user-selected locations override old paths in SPEC.md: main is `/workspace/ashenecho/app`; peers use `/workspace/ashenecho/wt/p1`, `p2`, `p3` and `feat/p1`, `feat/p2`, `feat/p3`. Only this repository may be accessed. Preserve SPEC.md and LICENSE byte-for-byte. Bun only. System Chromium is available at `/usr/bin/chromium` (download currently blocked).
+The user-selected locations override old paths in SPEC.md: main is `/workspace/ashenecho/app`; peers use `/workspace/ashenecho/wt/p1`, `p2`, `p3` and `feat/p1`, `feat/p2`, `feat/p3`. Only this repository may be accessed. Preserve SPEC.md and LICENSE byte-for-byte. Bun only. Playwright can use `CHROMIUM_PATH` or the managed headless Chromium at `/workspace/ashenecho/tmp/chromium`. System Chromium cannot launch in this environment; normal Playwright downloads are blocked.
 
 ## Ownership and exported entry points
 - p1: `src/game/index.ts` exports `createGame(): Game`; `src/render/index.ts` exports `createRenderer(canvas:HTMLCanvasElement): Renderer`. Own all game/render files.
@@ -18,7 +18,7 @@ Game holds mutable state and a trace. Input axes are [-1,1], x=right, z=backward
 Device inference only occurs on real supported device capabilities. Do not mislabel local rules as a model or invent Nano version names. Rules fallback explicitly displays `heuristic`. Model latency is measured (not guaranteed). Missing Firebase credentials means local mode; no hidden network calls. Cloud work ONLY between runs with explicit cloud configuration. Airplane toggle cancels/suppresses calls. Structured doctrine is validated and clamped; bad output uses deterministic local doctrine. No secrets/service-account keys in client config. Model text is data, never executable code. The game stays playable with no network/model.
 
 ## Runtime + verification
-Lead composes modules in main; window.__ASHENECHO__ exposes read-only snapshot/perf evidence and safe input/step hooks for tests (no damage cheats). CPU and frame intervals measured separately; SwiftShader is explicitly software rendering, not hardware 60 FPS proof. `bunx tsc --noEmit`, `bun test`, `bun run build`, `bun run verify` are release gates. Six 1920×1080/mobile screenshots under ignored `media/`, report JSON. Drive title/start/parry/death/retry/victory with real input. Explicitly report unsupported native/device/cloud checks.
+Lead composes modules in main; window.__ASHENECHO__ exposes read-only snapshot/perf evidence and safe input/step hooks for tests (no damage cheats). CPU and frame intervals measured separately; exact p95 uses caller-owned scratch with selection instead of full sorting; SwiftShader is explicitly software rendering, not hardware 60 FPS proof. `bunx tsc --noEmit`, `bun test`, `bun run build`, `bun run verify` are release gates. Ten desktop and phone captures under ignored `media/`, plus a source-pinned JSON report. Release packaging rejects uncommitted builds and mismatched browser evidence. Drive title/start/parry/death/retry/victory with real input. Explicitly report unsupported native/device/cloud checks.
 
 ## Visual direction
 Wet basalt, parchment mist, vermilion cloth/torii, warm lanterns, broad dark roof silhouettes, calligraphy-like typography. A real 3D arena, no SaaS cards/gradients. Title should be a composed scene with asymmetrical editorial title, clear single primary action. Hero and boss distinct articulated silhouettes; weapons in hand. Camera holds both in combat. HUD sparse, legible on desktop and phone; telemetry opt-in.

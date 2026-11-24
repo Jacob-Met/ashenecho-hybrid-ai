@@ -9,7 +9,8 @@ if(!result.success){for(const log of result.logs)console.error(log);process.exit
 for(const f of await readdir('public'))await copyFile(`public/${f}`,`dist/${f}`);
 const sourceCommit=Bun.spawnSync(["git","rev-parse","HEAD"]).stdout.toString().trim();
 const sourceTree=Bun.spawnSync(["git","rev-parse","HEAD^{tree}"]).stdout.toString().trim();
-await Bun.write("dist/build.json",JSON.stringify({version:(await Bun.file("package.json").json()).version,sourceCommit,sourceTree})+"\n");
+const sourceDirty=Bun.spawnSync(["git","status","--porcelain"]).stdout.toString().trim().length>0;
+await Bun.write("dist/build.json",JSON.stringify({version:(await Bun.file("package.json").json()).version,sourceCommit,sourceTree,sourceDirty})+"\n");
 const assets=(await readdir('dist',{recursive:true})).filter(f=>f.includes('.')&&!f.endsWith('.map')&&f!=='sw.js').sort();
 const digest=new Bun.CryptoHasher('sha256');
 for(const f of assets){digest.update(f);digest.update(await Bun.file('dist/'+f).arrayBuffer())}

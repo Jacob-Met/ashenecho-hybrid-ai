@@ -49,8 +49,8 @@ async function recordBuild(page,label) {
   const metadata=await page.evaluate(async()=>{
     const response=await fetch('/build.json');
     if(!response.ok)throw new Error('GET /build.json returned '+response.status);
-    const {sourceCommit,sourceTree,version}=await response.json();
-    return {sourceCommit,sourceTree,version};
+    const {sourceCommit,sourceTree,version,sourceDirty}=await response.json();
+    return {sourceCommit,sourceTree,version,sourceDirty};
   });
   builds[label]=metadata;
   const gitId=/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
@@ -58,6 +58,7 @@ async function recordBuild(page,label) {
   assert.match(metadata.sourceTree,gitId,'Build tree');
   assert.equal(typeof metadata.version,'string');
   assert.ok(metadata.version.length>0,'Build version missing');
+  assert.equal(metadata.sourceDirty,false,'Release verification requires committed source');
   if(label!=='online')assert.deepEqual(metadata,builds.online,label+' source differs from online build');
   milestone('verified '+label+' build '+metadata.version+' '+metadata.sourceCommit.slice(0,12));
 }
@@ -137,13 +138,14 @@ async function runMode(offline) {
   if(offline) {
     milestone('waiting for offline cache');
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
-    await context.setOffline(true);
-    await boot(page,true);
-    await recordBuild(page,'offline');
     await page.locator('#director').click();
     await page.locator('#airplane').click();
     await page.waitForFunction(()=>window.__ASHENECHO__.telemetry().airplane);
     await page.keyboard.press('Escape');
+    await context.setOffline(true);
+    await boot(page,true);
+    await recordBuild(page,'offline');
+    assert.equal(await page.evaluate(()=>window.__ASHENECHO__.telemetry().airplane),true,'Airplane preference did not survive offline reload');
   }
   const before=await page.evaluate(()=>window.__ASHENECHO__.telemetry());
   const titleDoctrine=(await snapshot(page)).doctrine;
@@ -204,6 +206,24 @@ async function runMode(offline) {
   console.log('Verified',modes.at(-1).mode,'retry',retry.elapsedMs,'ms; CPU p95',evidence.perf.cpuP95,'ms; frame p95',evidence.perf.frameP95,'ms');
   await context.close();
 }
+async function checkMobileBounds(page,selectors) {
+  const measured=await page.evaluate(names=>{
+    const items=names.map(selector=>{
+      const el=document.querySelector(selector);
+      if(!el)throw new Error('Missing mobile control '+selector);
+      const box=el.getBoundingClientRect();
+      return {selector,left:box.left,right:box.right,top:box.top,bottom:box.bottom,overflowX:el.scrollWidth-el.clientWidth};
+    });
+    return {width:innerWidth,height:innerHeight,items};
+  },selectors);
+  for(const item of measured.items) {
+    assert.ok(item.right>item.left && item.bottom>item.top,item.selector+' has no visible bounds');
+    assert.ok(item.left>=-1 && item.right<=measured.width+1,item.selector+' exceeds viewport width');
+    assert.ok(item.top>=-1 && item.bottom<=measured.height+1,item.selector+' exceeds viewport height');
+    assert.ok(item.overflowX<=1,item.selector+' clips its content horizontally');
+  }
+  return measured;
+}
 async function runMobile() {
   mode='mobile';
   const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
@@ -216,7 +236,27 @@ async function runMobile() {
   await page.locator('[data-act="attack"]').tap();
   await page.waitForFunction(()=>window.__ASHENECHO__.snapshot().trace.attacks>0);
   await screenshot(page,'08-mobile-duel');
-  mobile.touchAttack=(await snapshot(page)).trace.attacks;
+  const opening=await snapshot(page);
+  mobile.touchAttack=opening.trace.attacks;
+  assert.notEqual(opening.boss.action,'stagger');
+  mobile.finishDisabledBeforeStagger=await page.locator('[data-act="deathblow"]').isDisabled();
+  assert.equal(mobile.finishDisabledBeforeStagger,true,'Finish must wait for a posture break');
+  const touchControls=['#stick','[data-act="dodge"]','[data-act="parry"]','[data-act="attack"]','[data-act="deathblow"]','#pause'];
+  mobile.portraitControls=await checkMobileBounds(page,touchControls);
+  const deflected=await fightUntil(page,'parry');
+  await page.locator('#director').tap();
+  await page.waitForFunction(t=>{
+    const bins=Array.from(document.querySelectorAll('.timing-bands b'),el=>Number(el.textContent));
+    return document.querySelector('#trace-parries')?.textContent===t.parries+' / '+t.parryAttempts &&
+      bins.length===5 && bins.every((n,i)=>n===t.parryHistogram[i]);
+  },deflected.trace);
+  mobile.portraitDirector=await checkMobileBounds(page,['#director-sheet','.timing-bands','#airplane','#enable']);
+  await screenshot(page,'09-mobile-director');
+  await page.locator('#director-sheet [data-close]').tap();
+  await page.setViewportSize({width:844,height:390});
+  await page.waitForFunction(()=>innerWidth===844&&innerHeight===390);
+  mobile.landscapeControls=await checkMobileBounds(page,touchControls);
+  await screenshot(page,'10-mobile-landscape');
   await ctx.close();
 }
 try {
