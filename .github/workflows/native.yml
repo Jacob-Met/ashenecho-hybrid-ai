@@ -1,0 +1,38 @@
+name: Compile iOS bridge
+on:
+  push:
+    branches: [work/native-v1.3]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-compile-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Record Xcode and SDKs
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Compile without signing or running inference
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci
+          xcodebuild -project ios/AshenEcho.xcodeproj -target AshenEcho -configuration Debug -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -resultBundlePath ci/native-build.xcresult build 2>&1 | tee ci/native-build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ashenecho-native-compile
+          path: ci/
+          if-no-files-found: ignore
+          retention-days: 3
