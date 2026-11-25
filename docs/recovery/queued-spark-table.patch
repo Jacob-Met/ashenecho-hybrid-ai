@@ -1,0 +1,25 @@
+--- a/src/render/index.ts
++++ b/src/render/index.ts
+@@ -192,6 +192,13 @@
+       gpu.bindVertexArray(b.vaos[b.vaos.length===1?0:streamIndex]!);gpu.drawElementsInstanced(gpu.TRIANGLES,b.vertices,gpu.UNSIGNED_SHORT,0,b.count);stats.drawCalls++;stats.triangles+=b.vertices*b.count/3;
+     }
+   }
++  const sparkDirections=new Float64Array(38*3);
++  for(let i=0;i<38;i++){
++    const theta=i*2.4;
++    sparkDirections[i*3]=Math.sin(theta);
++    sparkDirections[i*3+1]=Math.sin(i*4.353);
++    sparkDirections[i*3+2]=Math.cos(theta);
++  }
+   let elapsed=0,frame=0;
+   let eyeX=NaN,eyeY=NaN,eyeZ=NaN,targetX=NaN,targetY=NaN,targetZ=NaN;
+   let playerX=NaN,playerZ=NaN,bossX=NaN,bossZ=NaN,lastWeather=NaN,hadBell=false;
+@@ -249,7 +256,7 @@
+       const radius=(1-spark)*2+.1;
+       for(let i=0;i<38;i++){
+         const theta=i*2.4;
+-        place(S.Drop,x+Math.sin(theta)*radius,1.68+Math.sin(i*4.353)*radius,z+Math.cos(theta)*radius,.02,.12*spark+.02,.02,0xffba65,3,theta,0,i*2);
++        place(S.Drop,x+sparkDirections[i*3]*radius,1.68+sparkDirections[i*3+1]*radius,z+sparkDirections[i*3+2]*radius,.02,.12*spark+.02,.02,0xffba65,3,theta,0,i*2);
+       }
+     }
+     for(let i=0;i<batches.length;i++){const b=batches[i]!;if(b.count<=b.fixed)continue;gpu.bindBuffer(gpu.ARRAY_BUFFER,b.streams[streamIndex]!);gpu.bufferSubData(gpu.ARRAY_BUFFER,b.fixed*64,b.data,b.fixed*16,(b.count-b.fixed)*16);}
