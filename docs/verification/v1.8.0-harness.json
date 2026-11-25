@@ -1,0 +1,7 @@
+{
+  "appSource": "4039b905f88e52d79962c4f99db5158eb239358c",
+  "harnessCommit": "4039b905f88e52d79962c4f99db5158eb239358c",
+  "sha256": "fd453fa4b482ec6b822778cf5295a6e06c49bed064e91857f34219ff377f9b18",
+  "captureValidatorSha256": "4014da1a4fde4e302571334b83625aa9bef8d36d498afee279a68188cd28531b",
+  "change": "Unchanged full combat, mobile, lifecycle and separate retry-observation gates"
+}

@@ -1,0 +1,431 @@
+{
+  "kind": "real-input stagger hint and touch-target check",
+  "scope": "Chromium coarse-pointer emulation and fine-pointer desktop. The input driver reads public windup cues and presses parry through the normal game input path. Native touch and keyboard finish actions complete the duels.",
+  "errors": [],
+  "cases": [
+    {
+      "touch": true,
+      "captures": [
+        {
+          "name": "01-portrait",
+          "width": 390,
+          "height": 844,
+          "ui": {
+            "hint": "Tap Finish",
+            "keyVisible": false,
+            "hintVisible": true,
+            "finishEnabled": true,
+            "button": "Finish",
+            "touchVisible": true,
+            "coarse": true,
+            "action": "stagger",
+            "glErrors": 0,
+            "presentations": 28
+          },
+          "bounds": {
+            "width": 390,
+            "height": 844,
+            "items": [
+              {
+                "selector": "#stick",
+                "left": 22,
+                "right": 104,
+                "top": 672.109375,
+                "bottom": 754.109375,
+                "overflowX": 0,
+                "insetHits": []
+              },
+              {
+                "selector": "[data-act=\"dodge\"]",
+                "left": 258.5,
+                "right": 310.75,
+                "top": 666.609375,
+                "bottom": 710.609375,
+                "overflowX": 0,
+                "insetHits": [
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              },
+              {
+                "selector": "[data-act=\"parry\"]",
+                "left": 315.75,
+                "right": 368,
+                "top": 666.609375,
+                "bottom": 710.609375,
+                "overflowX": 0,
+                "insetHits": [
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              },
+              {
+                "selector": "[data-act=\"attack\"]",
+                "left": 258.5,
+                "right": 310.75,
+                "top": 715.609375,
+                "bottom": 759.609375,
+                "overflowX": 0,
+                "insetHits": [
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              },
+              {
+                "selector": "[data-act=\"deathblow\"]",
+                "left": 315.75,
+                "right": 368,
+                "top": 715.609375,
+                "bottom": 759.609375,
+                "overflowX": 0,
+                "insetHits": [
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              },
+              {
+                "selector": "#pause",
+                "left": 251.03125,
+                "right": 295.03125,
+                "top": 29.53125,
+                "bottom": 73.53125,
+                "overflowX": 0,
+                "insetHits": [
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              }
+            ],
+            "hud": [
+              {
+                "selector": ".player-name",
+                "text": "The Wanderer",
+                "left": 22,
+                "right": 119.546875,
+                "top": 607.609375,
+                "bottom": 618.609375
+              },
+              {
+                "selector": ".boss-name",
+                "text": "The Bell Warden",
+                "left": 22,
+                "right": 144.1875,
+                "top": 25.3125,
+                "bottom": 45.3125
+              },
+              {
+                "selector": ".deflection-cue",
+                "text": "Deflected",
+                "left": 22,
+                "right": 95.5,
+                "top": 644.609375,
+                "bottom": 655.609375
+              },
+              {
+                "selector": "#callout",
+                "text": "Deathblow",
+                "left": 155.5,
+                "right": 234.5,
+                "top": 645.765625,
+                "bottom": 665.765625
+              },
+              {
+                "selector": "#finish",
+                "text": "ETap Finish",
+                "left": 154.4296875,
+                "right": 235.5703125,
+                "top": 211,
+                "bottom": 232
+              },
+              {
+                "selector": "meter boss-hp",
+                "left": 20.99639129638672,
+                "right": 214.09737396240234,
+                "top": 54.3125,
+                "bottom": 61.3125
+              },
+              {
+                "selector": "meter boss-posture",
+                "left": 21.426509857177734,
+                "right": 160.15160751342773,
+                "top": 65.3125,
+                "bottom": 69.3125
+              },
+              {
+                "selector": "meter player-hp",
+                "left": 20.99639129638672,
+                "right": 158.00362396240234,
+                "top": 624.609375,
+                "bottom": 631.609375
+              },
+              {
+                "selector": "meter player-posture",
+                "left": 21.426509857177734,
+                "right": 138.66723251342773,
+                "top": 635.609375,
+                "bottom": 639.609375
+              }
+            ]
+          },
+          "arena": {
+            "region": {
+              "x0": 281,
+              "x1": 351,
+              "y0": 237,
+              "y1": 405
+            },
+            "samples": 756,
+            "litFraction": 1,
+            "lumaVariance": 220.82603064373916
+          },
+          "sha256": "022dcde6e24e170eebe5b6cc3fdeff40c875960cac83619ac8fa17471bbe9574"
+        },
+        {
+          "name": "02-landscape",
+          "width": 844,
+          "height": 390,
+          "ui": {
+            "hint": "Tap Finish",
+            "keyVisible": false,
+            "hintVisible": true,
+            "finishEnabled": true,
+            "button": "Finish",
+            "touchVisible": true,
+            "coarse": true,
+            "action": "stagger",
+            "glErrors": 0,
+            "presentations": 32
+          },
+          "bounds": {
+            "width": 844,
+            "height": 390,
+            "items": [
+              {
+                "selector": "#stick",
+                "left": 33.75,
+                "right": 115.75,
+                "top": 259.609375,
+                "bottom": 341.609375,
+                "overflowX": 0,
+                "insetHits": []
+              },
+              {
+                "selector": "[data-act=\"dodge\"]",
+                "left": 700.75,
+                "right": 753,
+                "top": 254.109375,
+                "bottom": 298.109375,
+                "overflowX": 0,
+                "insetHits": [
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              },
+              {
+                "selector": "[data-act=\"parry\"]",
+                "left": 758,
+                "right": 810.25,
+                "top": 254.109375,
+                "bottom": 298.109375,
+                "overflowX": 0,
+                "insetHits": [
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              },
+              {
+                "selector": "[data-act=\"attack\"]",
+                "left": 700.75,
+                "right": 753,
+                "top": 303.109375,
+                "bottom": 347.109375,
+                "overflowX": 0,
+                "insetHits": [
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              },
+              {
+                "selector": "[data-act=\"deathblow\"]",
+                "left": 758,
+                "right": 810.25,
+                "top": 303.109375,
+                "bottom": 347.109375,
+                "overflowX": 0,
+                "insetHits": [
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              },
+              {
+                "selector": "#pause",
+                "left": 621.84375,
+                "right": 665.84375,
+                "top": 15,
+                "bottom": 59,
+                "overflowX": 0,
+                "insetHits": [
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              }
+            ],
+            "hud": [
+              {
+                "selector": ".player-name",
+                "text": "The Wanderer",
+                "left": 33.75,
+                "right": 131.296875,
+                "top": 205.90625,
+                "bottom": 216.90625
+              },
+              {
+                "selector": ".boss-name",
+                "text": "The Bell Warden",
+                "left": 360.8984375,
+                "right": 483.0859375,
+                "top": 19,
+                "bottom": 39
+              },
+              {
+                "selector": "#callout",
+                "text": "Deathblow",
+                "left": 379.40625,
+                "right": 464.578125,
+                "top": 286.109375,
+                "bottom": 307.109375
+              },
+              {
+                "selector": "#finish",
+                "text": "ETap Finish",
+                "left": 381.4296875,
+                "right": 462.5703125,
+                "top": 97.5,
+                "bottom": 118.5
+              },
+              {
+                "selector": "meter boss-hp",
+                "left": 264.86358642578125,
+                "right": 579.1364135742188,
+                "top": 48,
+                "bottom": 55
+              },
+              {
+                "selector": "meter boss-posture",
+                "left": 309.012451171875,
+                "right": 534.987548828125,
+                "top": 59,
+                "bottom": 63
+              },
+              {
+                "selector": "meter player-hp",
+                "left": 32.74639129638672,
+                "right": 169.78487396240234,
+                "top": 222.90625,
+                "bottom": 229.90625
+              },
+              {
+                "selector": "meter player-posture",
+                "left": 33.176509857177734,
+                "right": 150.44848251342773,
+                "top": 233.90625,
+                "bottom": 237.90625
+              }
+            ]
+          },
+          "arena": {
+            "region": {
+              "x0": 608,
+              "x1": 759,
+              "y0": 110,
+              "y1": 187
+            },
+            "samples": 760,
+            "litFraction": 1,
+            "lumaVariance": 949.315061894044
+          },
+          "sha256": "861c9d0da4a0eed12de8d3e31e506a73126c4bba6fe3ea6b3e4b56a244fa2c37"
+        }
+      ],
+      "stagger": {
+        "phase": "combat",
+        "action": "stagger",
+        "parries": 4,
+        "attempts": 4
+      },
+      "outcome": "victory"
+    },
+    {
+      "touch": false,
+      "captures": [
+        {
+          "name": "03-desktop",
+          "width": 960,
+          "height": 540,
+          "ui": {
+            "hint": "E Deathblow",
+            "keyVisible": true,
+            "hintVisible": true,
+            "finishEnabled": true,
+            "button": "Finish",
+            "touchVisible": false,
+            "coarse": false,
+            "action": "stagger",
+            "glErrors": 0,
+            "presentations": 21
+          },
+          "bounds": null,
+          "arena": {
+            "region": {
+              "x0": 692,
+              "x1": 864,
+              "y0": 152,
+              "y1": 259
+            },
+            "samples": 1161,
+            "litFraction": 1,
+            "lumaVariance": 333.59447697602445
+          },
+          "sha256": "aa510ad1128f8dfd1311ef0d8ad1f5d527c0e35f6668cc784f64a53e34b21819"
+        }
+      ],
+      "stagger": {
+        "phase": "combat",
+        "action": "stagger",
+        "parries": 4,
+        "attempts": 4
+      },
+      "outcome": "victory"
+    }
+  ],
+  "stage": "complete",
+  "status": "passed",
+  "browser": "158.0.8127.0",
+  "driverSha256": "c65ef7a4aab8a8775abdc6706397947e2f7aede32853ea724256df5cdfd60caa",
+  "build": {
+    "version": "1.7.0",
+    "sourceCommit": "c7ac9d875cd93807407579cb6a5ad894d9a92fb7",
+    "sourceTree": "96051a7c31f8c7f29395ebc2bea9f790b86f10c6",
+    "sourceDirty": false
+  }
+}

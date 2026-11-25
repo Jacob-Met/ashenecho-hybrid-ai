@@ -1,0 +1,17 @@
+{
+  "baseline": "c697f93235bfb100f20b0297adf35e69a039b6a9",
+  "candidate": "d0e06381fd8c3749dad3ae6eb0a48674685b95d5",
+  "originalCaptures": 2,
+  "adopted": false,
+  "reason": "The image pair was reviewed. Ground shading changes are visible, and the stricter raw color/depth gate failed; no timing or remaining views were run.",
+  "captures": [
+    {
+      "file": "duel-704-A.png",
+      "sha256": "a8f587450a51903e1f5ba1cb56c729525cf9fe428c36f50fa978257963818437"
+    },
+    {
+      "file": "duel-704-B.png",
+      "sha256": "e767427fa1bcdcd4d030fbbd6a00ba7d137bf7637b5d2948c96450caad0d9cd9"
+    }
+  ]
+}

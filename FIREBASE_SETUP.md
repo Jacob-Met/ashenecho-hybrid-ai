@@ -50,4 +50,6 @@ See `ios/README.md` for the pinned Firebase package, WKWebView bridge, bundled a
 
 ## Combat data
 
+Dodge totals include every accepted dodge. Left and right counts include only a resolved horizontal movement component; pure forward and backward movement contributes to neither bucket. Neutral dodge input records the resulting sidestep. Earlier saved traces are retained as recorded.
+
 Up to three recent bounded combat traces are retained in localStorage, including offline runs. A later configured online director request can include this history. A failed cloud generation can still save its trace with a local-source doctrine to the authenticated user’s Firestore collection. Clear this origin’s site data to remove the local journal. Native WKWebView cloud requests use the web App Check setup, whose live device attestation remains unverified.

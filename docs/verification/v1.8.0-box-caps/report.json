@@ -1,0 +1,99 @@
+{
+  "A": "c697f93235bfb100f20b0297adf35e69a039b6a9",
+  "B": "d0e06381fd8c3749dad3ae6eb0a48674685b95d5",
+  "source": {
+    "A": {
+      "tree": "39bd0f8944e0b59dcd8953880e9c0f7e25cb625f",
+      "bundle": "e6b075d8cb9fd6863bc4428f60f94f68929fb3b4f12781231d034f825519590c"
+    },
+    "B": {
+      "tree": "4561f990538b658a31c8a53433ad8d41835c21b7",
+      "bundle": "f76d09e63e2fd2b385fb86ef10cd5ad1234ec6e3fd6d9ddaeb1a22860c54fe55"
+    }
+  },
+  "status": "reject-pixel-mismatch",
+  "pixels": [
+    {
+      "w": 704,
+      "h": 396,
+      "scene": "duel",
+      "A": {
+        "stats": {
+          "drawCalls": 24,
+          "triangles": 123019,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 704,
+          "height": 396,
+          "errorCount": 0,
+          "submissionLimit": 2,
+          "pendingQueries": 1,
+          "deferredFrames": 0
+        },
+        "error": 0,
+        "lost": false,
+        "phase": "combat",
+        "time": 0.39999999999999997,
+        "warning": "quiet",
+        "rgbaHash": "1915e6b6f494b5adf186f6e80b6193eb5af75cf594854681b216f7a809c551a7",
+        "depthHash": "620afac6009cd935504a60cf7db1de9f78f45883b4d942eb8493dc9939e72b2a",
+        "png": "duel-704-A.png"
+      },
+      "B": {
+        "stats": {
+          "drawCalls": 24,
+          "triangles": 117459,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 704,
+          "height": 396,
+          "errorCount": 0,
+          "submissionLimit": 2,
+          "pendingQueries": 1,
+          "deferredFrames": 0
+        },
+        "error": 0,
+        "lost": false,
+        "phase": "combat",
+        "time": 0.39999999999999997,
+        "warning": "quiet",
+        "rgbaHash": "f2510ffe469c1d710bce8b4cfc8a627350b87b0c8e1b91cc582ed5a34c467963",
+        "depthHash": "1fb9c560803d53a0b8a9c78ee4bfcbfea6eb6742115bde9fee887ad68d34e117",
+        "png": "duel-704-B.png"
+      },
+      "rgba": {
+        "changed": 15904,
+        "maxDelta": 85,
+        "originalRange": 252,
+        "bounds": [
+          0,
+          5,
+          703,
+          395
+        ]
+      },
+      "shadow": {
+        "changed": 46543,
+        "maxDelta": 514,
+        "originalRange": 7513242,
+        "bounds": [
+          1,
+          0,
+          383,
+          334
+        ]
+      }
+    }
+  ],
+  "blocks": [],
+  "errors": [],
+  "predeclared": "Exact raw RGBA and packed D24 shadow for quiet, warning, terminal, close-lantern and small pan, at 704x396 and 326x704. Stop on first mismatch. Equal draws, 5560 fewer triangles per matched shadow frame. Four blocks of 12 actual submissions in ABBA order, each preceded by two drained warmups. Accept only if candidate lowers completed block time by at least 5% in both opposite-order pairs. Fences are QA-only; deadlines 75s/block. One browser and one reused WebGL2 context.",
+  "executable": "/workspace/ashenecho/tmp/chromium",
+  "flags": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--disable-dev-shm-usage",
+    "--disk-cache-size=1048576"
+  ],
+  "version": "158.0.8127.0",
+  "failure": "Error: Exact pixel gate rejected mesh, no timing"
+}

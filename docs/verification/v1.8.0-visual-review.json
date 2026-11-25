@@ -1,0 +1,78 @@
+{
+  "sourceCommit": "4039b905f88e52d79962c4f99db5158eb239358c",
+  "sourceTree": "e780384bbbd35da26770b65e99365706f0ee203e",
+  "fullGameCaptures": 10,
+  "pauseOriginals": 5,
+  "artApproved": true,
+  "blockers": [],
+  "method": "Lead viewed every original PNG through the image tool before generating archive previews.",
+  "observations": [
+    "Courtyard, fighters, temple, rain, parry contact and outcome scenes are visible, without blank arena captures.",
+    "Desktop title, combat HUD, outcome text and Director drawer are legible.",
+    "Portrait and landscape phone controls remain within the viewport and separate from the player HUD.",
+    "All five pause originals retain scene pixels and centered, legible resume controls."
+  ],
+  "performanceScope": "Visual acceptance does not establish hardware frame rate, display timing or model inference.",
+  "captures": [
+    {
+      "file": "01-title.png",
+      "sha256": "2f8b95c325cfb0a0187a4a0175d47edd9f3edded3fb72357a333d4c180edbaf7"
+    },
+    {
+      "file": "02-courtyard.png",
+      "sha256": "63babc87bf0d7a057f6e17036615765f3d3b43318423136ffa6c05f579c7a35f"
+    },
+    {
+      "file": "03-deflection.png",
+      "sha256": "3c2876118337ef52710039e69cdef915164640147e7676c13e2e6ceda3185e44"
+    },
+    {
+      "file": "04-fallen.png",
+      "sha256": "c144cbe6e398efc83e5aaa35eab27d4b1b4854740a965338916cc709811e62dd"
+    },
+    {
+      "file": "05-director.png",
+      "sha256": "e22a44133bb00fd7600eef167a5b8c40314bc30da3c5d3f6a901c33b0b7e628a"
+    },
+    {
+      "file": "06-victory.png",
+      "sha256": "d4ff57e0244a07379a6a7761f3e7ff84406391cd44998e3a389864f22a120535"
+    },
+    {
+      "file": "07-mobile-title.png",
+      "sha256": "589ddc7edb7ede38e1c92ae86072675618357784366a17e7940e1dda7466faa4"
+    },
+    {
+      "file": "08-mobile-duel.png",
+      "sha256": "d865eb7c3239710366e7462debed0f068f00bfd9887510a1271389393b258a86"
+    },
+    {
+      "file": "09-mobile-director.png",
+      "sha256": "924e52f429ddf8c3a587476c9931e57a895a2e9b9856203e70aff6d5261c9a01"
+    },
+    {
+      "file": "10-mobile-landscape.png",
+      "sha256": "4259686bb2b340e4da48939f76b0355d3dd1a436efb74db6782104b9bb1c8b87"
+    },
+    {
+      "file": "pause-frozen.png",
+      "sha256": "2208fcf2461f5168effc6e27bed34076731e277e4a8b9422793a08e33b731c3e"
+    },
+    {
+      "file": "pause-frozen-repeat.png",
+      "sha256": "2208fcf2461f5168effc6e27bed34076731e277e4a8b9422793a08e33b731c3e"
+    },
+    {
+      "file": "pause-visible.png",
+      "sha256": "2208fcf2461f5168effc6e27bed34076731e277e4a8b9422793a08e33b731c3e"
+    },
+    {
+      "file": "pause-resized.png",
+      "sha256": "af769d494a406263d07562744d1dd077dde9578b230d8f8f3f6bcabcffd6e007"
+    },
+    {
+      "file": "pause-retry-frozen.png",
+      "sha256": "8ff6a5087492d5b39766e5c492e07c9fbe52d898f5c1bfde3fc3b99b8b3808e1"
+    }
+  ]
+}

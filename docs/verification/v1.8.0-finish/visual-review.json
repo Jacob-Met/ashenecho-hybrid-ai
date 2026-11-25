@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "c7ac9d875cd93807407579cb6a5ad894d9a92fb7",
+  "sourceTree": "96051a7c31f8c7f29395ebc2bea9f790b86f10c6",
+  "originalCaptures": 3,
+  "accepted": true,
+  "blockers": [],
+  "observations": [
+    "Phone portrait and landscape show Tap Finish, a visible enabled Finish button and clear HUD spacing",
+    "Desktop shows the visible E key and Deathblow hint",
+    "Parry feedback and staggered Warden remain visible in the scene"
+  ],
+  "captures": [
+    {
+      "file": "01-portrait.png",
+      "sha256": "022dcde6e24e170eebe5b6cc3fdeff40c875960cac83619ac8fa17471bbe9574"
+    },
+    {
+      "file": "02-landscape.png",
+      "sha256": "861c9d0da4a0eed12de8d3e31e506a73126c4bba6fe3ea6b3e4b56a244fa2c37"
+    },
+    {
+      "file": "03-desktop.png",
+      "sha256": "aa510ad1128f8dfd1311ef0d8ad1f5d527c0e35f6668cc784f64a53e34b21819"
+    }
+  ]
+}

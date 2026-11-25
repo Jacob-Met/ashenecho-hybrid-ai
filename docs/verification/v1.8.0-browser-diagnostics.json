@@ -1,0 +1,21 @@
+{
+  "build": {
+    "sourceCommit": "4039b905f88e52d79962c4f99db5158eb239358c",
+    "sourceTree": "e780384bbbd35da26770b65e99365706f0ee203e",
+    "version": "1.8.0",
+    "sourceDirty": false
+  },
+  "method": "Native Chromium stderr from the passing v1.8 gate. Application console and WebGL checks are in their gate receipts.",
+  "messages": [
+    "2026-11-25T06:16:50.644Z pw:browser [pid=63][err] [1124/221650.643836:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T06:16:50.683Z pw:browser [pid=63][err] [1124/221650.683158:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T06:16:59.526Z pw:browser [pid=203][err] [1124/221659.525037:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T06:16:59.565Z pw:browser [pid=203][err] [1124/221659.564352:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T06:17:29.379Z pw:browser [pid=298][err] [1124/221729.376317:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T06:17:29.453Z pw:browser [pid=298][err] [1124/221729.448547:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T06:17:50.315Z pw:browser [pid=391][err] [1124/221750.314984:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T06:17:50.346Z pw:browser [pid=391][err] [1124/221750.345456:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T06:17:55.794Z pw:browser [pid=507][err] [1124/221755.793430:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T06:17:55.825Z pw:browser [pid=507][err] [1124/221755.824055:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process."
+  ]
+}
