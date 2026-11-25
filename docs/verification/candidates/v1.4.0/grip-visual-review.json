@@ -1,0 +1,15 @@
+{
+  "reviewedAt": "2026-11-25T04:11:40.715Z",
+  "sourceCommit": "a12e416585407e12227a0b5042707485272d1d87",
+  "originalCaptures": 7,
+  "comparisonSheet": true,
+  "accepted": true,
+  "findings": [
+    "Raised free elbow and pommel grip clearly change overhead silhouette",
+    "Feint visibly releases the free hand toward chest",
+    "Glint and blade direction remain visible",
+    "Forearms overlap in side projection at contact without detached geometry",
+    "Recovery returns free hand to chest"
+  ],
+  "scope": "Fixed-state pose review in software Chromium; no hardware performance or complete combat-gate claim"
+}

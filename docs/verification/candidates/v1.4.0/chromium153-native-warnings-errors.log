@@ -1,0 +1,16 @@
+2026-11-25T03:55:23.527Z pw:browser [pid=53][err] [1124/195523.478722:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)
+2026-11-25T03:55:23.569Z pw:browser [pid=53][err] [1124/195523.563361:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+2026-11-25T03:55:54.188Z pw:browser [pid=53][err] [1124/195554.164230:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=10
+2026-11-25T03:56:21.062Z pw:browser [pid=53][err] [1124/195620.877316:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=20
+2026-11-25T03:56:27.402Z pw:browser [pid=53][err] [1124/195627.394121:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=30
+2026-11-25T03:56:29.146Z pw:browser [pid=53][err] [1124/195629.146234:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=40
+2026-11-25T03:57:14.385Z pw:browser [pid=53][err] [1124/195714.366443:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=50
+2026-11-25T03:57:25.127Z pw:browser [pid=53][err] [1124/195725.050433:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=60
+2026-11-25T03:57:30.910Z pw:browser [pid=53][err] [1124/195730.876646:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=70
+2026-11-25T03:58:13.522Z pw:browser [pid=53][err] [1124/195813.481839:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=80
+2026-11-25T03:58:43.876Z pw:browser [pid=53][err] [1124/195843.754775:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=90
+2026-11-25T03:58:44.044Z pw:browser [pid=53][err] [1124/195844.007450:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=100
+2026-11-25T03:58:44.045Z pw:browser [pid=53][err] [1124/195844.008292:WARNING:../services/audio/sync_reader.cc:178] (log cap reached, suppressing further logs)
+2026-11-25T04:01:18.347Z pw:browser [pid=53][err] [1124/200117.836224:WARNING:../services/audio/sync_reader.cc:154] ASR: No room in socket buffer.: Broken pipe (32)
+2026-11-25T04:01:18.543Z pw:browser [pid=53][err] [1124/200118.543208:ERROR:../content/browser/gpu/gpu_process_host.cc:1054] GPU process exited unexpectedly: exit_code=9
+2026-11-25T04:01:18.544Z pw:browser [pid=53][err] [1124/200118.543303:WARNING:../content/browser/gpu/gpu_process_host.cc:1506] The GPU process has crashed 1 time(s)

@@ -1,0 +1,79 @@
+{
+  "kind": "native-compile-attempt-annotation-audit",
+  "repository": "Jacob-Met/ashenecho-hybrid-ai",
+  "workflow": "Compile iOS bridge",
+  "runId": 45518774876,
+  "sourceCommit": "e5ddf801120b24bee09f662175c24bc313f9b96d",
+  "checkSuite": {
+    "id": 123166279573,
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "evidence": {
+    "runUrl": "https://github.com/Jacob-Met/ashenecho-hybrid-ai/actions/runs/45518774876",
+    "checkRunsUrl": "https://api.github.com/repos/Jacob-Met/ashenecho-hybrid-ai/commits/e5ddf801120b24bee09f662175c24bc313f9b96d/check-runs?filter=all",
+    "checkSuitesUrl": "https://api.github.com/repos/Jacob-Met/ashenecho-hybrid-ai/commits/e5ddf801120b24bee09f662175c24bc313f9b96d/check-suites"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "jobId": 138884983101,
+      "checkRunId": 138884983101,
+      "jobsUrl": "https://api.github.com/repos/Jacob-Met/ashenecho-hybrid-ai/actions/runs/45518774876/attempts/1/jobs",
+      "startedAt": "2026-11-25T00:31:50Z",
+      "completedAt": "2026-11-25T00:31:52Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "labels": [
+        "macos-latest"
+      ],
+      "runnerId": 0,
+      "runnerName": "",
+      "runnerGroupName": "",
+      "steps": [],
+      "checkOutput": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotationsCount": 2
+      },
+      "annotationRead": {
+        "url": "https://api.github.com/repos/Jacob-Met/ashenecho-hybrid-ai/check-runs/138884983101/annotations",
+        "connectorStatus": 400,
+        "message": "GitHub Fetch URL is not an allowed public GitHub repository or search endpoint.",
+        "annotationsRetrieved": false
+      }
+    },
+    {
+      "attempt": 2,
+      "jobId": 138946427153,
+      "checkRunId": 138946427153,
+      "jobsUrl": "https://api.github.com/repos/Jacob-Met/ashenecho-hybrid-ai/actions/runs/45518774876/attempts/2/jobs",
+      "startedAt": "2026-11-25T03:02:25Z",
+      "completedAt": "2026-11-25T03:02:27Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "labels": [
+        "macos-latest"
+      ],
+      "runnerId": 0,
+      "runnerName": "",
+      "runnerGroupName": "",
+      "steps": [],
+      "checkOutput": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotationsCount": 2
+      },
+      "annotationRead": {
+        "url": "https://api.github.com/repos/Jacob-Met/ashenecho-hybrid-ai/check-runs/138946427153/annotations",
+        "connectorStatus": 400,
+        "message": "GitHub Fetch URL is not an allowed public GitHub repository or search endpoint.",
+        "annotationsRetrieved": false
+      }
+    }
+  ],
+  "runnerAllocationFailureCause": "unknown",
+  "swiftCompilationStarted": false
+}

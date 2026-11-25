@@ -1,0 +1,21 @@
+{
+  "status": "failed",
+  "stage": "parry",
+  "executable": "/workspace/toolchains/playwright/alternate-153/extracted/chromium",
+  "package": "@sparticuz/chromium@153.0.0",
+  "version": "153.0.8010.0",
+  "expectedBuild": {
+    "version": "1.4.0",
+    "sourceCommit": "431e38e1de8e24a505ff40c6d8103270c704b745",
+    "sourceTree": "707ac2d09b9aa3a1ed78d23763c5594e53ad313c",
+    "sourceDirty": false
+  },
+  "errors": [],
+  "build": {
+    "version": "1.4.0",
+    "sourceCommit": "431e38e1de8e24a505ff40c6d8103270c704b745",
+    "sourceTree": "707ac2d09b9aa3a1ed78d23763c5594e53ad313c",
+    "sourceDirty": false
+  },
+  "failure": "waitForFunction: Timeout 14000ms exceeded."
+}

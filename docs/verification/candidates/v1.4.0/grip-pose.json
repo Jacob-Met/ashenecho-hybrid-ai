@@ -1,0 +1,181 @@
+{
+  "refs": [
+    "d04c9a7ad08a57ec687e284f72b4e2d132593672",
+    "a12e416585407e12227a0b5042707485272d1d87"
+  ],
+  "fixture": "Real first break-guard tactic. Fixed 60Hz inputs, feint chance forced 0/1 for the two runs. Duel camera, UI omitted, renderer elapsed 0 in all captures.",
+  "errors": [],
+  "captures": [
+    {
+      "ref": "d04c9a7ad08a57ec687e284f72b4e2d132593672",
+      "label": "01-raised",
+      "path": "baseline-01-raised.png",
+      "t": 1.100000000000001,
+      "action": "windup",
+      "age": 0.3,
+      "remaining": 0.45999999999999924,
+      "feint": false,
+      "stateSHA256": "7b8f6ca1f91072d87573ef46b0095b4b9a44052f40cd15eb3531250ebb90dcff",
+      "pngSHA256": "c730f2c9da565dd2c63861976dd7780b92bf1a14ef8d6528f8047142323ed115",
+      "bundleSHA256": "f8503e022c552cbb44c97bbd83353e55bf6bbecd247076076e8efad036392b38",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false
+    },
+    {
+      "ref": "d04c9a7ad08a57ec687e284f72b4e2d132593672",
+      "label": "04-active",
+      "path": "baseline-04-active.png",
+      "t": 1.5999999999999992,
+      "action": "active",
+      "age": 0.04000000000000066,
+      "remaining": 0,
+      "feint": false,
+      "stateSHA256": "3c0340650adf62de9f27e51d32ad12f20987bfb52c9d91a688cd66dc8a41094e",
+      "pngSHA256": "1fb165c1f4c2605674985d4324d0d1c9465ac5a0c8dafa77b9a9c0f2460065ff",
+      "bundleSHA256": "f8503e022c552cbb44c97bbd83353e55bf6bbecd247076076e8efad036392b38",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123067,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false
+    },
+    {
+      "ref": "a12e416585407e12227a0b5042707485272d1d87",
+      "label": "01-raised",
+      "path": "candidate-01-raised.png",
+      "t": 1.100000000000001,
+      "action": "windup",
+      "age": 0.3,
+      "remaining": 0.45999999999999924,
+      "feint": false,
+      "stateSHA256": "7b8f6ca1f91072d87573ef46b0095b4b9a44052f40cd15eb3531250ebb90dcff",
+      "pngSHA256": "3a0cf01bab267726ecd5daab0a99a8d3ac1ba351689c04f30dd26a005837e33c",
+      "bundleSHA256": "aa44d5771269c04ad0932837a01c928688122c02e0956e5edb77326329f63231",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false
+    },
+    {
+      "ref": "a12e416585407e12227a0b5042707485272d1d87",
+      "label": "02-feint-retreat",
+      "path": "candidate-02-feint-retreat.png",
+      "t": 1.4166666666666665,
+      "action": "windup",
+      "age": 0.6166666666666669,
+      "remaining": 0.4633333333333321,
+      "feint": true,
+      "stateSHA256": "64ed39bb5935c2b7f52bbc47372424e10707dbebdceb1bd0d01c30850d188555",
+      "pngSHA256": "b3613c80e4ad482455e09967a42fb4233642d2eb16fe6e3eed8c73eecd5e92a5",
+      "bundleSHA256": "aa44d5771269c04ad0932837a01c928688122c02e0956e5edb77326329f63231",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false
+    },
+    {
+      "ref": "a12e416585407e12227a0b5042707485272d1d87",
+      "label": "03-glint",
+      "path": "candidate-03-glint.png",
+      "t": 1.4333333333333331,
+      "action": "windup",
+      "age": 0.6333333333333336,
+      "remaining": 0.12666666666666598,
+      "feint": false,
+      "stateSHA256": "9a790329f305c136e60eedd19726a587a12dbf8a73463eb13cb8d6126b44210e",
+      "pngSHA256": "33bf4226353e9bca6c2b4bca6ed3584834de5cc4e200190d9cc805de88269de0",
+      "bundleSHA256": "aa44d5771269c04ad0932837a01c928688122c02e0956e5edb77326329f63231",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123691,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false
+    },
+    {
+      "ref": "a12e416585407e12227a0b5042707485272d1d87",
+      "label": "04-active",
+      "path": "candidate-04-active.png",
+      "t": 1.5999999999999992,
+      "action": "active",
+      "age": 0.04000000000000066,
+      "remaining": 0,
+      "feint": false,
+      "stateSHA256": "3c0340650adf62de9f27e51d32ad12f20987bfb52c9d91a688cd66dc8a41094e",
+      "pngSHA256": "3206c97072251f3070598c0fc28c17be4502f71cf631e9c496d52f88353c698f",
+      "bundleSHA256": "aa44d5771269c04ad0932837a01c928688122c02e0956e5edb77326329f63231",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123067,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false
+    },
+    {
+      "ref": "a12e416585407e12227a0b5042707485272d1d87",
+      "label": "05-recovered",
+      "path": "candidate-05-recovered.png",
+      "t": 1.9833333333333312,
+      "action": "recover",
+      "age": 0.2833333333333333,
+      "remaining": 0,
+      "feint": false,
+      "stateSHA256": "ecfd2e884aa0bcb5b5ca83504c54d7bf191afd8dec1f0a47b639b09da6771762",
+      "pngSHA256": "77fab4bd50364406915aa3a67848b2c6fe1a4a9462d7c92d5e08c6da6d6ca770",
+      "bundleSHA256": "aa44d5771269c04ad0932837a01c928688122c02e0956e5edb77326329f63231",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false
+    }
+  ],
+  "status": "complete",
+  "flags": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--disable-dev-shm-usage",
+    "--disk-cache-size=1048576"
+  ],
+  "executablePath": "/workspace/ashenecho/tmp/chromium",
+  "browser": "158.0.8127.0"
+}

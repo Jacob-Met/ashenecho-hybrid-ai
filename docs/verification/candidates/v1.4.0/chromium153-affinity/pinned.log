@@ -1,0 +1,50 @@
+2026-11-25T04:12:16.862Z pw:browser <launching> /workspace/ashenecho/wt/p3/media/chromium153-affinity/launch-browser.sh --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --disable-dev-shm-usage --user-data-dir=/workspace/ashenecho/tmp/playwright_chromiumdev_profile-KUJ6DR --remote-debugging-pipe --no-startup-window
+2026-11-25T04:12:16.872Z pw:browser <launched> pid=21
+2026-11-25T04:12:16.997Z pw:browser [pid=21][err] [1124/201216.996010:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)
+2026-11-25T04:12:17.071Z pw:browser [pid=21][err] [1124/201217.069894:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+0-2 active title callbacks [
+  {
+    type: "browser",
+    pid: 21,
+    affinity: "0-2",
+    threads: 21,
+    rssKiB: 91760,
+    ppid: 6,
+  }, {
+    type: "renderer",
+    pid: 70,
+    affinity: "0-2",
+    threads: 10,
+    rssKiB: 118500,
+    ppid: 24,
+  }, {
+    type: "GPU",
+    pid: 38,
+    affinity: "0-2",
+    threads: 19,
+    rssKiB: 110568,
+    ppid: 23,
+  }, {
+    type: "network.mojom.NetworkService",
+    pid: 40,
+    affinity: "0-2",
+    threads: 8,
+    rssKiB: 64128,
+    ppid: 21,
+  }
+]
+2026-11-25T04:12:21.183Z pw:browser [pid=21] <gracefully close start>
+failed browser close exceeded 5000 ms {
+  intervalsMs: [ 16.699999999999818, 16.700000000000273, 16.59999999999991, 16.699999999999818,
+    16.600000000000364, 16.699999999999818, 16.699999999999818, 16.700000000000273
+  ],
+  drawsPerInterval: [ 15, 15, 24, 15, 15, 15, 15, 15 ],
+  renderer: "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  width: 640,
+  height: 360,
+  glErrors: 0,
+}
+2026-11-25T04:12:28.813Z pw:browser [pid=21] <process did exit: exitCode=0, signal=null>
+2026-11-25T04:12:28.814Z pw:browser [pid=21] starting temporary directories cleanup
+2026-11-25T04:12:28.815Z pw:browser [pid=21] finished temporary directories cleanup
+2026-11-25T04:12:28.815Z pw:browser [pid=21] <gracefully close end>

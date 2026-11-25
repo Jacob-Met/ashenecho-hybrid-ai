@@ -1,0 +1,317 @@
+{
+  "kind": "diagnostic-affinity-comparison",
+  "releaseEligible": false,
+  "status": "passed",
+  "mode": "inherited",
+  "startedAt": "2026-11-25T04:11:53.510Z",
+  "stage": "active title callbacks",
+  "source": {
+    "version": "1.4.0",
+    "sourceCommit": "431e38e1de8e24a505ff40c6d8103270c704b745",
+    "sourceTree": "707ac2d09b9aa3a1ed78d23763c5594e53ad313c",
+    "sourceDirty": false
+  },
+  "servedBuild": {
+    "version": "1.4.0",
+    "sourceCommit": "431e38e1de8e24a505ff40c6d8103270c704b745",
+    "sourceTree": "707ac2d09b9aa3a1ed78d23763c5594e53ad313c",
+    "sourceDirty": false
+  },
+  "harnessSha256": "b377d43b1a147734004225b1a0233d9813e3209a522b374435227941c624d0f3",
+  "wrapperSha256": "6b3e7ac7b40c20480f5938e89d2659fbc52b3e051059d77c31e06dd2c1ff445b",
+  "executable": "/workspace/toolchains/playwright/alternate-153/extracted/chromium",
+  "viewport": {
+    "width": 640,
+    "height": 360
+  },
+  "requestedIntervals": 8,
+  "budgetsMs": {
+    "overall": 45000,
+    "sample": 20000,
+    "launch": 12000,
+    "ready": 18000,
+    "close": 5000
+  },
+  "args": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--disable-dev-shm-usage"
+  ],
+  "version": "153.0.8010.0",
+  "pids": [
+    {
+      "type": "browser",
+      "id": 21
+    },
+    {
+      "type": "renderer",
+      "id": 76
+    },
+    {
+      "type": "GPU",
+      "id": 37
+    },
+    {
+      "type": "network.mojom.NetworkService",
+      "id": 41
+    }
+  ],
+  "gpuThreadMasks": [
+    {
+      "pid": 37,
+      "histogram": {
+        "0-8": 22
+      }
+    }
+  ],
+  "heartbeats": [
+    {
+      "at": "2026-11-25T04:11:53.511Z",
+      "reason": "start",
+      "stage": "launch",
+      "elapsedMs": 0,
+      "gapMs": 0,
+      "supervisor": {
+        "pid": 6,
+        "affinity": "0-8",
+        "threads": 15,
+        "rssKiB": 100760,
+        "ppid": 5
+      },
+      "children": []
+    },
+    {
+      "at": "2026-11-25T04:11:53.749Z",
+      "reason": "launch complete",
+      "stage": "load title",
+      "elapsedMs": 238,
+      "gapMs": 238,
+      "supervisor": {
+        "pid": 6,
+        "affinity": "0-8",
+        "threads": 15,
+        "rssKiB": 97348,
+        "ppid": 5
+      },
+      "children": [
+        {
+          "type": "browser",
+          "pid": 21,
+          "affinity": "0-8",
+          "threads": 26,
+          "rssKiB": 81664,
+          "ppid": 6
+        }
+      ]
+    },
+    {
+      "at": "2026-11-25T04:11:53.974Z",
+      "reason": "title ready",
+      "stage": "active title callbacks",
+      "elapsedMs": 464,
+      "gapMs": 225,
+      "supervisor": {
+        "pid": 6,
+        "affinity": "0-8",
+        "threads": 15,
+        "rssKiB": 101576,
+        "ppid": 5
+      },
+      "children": [
+        {
+          "type": "browser",
+          "pid": 21,
+          "affinity": "0-8",
+          "threads": 26,
+          "rssKiB": 90608,
+          "ppid": 6
+        },
+        {
+          "type": "renderer",
+          "pid": 76,
+          "affinity": "0-8",
+          "threads": 11,
+          "rssKiB": 117800,
+          "ppid": 24
+        },
+        {
+          "type": "GPU",
+          "pid": 37,
+          "affinity": "0-8",
+          "threads": 22,
+          "rssKiB": 88556,
+          "ppid": 23
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "pid": 41,
+          "affinity": "0-8",
+          "threads": 9,
+          "rssKiB": 64588,
+          "ppid": 21
+        }
+      ]
+    },
+    {
+      "at": "2026-11-25T04:11:54.226Z",
+      "reason": "before close",
+      "stage": "active title callbacks",
+      "elapsedMs": 716,
+      "gapMs": 252,
+      "supervisor": {
+        "pid": 6,
+        "affinity": "0-8",
+        "threads": 15,
+        "rssKiB": 102072,
+        "ppid": 5
+      },
+      "children": [
+        {
+          "type": "browser",
+          "pid": 21,
+          "affinity": "0-8",
+          "threads": 26,
+          "rssKiB": 92008,
+          "ppid": 6
+        },
+        {
+          "type": "renderer",
+          "pid": 76,
+          "affinity": "0-8",
+          "threads": 11,
+          "rssKiB": 118472,
+          "ppid": 24
+        },
+        {
+          "type": "GPU",
+          "pid": 37,
+          "affinity": "0-8",
+          "threads": 22,
+          "rssKiB": 103068,
+          "ppid": 23
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "pid": 41,
+          "affinity": "0-8",
+          "threads": 9,
+          "rssKiB": 64588,
+          "ppid": 21
+        }
+      ]
+    },
+    {
+      "at": "2026-11-25T04:11:55.513Z",
+      "reason": "host timer",
+      "stage": "active title callbacks",
+      "elapsedMs": 2003,
+      "gapMs": 1287,
+      "supervisor": {
+        "pid": 6,
+        "affinity": "0-8",
+        "threads": 15,
+        "rssKiB": 100372,
+        "ppid": 5
+      },
+      "children": [
+        {
+          "type": "browser",
+          "pid": 21,
+          "affinity": "0-8",
+          "threads": 26,
+          "rssKiB": 91748,
+          "ppid": 6
+        },
+        {
+          "type": "renderer",
+          "pid": 76,
+          "affinity": "0-8",
+          "threads": 1,
+          "rssKiB": null,
+          "ppid": 24
+        },
+        {
+          "type": "GPU",
+          "pid": 37,
+          "affinity": "0-8",
+          "threads": 22,
+          "rssKiB": 114928,
+          "ppid": 23
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "pid": 41,
+          "affinity": "0-8",
+          "threads": 9,
+          "rssKiB": 65196,
+          "ppid": 21
+        }
+      ]
+    },
+    {
+      "at": "2026-11-25T04:11:57.177Z",
+      "reason": "finished",
+      "stage": "active title callbacks",
+      "elapsedMs": 3666,
+      "gapMs": 1663,
+      "supervisor": {
+        "pid": 6,
+        "affinity": "0-8",
+        "threads": 16,
+        "rssKiB": 100748,
+        "ppid": 5
+      },
+      "children": [
+        {
+          "type": "browser",
+          "pid": 21,
+          "unavailable": true
+        },
+        {
+          "type": "renderer",
+          "pid": 76,
+          "unavailable": true
+        },
+        {
+          "type": "GPU",
+          "pid": 37,
+          "unavailable": true
+        },
+        {
+          "type": "network.mojom.NetworkService",
+          "pid": 41,
+          "unavailable": true
+        }
+      ]
+    }
+  ],
+  "result": {
+    "intervalsMs": [
+      16.69999999999999,
+      16.700000000000045,
+      16.599999999999966,
+      16.69999999999999,
+      16.700000000000045,
+      16.69999999999999,
+      16.599999999999966,
+      16.700000000000045
+    ],
+    "drawsPerInterval": [
+      15,
+      24,
+      15,
+      15,
+      15,
+      15,
+      15,
+      24
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "width": 640,
+    "height": 360,
+    "glErrors": 0
+  },
+  "errors": [],
+  "finishedAt": "2026-11-25T04:11:57.177Z"
+}

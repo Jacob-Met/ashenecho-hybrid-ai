@@ -1,0 +1,18 @@
+{
+  "sourceCommit": "c425c1b0dec9644313277f728b9c71d7bd2e0b38",
+  "reviewedAt": "2026-11-25T04:40:36.035Z",
+  "fullGameCaptures": 10,
+  "pauseOriginals": 5,
+  "artApproved": false,
+  "blockers": [
+    {
+      "file": "10-mobile-landscape.png",
+      "finding": "Arena pixels are black after mobile orientation change while HUD remains visible; capture preceded admitted scene redraw after immediate canvas resize."
+    }
+  ],
+  "functionalGatePassed": true,
+  "packageGatePassed": true,
+  "releaseEligible": false,
+  "pauseApproved": true,
+  "pauseFindings": "All five original crops reviewed: retained detail, repeat unchanged, correct resized composition, reset duel redrawn before pause."
+}

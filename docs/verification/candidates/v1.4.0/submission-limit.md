@@ -1,0 +1,9 @@
+# Software submission investigation
+
+The frozen ordinary-scene comparison found expensive individual frames and accumulated outstanding GPU work. Submitting six frames on consecutive animation callbacks provided no consistent throughput advantage over awaiting each completion. The three-buffer rotation did not bound outstanding work. [Raw queue comparison](queue-depth.json).
+
+A QA prototype reused two setup-time samples-passed queries around the final composite. Across its two capped blocks, all 40 query retirements agreed with independently polled post-render fences; observed outstanding work peaked at two rather than twenty. Output pixels matched. The total completion times remained similar: the limit moved waiting ahead of submission. These results apply to Chromium 158 SwiftShader, and do not establish the earlier crash cause or physical-GPU behavior. [Prototype receipt](composite-query.json).
+
+Candidate 3, c425c1b0dec9644313277f728b9c71d7bd2e0b38, integrates software-only admission, independent simulation and animation, dirty-redraw retention, and per-presentation CPU accounting that includes deferred callbacks. Hardware rendering is unchanged. The app exposes an actual submission serial; pause and settled terminal capture checks wait for the required new submission. The focused renderer smoke and strict TypeScript / 85 tests / 1,397 assertions passed. Its complete functional browser and package gates passed, but visual review rejected the black arena in the mobile-landscape capture. Candidate 3 remains unreleased; main stays at v1.3.0. See [visual rejection](candidate3/visual-review.json) and [the rejected capture](candidate3/10-mobile-landscape.webp). [Source](candidate3-source.json) · [Renderer smoke](renderer-admission-smoke.json).
+
+Interval p95 uses timestamps of callbacks that submitted a scene, not GPU completion or display refresh. No 60 FPS, physical iOS, live Firebase, or real device-model latency claim is made.
