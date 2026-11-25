@@ -1,0 +1,20 @@
+{
+  "status": "executor-unavailable",
+  "release": "v1.8.0",
+  "verifiedRemoteMain": "caa83abaa3f0ff9e5315cbabed2120a99305c55c",
+  "releaseTree": "bb1fe77e749f465c4d3ad8603ed01336223f9f29",
+  "testedSource": "4039b905f88e52d79962c4f99db5158eb239358c",
+  "v19": {
+    "integratedGate": "not-run-or-not-observed",
+    "remoteContract": "0366e24f6a7b381c1a32f9bb0b1b92bd6de12825",
+    "localGame": "06c08999e8c63824a98dd9820c9b3d6fa0598c8a",
+    "localAI": "4109a39ffdfa742448873c2db51b52467ea0ddff",
+    "localUI": "3a968653a0deccc7698544087a54eada79001671",
+    "localMergedHead": null,
+    "versionStep": "unconfirmed-process-creation-failed"
+  },
+  "nextWave": {
+    "heldLocalSparkCommit": "9fd7b7eb6c98e9e542b2104ee17f8ff303d8f241",
+    "excludeFromV19": true
+  }
+}
