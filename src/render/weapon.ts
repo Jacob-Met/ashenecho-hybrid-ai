@@ -33,7 +33,9 @@ export function sampleStrike(out:WeaponPose,attack:string,time:number){
   else if(time<=.14)blend(out,keys[1],keys[2],eased(time/.14));
   else blend(out,keys[2],rest,eased((time-.14)/.47));
 }
-export function wardenPose(out:WeaponPose,b:Boss,feint:boolean) {
+// Return the free-hand grip weight from the same motion that drives the sword.
+export function wardenPose(out:WeaponPose,b:Boss,feint:boolean):number {
+  let grip=0;
   const keys=motion(b.attackType);
   if(b.action==='windup'){
     let pull=eased(b.actionTime/.24);
@@ -41,9 +43,13 @@ export function wardenPose(out:WeaponPose,b:Boss,feint:boolean) {
       const t=Math.min(1,Math.max(0,(.66-b.windup)/.40));
       pull*=1-.92*Math.sin(Math.PI*t)**2;
     }
-    if(b.windup>.075)blend(out,rest,keys[0],pull);
-    else sampleStrike(out,b.attackType,-b.windup);
-  }else if(b.action==='active')sampleStrike(out,b.attackType,b.actionTime);
-  else if(b.action==='recover')sampleStrike(out,b.attackType,.14+b.actionTime);
-  else blend(out,rest,rest,0);
+    if(b.windup>.075){blend(out,rest,keys[0],pull);grip=pull;}
+    else{sampleStrike(out,b.attackType,-b.windup);grip=1;}
+  }else if(b.action==='active'){
+    sampleStrike(out,b.attackType,b.actionTime);grip=1;
+  }else if(b.action==='recover'){
+    sampleStrike(out,b.attackType,.14+b.actionTime);
+    if(b.attackType==='break-guard')grip=1-eased(b.actionTime/.26);
+  }else blend(out,rest,rest,0);
+  return b.attackType==='break-guard'?grip:0;
 }

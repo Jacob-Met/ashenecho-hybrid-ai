@@ -257,3 +257,76 @@ test('a destroyed raw owner cannot block its replacement or release the replacem
     expect(ai.telemetry.deviceBackend).toBe('browser-model');
   } finally {ai.dispose();}
 });
+
+test('a fresh duel can use its replacement browser context while the destroyed context still owes a reply',async()=>{
+  const prompted:number[]=[],destroyed:number[]=[],finish:Array<(reply:string)=>void>=[];
+  let creates=0;
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{LanguageModel:{
+    availability:async()=>'available',create:async()=>{
+      const id=++creates;
+      return {destroy(){destroyed.push(id);},prompt:()=>{prompted.push(id);return new Promise<string>(r=>finish.push(r));}};
+    }
+  }}});
+  const seen:Tactic[]=[],ai=createHybridAI(t=>seen.push(t)),state=arena();
+  try {
+    await ai.prepare();ai.tick(state);state.time=1;ai.tick(state);expect(prompted).toEqual([1]);
+    state.phase='dead';await ai.endRun(state.trace);await Bun.sleep(0);
+    expect(destroyed).toEqual([1]);expect(creates).toBe(2);
+    state.phase='combat';state.run++;state.time=0;ai.tick(state);state.time=1;ai.tick(state);
+    expect(prompted).toEqual([1,2]);
+    const before={...ai.telemetry};finish[0]('punish');await Bun.sleep(0);
+    expect(seen).toHaveLength(0);expect(ai.telemetry).toEqual(before);
+    ai.setSuspended(true);expect(destroyed).toEqual([1,2]);
+    finish[1]('feint');await Bun.sleep(0);expect(seen).toHaveLength(0);
+  } finally {ai.dispose();}
+});
+
+for(const recover of ['gesture','later duel'] as const) {
+  test(`failed browser rotation after six prompts recovers by ${recover}`,async()=>{
+    let installed=true,creates=0,prompts=0,destroys=0;
+    Object.defineProperty(globalThis,'window',{configurable:true,value:{LanguageModel:{
+      availability:async()=>installed?'available':'unavailable',create:async()=>{
+        creates++;return {destroy(){destroys++;},prompt:async()=>{prompts++;return 'punish';}};
+      }
+    }}});
+    const ai=createHybridAI(()=>{}),state=arena();
+    try {
+      await ai.prepare();ai.tick(state);
+      for(let n=1;n<=7;n++){state.time=n*3;state.trace.greedyChains++;ai.tick(state);await Bun.sleep(0);}
+      expect(prompts).toBe(6);expect(destroys).toBe(1);expect(ai.telemetry.deviceBackend).toBe('heuristic');
+      installed=false;state.phase='dead';await ai.endRun(state.trace);await Bun.sleep(0);
+      expect(ai.telemetry.modelReady).toBe(false);expect(ai.telemetry.deviceStatus).toContain('unavailable');
+      installed=true;
+      if(recover==='gesture')await Promise.all([ai.prepare(),ai.prepare()]);
+      else {
+        state.phase='combat';state.run++;state.time=0;ai.tick(state);await ai.prepare();
+        expect(creates).toBe(1);state.phase='dead';await ai.endRun(state.trace);await Bun.sleep(0);
+      }
+      expect(creates).toBe(2);expect(ai.telemetry.modelReady).toBe(true);
+      state.phase='combat';state.run++;state.time=0;ai.tick(state);
+      state.time=.1;state.trace.greedyChains++;ai.tick(state);await Bun.sleep(0);
+      expect(prompts).toBe(7);expect(ai.telemetry.deviceBackend).toBe('browser-model');
+    } finally {ai.dispose();}
+    expect(destroys).toBe(creates);
+  });
+}
+
+test('a completed browser rotation clears its pending status without relabeling the last heuristic',async()=>{
+  let clones=0,finish!:(value:typeof session)=>void;
+  const session={destroy(){},prompt:async()=>'punish'};
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{LanguageModel:{
+    availability:async()=>'available',create:async()=>({...session,clone:async()=>{
+      if(++clones===1)return session;
+      return new Promise<typeof session>(r=>{finish=r;});
+    }})
+  }}});
+  const ai=createHybridAI(()=>{}),state=arena();
+  try {
+    await ai.prepare();ai.tick(state);
+    for(let n=1;n<=7;n++){state.time=n*3;state.trace.greedyChains++;ai.tick(state);await Bun.sleep(0);}
+    expect(ai.telemetry.deviceStatus).toContain('preparing browser context');
+    finish({...session});await Bun.sleep(0);
+    expect(ai.telemetry.deviceStatus).toBe('Browser Prompt API');
+    expect(ai.telemetry.deviceBackend).toBe('heuristic');expect(ai.telemetry.lastRequestLatencyMs).toBeNull();
+  } finally {ai.dispose();}
+});

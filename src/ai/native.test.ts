@@ -57,3 +57,45 @@ test('legacy bridge abort posts its only reset before the next native prime',asy
     expect(events).toEqual(['prime','reset','prime']);expect(ai.telemetry.modelReady).toBe(true);
   } finally {ai.dispose();if(original)Object.defineProperty(globalThis,'window',original);else Reflect.deleteProperty(globalThis,'window');}
 });
+
+test('cancelled native availability cannot start probing the secondary browser provider',async()=>{
+  const original=Object.getOwnPropertyDescriptor(globalThis,'window');
+  try {
+    for(const interrupt of ['combat','suspend'] as const) {
+      const native=deferred<boolean>();let browserProbes=0;
+      Object.defineProperty(globalThis,'window',{configurable:true,value:{
+        HamonNativeAI:{availability:()=>native.promise,tactic:async()=>'feint'},
+        LanguageModel:{availability:async()=>{browserProbes++;return 'unavailable';},create:async()=>{throw Error('unavailable');}}
+      }});
+      const ai=createHybridAI(()=>{});
+      try {
+        const pending=ai.prepare();
+        if(interrupt==='suspend')ai.setSuspended(true);
+        else ai.tick({phase:'combat',run:1,time:0,trace:{attacks:0,parryAttempts:0,blocks:0,dodges:0,greedyChains:0}} as GameState);
+        const status=ai.telemetry.deviceStatus;
+        native.resolve(false);await pending;
+        expect(browserProbes).toBe(0);expect(ai.telemetry.deviceStatus).toBe(status);
+        expect(ai.telemetry.modelReady).toBe(false);
+      } finally {ai.dispose();}
+    }
+  } finally {if(original)Object.defineProperty(globalThis,'window',original);else Reflect.deleteProperty(globalThis,'window');}
+});
+
+test('an available native model with a busy prime remains heuristic until a successful preparation',async()=>{
+  const original=Object.getOwnPropertyDescriptor(globalThis,'window');
+  const released:string[]=[], acquired:string[]=[], applied:Tactic[]=[];
+  let busy=true,requests=0;
+  const native={availability:async()=>true,acquire:async(owner:string)=>{acquired.push(owner);return true;},
+    release:async(owner:string)=>{released.push(owner);},prime:async()=>!busy,tactic:async()=>{requests++;return 'feint';}};
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{HamonNativeAI:native}});
+  const ai=createHybridAI(t=>applied.push(t));
+  const state={phase:'combat',run:1,time:0,trace:{attacks:1,parryAttempts:0,blocks:0,dodges:0,greedyChains:0,parryHistogram:[]}} as unknown as GameState;
+  try {
+    await ai.prepare();expect(ai.telemetry.modelReady).toBe(false);expect(released).toEqual([acquired[0]]);
+    ai.tick(state);state.time=1;ai.tick(state);expect(applied[0].source).toBe('heuristic');expect(requests).toBe(0);
+    state.phase='dead';await ai.endRun(state.trace);busy=false;await ai.prepare();
+    expect(ai.telemetry.modelReady).toBe(true);expect(acquired[1]).not.toBe(acquired[0]);
+    state.phase='combat';state.run++;state.time=0;ai.tick(state);state.time=1;ai.tick(state);await Bun.sleep(0);
+    expect(applied[1].source).toBe('native-model');expect(requests).toBe(1);
+  } finally {ai.dispose();if(original)Object.defineProperty(globalThis,'window',original);else Reflect.deleteProperty(globalThis,'window');}
+});

@@ -11,19 +11,23 @@ export interface BrowserProvider {
 }
 const promptLimit = 6;
 
-export async function prepareRawBrowser(provider:BrowserProvider,options:object,lifetime:AbortSignal):Promise<Device> {
+export async function prepareRawBrowser(provider:BrowserProvider,options:object,lifetime:AbortSignal,onReplacement?:(ready:boolean)=>void):Promise<Device> {
   const first = await provider.create({...options,signal:lifetime});
   if (lifetime.aborted) {first.destroy(); lifetime.throwIfAborted();}
   // A clone starts with the base's transcript. Never prompt the retained base.
   const base = typeof first.clone === 'function' ? first : undefined;
   let working = base ? undefined : first;
   let pending:AbortController|undefined;
-  let prompts=0, generation=0, inCombat=false, disposed=false, retryReplacement=false, prompting=false;
+  let prompts=0, generation=0, inCombat=false, disposed=false, retryReplacement=false;
+  let interruptPrompt:(()=>void)|undefined;
   let waiting = 'Local heuristic · preparing browser context';
 
   function clearWorking() {
     generation++; pending?.abort();
     working?.destroy(); working=undefined; prompts=0;
+    // A provider may leave a destroyed session’s promise pending. Retire our
+    // caller with the session so an independent replacement can accept a prompt.
+    interruptPrompt?.(); interruptPrompt=undefined;
   }
   function dispose() {
     if (disposed) return;
@@ -45,9 +49,13 @@ export async function prepareRawBrowser(provider:BrowserProvider,options:object,
         controller.signal.throwIfAborted();
         next=await provider.create({...options,signal:controller.signal});
       }
-      if (owner!==generation || controller.signal.aborted) next.destroy(); else working=next;
+      if (owner!==generation || controller.signal.aborted) next.destroy();
+      else {working=next; onReplacement?.(true);}
     } catch {
-      if (owner===generation) waiting='Local heuristic · browser context unavailable';
+      if (owner===generation) {
+        waiting='Local heuristic · browser context unavailable';
+        if (!retryReplacement) onReplacement?.(false);
+      }
     } finally {
       pending=undefined;
       if (retryReplacement) {retryReplacement=false; void replace();}
@@ -59,7 +67,7 @@ export async function prepareRawBrowser(provider:BrowserProvider,options:object,
   return {source:'browser-model',label:'Browser Prompt API',dispose,
     fallbackStatus:()=>working ? undefined : waiting,
     // A pending context or prompt can still alter its transcript after suspension.
-    park:()=>Boolean(working && !pending && !prompting),
+    park:()=>Boolean(working && !pending && !interruptPrompt),
     beginRun:()=>{
       // A ready context prepared between duels can be used immediately. A legacy
       // create still in flight is canceled before combat can begin.
@@ -72,10 +80,14 @@ export async function prepareRawBrowser(provider:BrowserProvider,options:object,
     prompt:async (prompt,signal)=>{
       const session=working;
       if (!session || disposed) throw new Error('Browser context unavailable');
-      prompts++; prompting=true;
-      try {return await session.prompt(prompt,{signal});}
-      finally {
-        prompting=false;
+      prompts++;
+      try {
+        return await new Promise<string>((resolve,reject)=>{
+          interruptPrompt=()=>reject(new DOMException('Browser context retired','AbortError'));
+          session.prompt(prompt,{signal}).then(resolve,reject);
+        });
+      } finally {
+        if (working===session) interruptPrompt=undefined;
         if (working===session && prompts>=promptLimit) {
           clearWorking(); waiting='Local heuristic · browser context limit';
           if (base) void replace();

@@ -16,7 +16,7 @@ const fields = [
   ['queue','Observation wait','Time from observation to model dispatch or local processing.'],
   ['request','Request elapsed','From model dispatch to validated response, failure, or deadline.'],
   ['tactics','Tactical decisions'],['cloud','Cloud director'],['calls','Cloud calls'],
-  ['doctrine','Doctrine'],['cpu','Frame CPU · p95'],
+  ['doctrine','Doctrine'],['cpu','Frame CPU · p95'],['interval','Frame interval · p95'],
 ];
 function elapsed(value:number|null|undefined) {
   return typeof value==='number'&&Number.isFinite(value)&&value>=0?value.toFixed(1)+' ms':'—';
@@ -37,7 +37,7 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
       <button class="blade-button" id="start">Enter the courtyard ${arrow}</button></section>
     <section class="fight-hud" aria-label="Combat status">
       <div class="boss-hud"><div class="boss-name">The Bell Warden</div>${meter('boss-hp','Boss vitality')}${meter('boss-posture','Boss posture')}</div>
-      <div class="player-hud"><span class="player-name">The Wanderer</span>${meter('player-hp','Player vitality')}${meter('player-posture','Player posture')}</div>
+      <div class="player-hud"><span class="player-name">The Wanderer</span>${meter('player-hp','Player vitality')}${meter('player-posture','Player posture')}<span class="deflection-cue" hidden>Deflected</span></div>
       <div class="callout" id="callout"></div><div id="finish" hidden><kbd>E</kbd> Deathblow</div>
       <div class="combat-keys"><kbd>J</kbd> Strike <kbd>K</kbd> Deflect <kbd>SPACE</kbd> Dodge</div>
     </section>
@@ -70,10 +70,12 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
   const shownBins=new Float64Array(timingBands.length).fill(-1);
   const finishTouch=find<HTMLButtonElement>('[data-act="deathblow"]');
   let shownRun=-1, shownAttempts=-1, shownParries=-1, shownLeft=-1, shownRight=-1;
+  const deflectionCue=find('.deflection-cue');
+  let deflectionRun=-1, previousParries=0, deflectedUntil=0;
   const endLore=find('#end-lore');
   let endedRun=-1, endedDoctrineId='';
   const shownMeters=new Int16Array(meters.length).fill(-1);
-  const [backendRow,decisionRow,queueRow,requestRow,tacticsRow,cloudRow,callsRow,doctrineRow,cpuRow]=fields.map(([key])=>find('#t-'+key));
+  const [backendRow,decisionRow,queueRow,requestRow,tacticsRow,cloudRow,callsRow,doctrineRow,cpuRow,intervalRow]=fields.map(([key])=>find('#t-'+key));
   const callout = find('#callout'), finish = find('#finish'), notice = find('#notice'), stick = find('#stick'), knob = find('#stick i');
   const source = find('#source'), airplane = find('#airplane'), planeVal = find('#airplane-val'), status = find('#ai-status'), error = find('#ai-error'), enable = find<HTMLButtonElement>('#enable');
   const enableLabel=find('#enable-label');
@@ -127,6 +129,7 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
     text(requestRow,elapsed(ai.tacticCount?ai.lastRequestLatencyMs:null));
     text(tacticsRow,String(ai.tacticCount));text(cloudRow,ai.cloudStatus);text(callsRow,String(ai.cloudCalls));
     text(doctrineRow,s.doctrine.name);text(cpuRow,p.samples?p.cpuP95.toFixed(2)+' ms':'—');
+    text(intervalRow,p.samples?p.frameP95.toFixed(2)+' ms':'—');
     text(status,ai.deviceStatus);text(error,ai.lastError);
     airplane.setAttribute('aria-checked',String(ai.airplane));text(planeVal,ai.airplane?'ON':'OFF');paintPreparation(s,ai);
   }
@@ -225,6 +228,15 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
     },opts);
     if(action==='parry')btn.addEventListener('lostpointercapture',ev=>{if(guardFingers.delete(ev.pointerId))axes();},opts);
   }
+  function showDeflection(s:GameState) {
+    if(s.run!==deflectionRun||s.phase!=='combat') {
+      deflectionRun=s.run;previousParries=0;deflectedUntil=0;
+    }
+    if(s.phase==='combat'&&s.trace.parries>previousParries)deflectedUntil=s.time+.75;
+    previousParries=s.trace.parries;
+    const visible=s.phase==='combat'&&s.time<deflectedUntil;
+    if(deflectionCue.hidden===visible)deflectionCue.hidden=!visible;
+  }
   function setMeter(index:number,n:number,max:number) {
     const percent=Math.round(Math.min(1,Math.max(0,n/Math.max(1,max)))*100);
     if(shownMeters[index]===percent)return;
@@ -244,6 +256,7 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
           text(find('#end-title'),phase==='dead'?'Steel remembers.':'The bell falls silent.');
         }
       }
+      showDeflection(s);
       if(phase==='dead'||phase==='victory')paintEndLore(s);
       if(phase==='combat'){
         setMeter(0,s.boss.hp,s.boss.maxHp);setMeter(1,s.boss.posture,s.boss.maxPosture);

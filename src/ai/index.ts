@@ -96,12 +96,18 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI & {telemetry:
     });
   }
   async function prepare() {
-    if (disposed || suspended || device || preparation) return;
+    if (disposed || suspended || preparation || (device && telemetry.modelReady)) return;
     if (inCombat) {telemetry.deviceStatus='Local heuristic · prepare between duels'; return;}
+    // Explicitly recover a failed browser replacement only in a preparation window.
+    if (device) releaseDevice();
     const controller = new AbortController(); preparation = controller;
     telemetry.deviceStatus = 'Checking device model';
     try {
-      const next = await prepareDevice(()=>telemetry.airplane || offline(),controller.signal);
+      const next = await prepareDevice(()=>telemetry.airplane || offline(),controller.signal,ready=>{
+        if (deviceLifetime!==controller || controller.signal.aborted || !device) return;
+        telemetry.modelReady=ready;
+        telemetry.deviceStatus=ready ? device.label : 'Local heuristic · browser context unavailable';
+      });
       if (controller.signal.aborted) {next.dispose(); return;}
       device = next; deviceLifetime = controller; telemetry.modelReady = true; telemetry.deviceStatus = next.label;
     } catch (e) {if (!controller.signal.aborted) telemetry.deviceStatus = `Local heuristic · ${errorText(e)}`;}

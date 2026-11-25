@@ -12,6 +12,8 @@ const timeout = deadlineMs(process.env.ASHEN_VERIFY_TIMEOUT || 300000,'ASHEN_VER
 const globalTimeout = deadlineMs(process.env.ASHEN_VERIFY_GLOBAL_TIMEOUT || 8*timeout+120000,'ASHEN_VERIFY_GLOBAL_TIMEOUT');
 const progressPath=out+'/verification-progress.json';
 const runId=crypto.randomUUID(), startedAt=new Date().toISOString();
+const verifierSha256=new Bun.CryptoHasher('sha256').update(await Bun.file(import.meta.path).arrayBuffer()).digest('hex');
+const browserProcesses=[];
 const errors = [], captures = [], modes = [], mobile = {}, builds = {};
 const executablePath = process.env.CHROMIUM_PATH || [
   chromium.executablePath(),
@@ -126,7 +128,7 @@ function watch(page) {
 async function snapshot(page) { return page.evaluate(()=>window.__ASHENECHO__.snapshot()); }
 async function fightUntil(page, goal) {
   // React only to public windup/posture cues. Every input enters the normal simulation.
-  return page.evaluate(({goal,timeout})=>new Promise((resolve,reject)=>{
+  const result=await page.evaluate(({goal,timeout})=>new Promise((resolve,reject)=>{
     const api=window.__ASHENECHO__, cue=api.cue, start=performance.now();
     let pressed=false;
     function watchFrame() {
@@ -146,6 +148,8 @@ async function fightUntil(page, goal) {
     }
     requestAnimationFrame(watchFrame);
   }),{goal,timeout});
+  if(goal==='parry')await page.locator('.deflection-cue',{hasText:'Deflected'}).waitFor({state:'visible'});
+  return result;
 }
 async function phase(page, value) {
   milestone('waiting for '+value);
@@ -154,7 +158,7 @@ async function phase(page, value) {
 }
 async function waitForDirector(page) {
   await page.waitForFunction(()=>{
-    const api=window.__ASHENECHO__,s=api.snapshot(),ai=api.telemetry(),t=s.trace;
+    const api=window.__ASHENECHO__,s=api.snapshot(),ai=api.telemetry(),p=api.performance(),t=s.trace;
     const value=id=>document.getElementById(id)?.textContent;
     const timing=ms=>ai.tacticCount>0&&Number.isFinite(ms)&&ms>=0?ms.toFixed(1)+' ms':'—';
     const bins=Array.from(document.querySelectorAll('.timing-bands b'),el=>Number(el.textContent));
@@ -163,6 +167,7 @@ async function waitForDirector(page) {
       value('t-latency')===timing(ai.lastLatencyMs) &&
       value('t-queue')===timing(ai.lastQueueDelayMs) &&
       value('t-request')===timing(ai.lastRequestLatencyMs) &&
+      value('t-interval')===(p.samples?p.frameP95.toFixed(2)+' ms':'—') &&
       value('t-tactics')===String(ai.tacticCount) &&
       value('t-doctrine')===s.doctrine.name &&
       bins.length===5 && bins.every((n,i)=>n===t.parryHistogram[i]);
@@ -252,6 +257,8 @@ async function runMode(offline) {
   assert.equal(retry.phase,'combat');
   assert.ok(retry.run>dead.run);
   assert.notEqual(retry.doctrine.id,titleDoctrine.id,'Retry must use the doctrine earned by the previous run');
+  await page.waitForFunction(()=>document.getElementById('ui').dataset.phase==='combat'&&
+    window.__ASHENECHO__.cue.parries===0&&document.querySelector('.deflection-cue')?.hidden===true);
   milestone('retry '+retry.elapsedMs.toFixed(2)+' ms; duelling to victory');
   const win=await fightUntil(page,'victory');
   milestone('victory');
@@ -322,6 +329,27 @@ async function runMobile() {
   milestone('completed mobile checks');
   await checkpoint();
 }
+async function runInFreshBrowser(label,scenario) {
+  if(closing)return;
+  mode=label;
+  activePage=null;
+  lastPageSample=null;
+  milestone('launch Chromium');
+  const instance=await chromium.launch({headless:true,executablePath,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});
+  if(closing){await instance.close();return;}
+  browser=instance;
+  const disconnected=()=>fail('browser-disconnect','Chromium disconnected during verification');
+  instance.on('disconnected',disconnected);
+  browserVersion=instance.version();
+  browserProcesses.push({mode:label,browserVersion,executablePath:executablePath||'Playwright bundled browser'});
+  console.log('Launched Chromium',browserVersion,'for',label);
+  await scenario();
+  if(closing)return;
+  // Its context has completed. Only this explicit process close is expected.
+  instance.off('disconnected',disconnected);
+  await instance.close();
+  browser=undefined;
+}
 async function verify() {
   await checkpoint();
   if(closing)return;
@@ -332,14 +360,9 @@ async function verify() {
     for(let i=0;i<80&&!closing;i++){try{if((await fetch(url)).ok){served=true;break;}}catch{}await Bun.sleep(100);}
     assert.ok(served,'Verification server did not start');
   }
-  if(closing)return;
-  browser=await chromium.launch({headless:true,executablePath,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});
-  if(closing){await browser.close();return;}
-  browser.on('disconnected',()=>fail('browser-disconnect','Chromium disconnected during verification'));
-  browserVersion=browser.version();
-  console.log('Launched Chromium',browserVersion);
-  for(const offline of [false,true])await runMode(offline);
-  await runMobile();
+  await runInFreshBrowser('online',()=>runMode(false));
+  await runInFreshBrowser('airplane',()=>runMode(true));
+  await runInFreshBrowser('mobile',runMobile);
   assert.deepEqual(errors,[]);
 }
 
@@ -379,7 +402,7 @@ try {
     frameP95Below16_6ms:modes.length===2?modes.every(result=>result.frameTargetMet):null,
   };
   await writeAtomic(finalPath,runId,JSON.stringify({status:functionalStatus,functionalStatus,runId,startedAt,
-    finishedAt:new Date().toISOString(),performanceTargets,build:builds.online||null,builds,failure,failureContext,
+    finishedAt:new Date().toISOString(),verifierSha256,browserProcesses,performanceTargets,build:builds.online||null,builds,failure,failureContext,
     stage,mode,url,browserVersion,executablePath:executablePath||'Playwright bundled browser',captures,modes,mobile,errors,
     requestedRenderer:'ANGLE SwiftShader (software)'},null,2)+'\n');
   // A failed shutdown might still have a blocked write. Retain its nonrelease checkpoint.

@@ -208,8 +208,9 @@ export function actors(p:Place) {
       part(S.Silk,.10,shoulder-.19,-.31,.075,.26,.07,0x8a3325,0,Math.PI-.18,.12,.54+Math.sin(t*3+.8)*.14);
       for(let i=0;i<5;i++)part(S.Round,0,shoulder+.23+i*.028,-.018,.449-i*.045,.006,.424-i*.044,0x65583f);
     }
+    let grip=0;
     if(b){
-      wardenPose(sword,st.boss,(st as ArenaState).feinting===true);
+      grip=wardenPose(sword,st.boss,(st as ArenaState).feinting===true);
       if(wardenDown){
         sword.y-=.17*settle;sword.z-=.12*settle;
         sword.elevation+=(.036-sword.elevation)*settle;
@@ -220,21 +221,29 @@ export function actors(p:Place) {
       phase==='active'?.5+.5*Math.min(1,f.actionTime/.09):phase==='recover'?Math.max(0,1-f.actionTime*3.5):
       phase==='deathblow'?Math.min(1,phaseAge*6):0;
     const guard=phase==='parry'?1:0;
+    const horizontal=b?Math.cos(sword.elevation):1;
+    const vx=b?Math.sin(sword.yaw)*horizontal:(1.06-1.42*cut-.38*guard)*(1-sideFall);
+    const vy=b?Math.sin(sword.elevation):(.38+.37*guard)*(1-sideFall);
+    const vz=b?Math.cos(sword.yaw)*horizontal:-.06+1.06*sideFall;
     for(let side=-1;side<=1;side+=2){
       const armed=side===1;
-      const hx=armed?(b?sword.x:.53-.66*cut-.20*guard-.18*sideFall):.01+.24*sideFall;
-      const hy=shoulder+(armed?(b?sword.y:-.37+.15*guard):-.28)-.09*sideFall;
-      const hz=armed?(b?sword.z:.40+.52*cut):.30;
-      const ex=side*.49,ey=shoulder-.21+(b&&armed?.48*(sword.y+.37):0),ez=.08+(b&&armed?.42*(sword.z-.4):0);
+      let hx=armed?(b?sword.x:.53-.66*cut-.20*guard-.18*sideFall):.01+.24*sideFall;
+      let hy=shoulder+(armed?(b?sword.y:-.37+.15*guard):-.28)-.09*sideFall;
+      let hz=armed?(b?sword.z:.40+.52*cut):.30;
+      let ex=side*.49,ey=shoulder-.21+(b&&armed?.48*(sword.y+.37):0),ez=.08+(b&&armed?.42*(sword.z-.4):0);
+      if(!armed&&grip>0){
+        // The free hand closes on the rear of the existing hilt. Keep the
+        // elbow forward of the face plate as it opens into the overhead guard.
+        hx+=(sword.x-.145*vx-hx)*grip;
+        hy+=(shoulder+sword.y-.145*vy-hy)*grip;
+        hz+=(sword.z-.145*vz-hz)*grip;
+        ex-=.12*grip;ey+=(.44+.40*(sword.y-.65))*grip;ez+=.39*grip;
+      }
       limb(side*.31,shoulder,0,ex,ey,ez,.138,cloth);
       limb(ex,ey,ez,hx,hy,hz,.105,armor,2);
       for(let j=0;j<3;j++)part(S.Taper,side*(.36+j*.026),shoulder+.02-j*.062,0,.19+j*.012,.051,.235,armor,2,0,side*.22);
       part(S.Ball,hx,hy,hz,.09,.095,.09,0x6e5b49);
       if(armed) {
-        const horizontal=b?Math.cos(sword.elevation):1;
-        const vx=b?Math.sin(sword.yaw)*horizontal:(1.06-1.42*cut-.38*guard)*(1-sideFall);
-        const vy=b?Math.sin(sword.elevation):(.38+.37*guard)*(1-sideFall);
-        const vz=b?Math.cos(sword.yaw)*horizontal:-.06+1.06*sideFall;
         limb(hx-vx*.16,hy-vy*.16,hz-vz*.16,hx+vx*.17,hy+vy*.17,hz+vz*.17,.055,wood);
         part(S.Ball,hx+vx*.18,hy+vy*.18,hz+vz*.18,.093,.04,.103,trim,2);
         const len=b?1.65:1.48;

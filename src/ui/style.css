@@ -60,6 +60,7 @@ h1,h2,p{margin:0}
 .player-hud{position:absolute;left:var(--edge);bottom:12vh;width:clamp(135px,16vw,300px)}
 .player-name{display:block;margin-bottom:6px;text-transform:uppercase;font-size:10px}
 .player-posture{margin-left:0;width:86%}
+.deflection-cue{position:absolute;top:calc(100% + 5px);left:0;color:#f0d49c;font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase}
 .callout,#finish{position:absolute;left:50%;transform:translateX(-50%);text-align:center;color:var(--paper);text-shadow:0 1px 6px #071311,0 0 18px #071311;font:italic clamp(18px,2.3vw,40px) var(--serif)}
 .callout{bottom:21%;width:75%}#finish{top:25%;font-size:19px;color:#ffca8f}
 .combat-keys{position:absolute;bottom:4vh;right:var(--edge);font-size:11px;letter-spacing:.02em}

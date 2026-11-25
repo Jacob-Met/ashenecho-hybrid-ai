@@ -46,14 +46,15 @@ final class Tactician: NSObject, WKScriptMessageHandlerWithReply {
         return { prompt in try await local.respond(to: prompt).content }
     }
 
-    private func prime(lead: Bool) {
-        guard available, task == nil else { return }
+    private func prime(lead: Bool) -> Bool {
+        guard available, task == nil else { return false }
         expiration?.cancel()
         cached = session(prewarm: lead)
         expiration = Task { [weak self] in
             try? await Task.sleep(for: .seconds(8))
             if !Task.isCancelled { self?.cached = nil }
         }
+        return true
     }
 
     func setSceneActive(_ active: Bool) {
@@ -95,7 +96,7 @@ final class Tactician: NSObject, WKScriptMessageHandlerWithReply {
         guard token == owner else { replyHandler(nil, "Native session replaced"); return }
         switch action {
         case "release": invalidateOwner(); replyHandler(true, nil)
-        case "prime": prime(lead: body["lead"] as? Bool == true); replyHandler(available, nil)
+        case "prime": replyHandler(prime(lead: body["lead"] as? Bool == true), nil)
         case "cancel": task?.cancel(); replyHandler(true, nil)
         case "reset": reset(); replyHandler(true, nil)
         case "tactic":
@@ -127,7 +128,7 @@ final class Tactician: NSObject, WKScriptMessageHandlerWithReply {
                 // than one second, in which case only allocate the empty session.
                 if current == generation {
                     let enoughLead = started.duration(to: clock.now) <= .milliseconds(150)
-                    prime(lead: !inference.isCancelled && enoughLead)
+                    _ = prime(lead: !inference.isCancelled && enoughLead)
                 }
             }
         default: replyHandler(nil, "Unknown action")

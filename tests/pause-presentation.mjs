@@ -5,7 +5,7 @@ import {resolve,sep} from 'node:path';
 import {chromium} from 'playwright';
 
 const out=process.env.ASHEN_MEDIA||'media';
-const dist=resolve('dist'),report={status:'pending',build:null,browserVersion:null,errors:[],captures:{},checks:{}};
+const dist=resolve('dist'),report={status:'pending',build:null,browserVersion:null,errors:[],captures:{},checks:{},frameWaits:[]};
 const executablePath=process.env.CHROMIUM_PATH||[chromium.executablePath(),'/workspace/ashenecho/tmp/chromium','/usr/bin/chromium'].find(p=>existsSync(p));
 let browser,server,watchdog;
 function serve(){
@@ -37,11 +37,26 @@ function installProbe(){
     });
   }};
 }
-const frames=(page,n)=>page.evaluate(n=>window.__ASHEN_PAUSE_PROBE__.frames(n),n);
+async function frames(page,requestedFrames,stage,before) {
+  const wait={stage,requestedFrames,startedAt:new Date().toISOString(),status:'sampling',before:null};
+  report.frameWaits.push(wait);
+  try {
+    const s=before??await sample(page);
+    wait.before={phase:s.phase,paused:s.paused,hidden:s.hidden,time:s.time,draws:s.draws};
+    wait.status='waiting';
+    console.log(wait.startedAt,stage,'awaiting',requestedFrames,'animation callbacks',wait.before);
+    await page.evaluate(n=>window.__ASHEN_PAUSE_PROBE__.frames(n),requestedFrames);
+    wait.status='completed';
+  } catch(error) {
+    wait.status='failed';
+    wait.error=String(error?.message||error);
+    throw error;
+  }
+}
 async function sample(page){
   return page.evaluate(()=>{
     const a=window.__ASHENECHO__,s=a.snapshot(),p=window.__ASHEN_PAUSE_PROBE__,perf=a.performance();
-    return {run:s.run,time:s.time,x:s.player.x,phase:s.phase,paused:a.paused,
+    return {run:s.run,time:s.time,x:s.player.x,phase:s.phase,paused:a.paused,hidden:document.hidden,
       draws:Object.values(p.totals).reduce((sum,n)=>sum+n,0),methods:{...p.totals},
       width:perf.width,height:perf.height,glErrors:perf.errors,
       perf:{fps:perf.fps,drawCalls:perf.drawCalls,triangles:perf.triangles,samples:perf.samples,cpuP95:perf.cpuP95,frameP95:perf.frameP95,sampleScope:perf.sampleScope}};
@@ -76,7 +91,7 @@ async function capture(page,name){
 }
 async function stable(page,name){
   const before=await sample(page);
-  await frames(page,4);
+  await frames(page,4,'stability: '+name,before);
   const after=await sample(page);
   assert.equal(after.paused,true);assert.equal(after.draws,before.draws,name+' submitted draws while frozen');
   assert.equal(after.time,before.time);assert.equal(after.run,before.run);assert.equal(after.glErrors,0);
@@ -100,9 +115,9 @@ async function run(){
   assert.equal(report.build.sourceDirty,false,'Pause gate requires a clean build');assert.ok(report.build.version);
   await page.locator('#start').click();await page.waitForFunction(()=>document.getElementById('ui').dataset.phase==='combat');
   await page.waitForFunction(()=>{const p=window.__ASHENECHO__.performance();return p.samples>0&&p.fps>0&&p.drawCalls>0;},null,{polling:100});
-  await page.keyboard.down('d');await frames(page,4);await page.keyboard.up('d');
+  await page.keyboard.down('d');await frames(page,4,'held movement');await page.keyboard.up('d');
   const active=await sample(page);assert.ok(active.draws>0&&active.x>0);
-  await page.keyboard.press('Escape');await page.locator('#resume').waitFor({state:'visible'});await frames(page,2);
+  await page.keyboard.press('Escape');await page.locator('#resume').waitFor({state:'visible'});await frames(page,2,'initial pause');
   const first=await capture(page,'frozen');
   const frozen=await stable(page,'frozen');
   await page.waitForFunction(()=>{const p=window.__ASHENECHO__.performance();return p.fps===0&&p.drawCalls===0;},null,{polling:100,timeout:15_000});
@@ -124,7 +139,7 @@ async function run(){
   await page.bringToFront();
   if(!nativeHidden)await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
   await page.waitForFunction(()=>!document.hidden,null,{polling:50});
-  await frames(page,3);
+  await frames(page,3,'return to visibility');
   await away.close();
   const visible=await stable(page,'visible-return');
   assert.equal(visible.run,hidden.run);assert.equal(visible.time,hidden.time);
@@ -153,12 +168,12 @@ async function run(){
     return {oldRun,newRun:a.snapshot().run,paused:a.paused,draws};
   });
   assert.ok(edge.newRun>edge.oldRun&&edge.paused);
-  await frames(page,3);
+  await frames(page,3,'retry then pause');
   const retried=await stable(page,'retry-then-pause');
   assert.equal(retried.run,edge.newRun);assert.equal(retried.time,0);assert.equal(retried.x,0);
   assert.ok(retried.draws>edge.draws,'Reset duel was never drawn before resting in pause');
   await capture(page,'retry-frozen');
-  await page.locator('#resume').click();await frames(page,4);
+  await page.locator('#resume').click();await frames(page,4,'resumed combat');
   await page.waitForFunction(lastSamples=>{
     const p=window.__ASHENECHO__.performance();
     // The rolling sample count stops growing at the 600-entry ring capacity.
@@ -181,7 +196,9 @@ try{
   await Promise.race([run(),deadline]);
   report.status='passed';
 }catch(error){
-  report.status='failed';report.failure=String(error?.message||error);throw error;
+  report.status='failed';report.failure=String(error?.message||error);
+  report.lastFrameWaitAtFailure=structuredClone(report.frameWaits.at(-1)??null);
+  throw error;
 }finally{
   clearTimeout(watchdog);await browser?.close();server?.stop(true);
   await Bun.write(out+'/pause-presentation.json',JSON.stringify(report,null,2)+'\n');
