@@ -1,0 +1,242 @@
+{
+  "status": "failed",
+  "functionalStatus": "failed",
+  "runId": "1b0ea70b-df1d-466b-99c8-e05b70e2cfc4",
+  "startedAt": "2026-11-25T03:10:00.657Z",
+  "finishedAt": "2026-11-25T03:17:33.806Z",
+  "performanceTargets": {
+    "cpuP95Below4ms": null,
+    "frameP95Below16_6ms": null
+  },
+  "build": {
+    "sourceCommit": "431e38e1de8e24a505ff40c6d8103270c704b745",
+    "sourceTree": "707ac2d09b9aa3a1ed78d23763c5594e53ad313c",
+    "version": "1.4.0",
+    "sourceDirty": false
+  },
+  "builds": {
+    "online": {
+      "sourceCommit": "431e38e1de8e24a505ff40c6d8103270c704b745",
+      "sourceTree": "707ac2d09b9aa3a1ed78d23763c5594e53ad313c",
+      "version": "1.4.0",
+      "sourceDirty": false
+    },
+    "offline": {
+      "sourceCommit": "431e38e1de8e24a505ff40c6d8103270c704b745",
+      "sourceTree": "707ac2d09b9aa3a1ed78d23763c5594e53ad313c",
+      "version": "1.4.0",
+      "sourceDirty": false
+    }
+  },
+  "failure": "airplane / attempting timed deflection / page-crash: http://127.0.0.1:4187/",
+  "failureContext": {
+    "kind": "page-crash",
+    "at": "2026-11-25T03:17:33.454Z",
+    "stage": "attempting timed deflection",
+    "mode": "airplane",
+    "stageStartedAt": "2026-11-25T03:14:10.995Z",
+    "pageURL": "http://127.0.0.1:4187/",
+    "lastPageSample": {
+      "at": "2026-11-25T03:14:11.109Z",
+      "mode": "airplane",
+      "state": {
+        "phase": "combat",
+        "simSeconds": "0.17",
+        "playerHP": 100,
+        "parries": 0,
+        "windup": "0.00"
+      }
+    },
+    "samplingSince": "2026-11-25T03:14:21.106Z",
+    "heartbeatCount": 28,
+    "detail": "http://127.0.0.1:4187/"
+  },
+  "stage": "attempting timed deflection",
+  "mode": "airplane",
+  "url": "http://127.0.0.1:4187",
+  "browserVersion": "158.0.8127.0",
+  "executablePath": "/workspace/ashenecho/tmp/chromium",
+  "captures": [
+    {
+      "name": "01-title",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "02-courtyard",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "03-deflection",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "04-fallen",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "05-director",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "06-victory",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "modes": [
+    {
+      "mode": "online",
+      "playViewport": {
+        "width": 960,
+        "height": 540
+      },
+      "parries": 4,
+      "controls": {
+        "drawerEscape": true,
+        "pauseFrozeTime": true,
+        "resume": true,
+        "keyboardMovement": true
+      },
+      "deathTrace": {
+        "run": 1,
+        "duration": 8.71666666666668,
+        "outcome": "death",
+        "attacks": 0,
+        "parries": 1,
+        "parryAttempts": 1,
+        "dodges": 0,
+        "blocks": 0,
+        "hitsTaken": 4,
+        "damageDealt": 0,
+        "dodgeLeft": 0,
+        "dodgeRight": 0,
+        "greedyChains": 0,
+        "parryHistogram": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "doctrineAtTitle": {
+        "id": "first-bell",
+        "name": "The First Bell",
+        "lore": "Listen to the space between the bells.",
+        "aggression": 1,
+        "feintChance": 0,
+        "comboLength": 2,
+        "weather": 0.6,
+        "hazard": 0,
+        "weights": {
+          "slash": 0.5,
+          "thrust": 0.3,
+          "sweep": 0.2
+        },
+        "source": "local"
+      },
+      "doctrineAtRetry": {
+        "id": "local-2-4",
+        "name": "Cinder Watch",
+        "lore": "The first ash settles where your guard was open.",
+        "aggression": 0.43500000000000005,
+        "feintChance": 0.18,
+        "comboLength": 2,
+        "weather": 0.4,
+        "hazard": 0.36,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "doctrineAfterVictory": {
+        "id": "local-3-2",
+        "name": "Broken Cadence",
+        "lore": "The temple keeps the silence between your perfect strokes.",
+        "aggression": 0.47000000000000003,
+        "feintChance": 0.48,
+        "comboLength": 3,
+        "weather": 0.56,
+        "hazard": 0.24,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "retry": {
+        "elapsedMs": 3.099999997764826,
+        "phase": "combat",
+        "run": 2,
+        "doctrine": {
+          "id": "local-2-4",
+          "name": "Cinder Watch",
+          "lore": "The first ash settles where your guard was open.",
+          "aggression": 0.43500000000000005,
+          "feintChance": 0.18,
+          "comboLength": 2,
+          "weather": 0.4,
+          "hazard": 0.36,
+          "weights": {
+            "slash": 0.46,
+            "thrust": 0.26,
+            "sweep": 0.25
+          },
+          "source": "local"
+        }
+      },
+      "perf": {
+        "fps": 3,
+        "frameMs": 472.2333333333372,
+        "cpuMs": 1.366666667163372,
+        "cpuP95": 5.5,
+        "frameP95": 1300,
+        "drawCalls": 24,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "samples": 399,
+        "sampleScope": "consecutive active renderer submissions; frozen redraws excluded",
+        "cpuStages": {
+          "simulationP95": 0.5999999977648258,
+          "renderP95": 2.899999998509884,
+          "uiAudioP95": 0.6000000014901161
+        },
+        "errors": 0,
+        "triangles": 123475,
+        "width": 704,
+        "height": 396
+      },
+      "ai": {
+        "airplane": false,
+        "deviceStatus": "Local heuristic",
+        "deviceBackend": "heuristic",
+        "cloudStatus": "Local director · no Firebase config",
+        "cloudConfigured": false,
+        "lastLatencyMs": 0,
+        "lastQueueDelayMs": 0,
+        "lastRequestLatencyMs": null,
+        "tacticCount": 5,
+        "cloudCalls": 0,
+        "lastCallout": "Hear the still bell",
+        "doctrineName": "Broken Cadence",
+        "lastError": "",
+        "modelReady": false
+      },
+      "online": true,
+      "cpuTargetMet": false,
+      "frameTargetMet": false
+    }
+  ],
+  "mobile": {},
+  "errors": [
+    "page-crash: http://127.0.0.1:4187/"
+  ],
+  "requestedRenderer": "ANGLE SwiftShader (software)"
+}

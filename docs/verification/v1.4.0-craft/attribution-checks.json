@@ -1,0 +1,14 @@
+{
+  "ref": "97acc6b12d51ecce17e4cdff0f622a12da905122",
+  "checks": [
+    {
+      "name": "baseline",
+      "hash": "704a5ddee1041ed0805bed96f811f9fde16b73ae973b9694361dbb4dc2b808da"
+    },
+    {
+      "name": "variant",
+      "hash": "5f8398f85a27ae7f631169a936f2fb31b88ff410b2f59f0cac2ca04baa0a673d"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,670 @@
+{
+  "status": "passed",
+  "functionalStatus": "passed",
+  "runId": "2208e559-aac6-4580-900c-5bb595119e73",
+  "startedAt": "2026-11-25T04:51:21.591Z",
+  "finishedAt": "2026-11-25T04:52:28.925Z",
+  "verifierSha256": "7a40214c351182ecc0cc19b07bac37cbf7028a43f047fb68818c4929de3693f4",
+  "browserProcesses": [
+    {
+      "mode": "online",
+      "browserVersion": "158.0.8127.0",
+      "executablePath": "/workspace/ashenecho/tmp/chromium"
+    },
+    {
+      "mode": "airplane",
+      "browserVersion": "158.0.8127.0",
+      "executablePath": "/workspace/ashenecho/tmp/chromium"
+    },
+    {
+      "mode": "mobile",
+      "browserVersion": "158.0.8127.0",
+      "executablePath": "/workspace/ashenecho/tmp/chromium"
+    }
+  ],
+  "performanceTargets": {
+    "cpuP95Below4ms": false,
+    "frameP95Below16_6ms": false
+  },
+  "build": {
+    "sourceCommit": "417499d2c3a1187bf49b9464db9d4a8b7982d61c",
+    "sourceTree": "e6ca7d7fd9135af471f3cff85c56a9cce485cca8",
+    "version": "1.4.0",
+    "sourceDirty": false
+  },
+  "builds": {
+    "online": {
+      "sourceCommit": "417499d2c3a1187bf49b9464db9d4a8b7982d61c",
+      "sourceTree": "e6ca7d7fd9135af471f3cff85c56a9cce485cca8",
+      "version": "1.4.0",
+      "sourceDirty": false
+    },
+    "offline": {
+      "sourceCommit": "417499d2c3a1187bf49b9464db9d4a8b7982d61c",
+      "sourceTree": "e6ca7d7fd9135af471f3cff85c56a9cce485cca8",
+      "version": "1.4.0",
+      "sourceDirty": false
+    },
+    "mobile": {
+      "sourceCommit": "417499d2c3a1187bf49b9464db9d4a8b7982d61c",
+      "sourceTree": "e6ca7d7fd9135af471f3cff85c56a9cce485cca8",
+      "version": "1.4.0",
+      "sourceDirty": false
+    }
+  },
+  "failure": null,
+  "failureContext": null,
+  "stage": "completed mobile checks",
+  "mode": "mobile",
+  "url": "http://127.0.0.1:4187",
+  "browserVersion": "158.0.8127.0",
+  "executablePath": "/workspace/ashenecho/tmp/chromium",
+  "captures": [
+    {
+      "name": "01-title",
+      "width": 1920,
+      "height": 1080,
+      "arenaPixels": {
+        "region": {
+          "x0": 1383,
+          "x1": 1728,
+          "y0": 303,
+          "y1": 518
+        },
+        "samples": 4698,
+        "litFraction": 1,
+        "lumaVariance": 438.9262356167792
+      }
+    },
+    {
+      "name": "02-courtyard",
+      "width": 1920,
+      "height": 1080,
+      "arenaPixels": {
+        "region": {
+          "x0": 1383,
+          "x1": 1728,
+          "y0": 303,
+          "y1": 518
+        },
+        "samples": 4698,
+        "litFraction": 1,
+        "lumaVariance": 405.7046259036208
+      }
+    },
+    {
+      "name": "03-deflection",
+      "width": 1920,
+      "height": 1080,
+      "arenaPixels": {
+        "region": {
+          "x0": 1383,
+          "x1": 1728,
+          "y0": 303,
+          "y1": 518
+        },
+        "samples": 4698,
+        "litFraction": 1,
+        "lumaVariance": 376.17074845577054
+      }
+    },
+    {
+      "name": "04-fallen",
+      "width": 1920,
+      "height": 1080,
+      "arenaPixels": {
+        "region": {
+          "x0": 1383,
+          "x1": 1728,
+          "y0": 303,
+          "y1": 518
+        },
+        "samples": 4698,
+        "litFraction": 1,
+        "lumaVariance": 45.61654348636807
+      }
+    },
+    {
+      "name": "05-director",
+      "width": 1920,
+      "height": 1080,
+      "arenaPixels": {
+        "region": {
+          "x0": 1383,
+          "x1": 1728,
+          "y0": 303,
+          "y1": 518
+        },
+        "samples": 4698,
+        "litFraction": 1,
+        "lumaVariance": 43.013617134910305
+      }
+    },
+    {
+      "name": "06-victory",
+      "width": 1920,
+      "height": 1080,
+      "arenaPixels": {
+        "region": {
+          "x0": 1383,
+          "x1": 1728,
+          "y0": 303,
+          "y1": 518
+        },
+        "samples": 4698,
+        "litFraction": 1,
+        "lumaVariance": 39.93742978407522
+      }
+    },
+    {
+      "name": "07-mobile-title",
+      "width": 390,
+      "height": 844,
+      "arenaPixels": {
+        "region": {
+          "x0": 281,
+          "x1": 351,
+          "y0": 237,
+          "y1": 405
+        },
+        "samples": 756,
+        "litFraction": 1,
+        "lumaVariance": 149.07959461433757
+      }
+    },
+    {
+      "name": "08-mobile-duel",
+      "width": 390,
+      "height": 844,
+      "arenaPixels": {
+        "region": {
+          "x0": 281,
+          "x1": 351,
+          "y0": 237,
+          "y1": 405
+        },
+        "samples": 756,
+        "litFraction": 1,
+        "lumaVariance": 338.4798538499758
+      }
+    },
+    {
+      "name": "09-mobile-director",
+      "width": 390,
+      "height": 844,
+      "arenaPixels": {
+        "region": {
+          "x0": 281,
+          "x1": 351,
+          "y0": 89,
+          "y1": 160
+        },
+        "samples": 324,
+        "litFraction": 1,
+        "lumaVariance": 264.0999150996422
+      }
+    },
+    {
+      "name": "10-mobile-landscape",
+      "width": 844,
+      "height": 390,
+      "arenaPixels": {
+        "region": {
+          "x0": 608,
+          "x1": 759,
+          "y0": 110,
+          "y1": 187
+        },
+        "samples": 760,
+        "litFraction": 1,
+        "lumaVariance": 939.0479310941832
+      }
+    }
+  ],
+  "modes": [
+    {
+      "mode": "online",
+      "playViewport": {
+        "width": 960,
+        "height": 540
+      },
+      "parries": 4,
+      "controls": {
+        "drawerEscape": true,
+        "pauseFrozeTime": true,
+        "resume": true,
+        "keyboardMovement": true
+      },
+      "deathTrace": {
+        "run": 1,
+        "duration": 8.71666666666668,
+        "outcome": "death",
+        "attacks": 0,
+        "parries": 1,
+        "parryAttempts": 1,
+        "dodges": 0,
+        "blocks": 0,
+        "hitsTaken": 4,
+        "damageDealt": 0,
+        "dodgeLeft": 0,
+        "dodgeRight": 0,
+        "greedyChains": 0,
+        "parryHistogram": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "doctrineAtTitle": {
+        "id": "first-bell",
+        "name": "The First Bell",
+        "lore": "Listen to the space between the bells.",
+        "aggression": 1,
+        "feintChance": 0,
+        "comboLength": 2,
+        "weather": 0.6,
+        "hazard": 0,
+        "weights": {
+          "slash": 0.5,
+          "thrust": 0.3,
+          "sweep": 0.2
+        },
+        "source": "local"
+      },
+      "doctrineAtRetry": {
+        "id": "local-2-4",
+        "name": "Cinder Watch",
+        "lore": "The first ash settles where your guard was open.",
+        "aggression": 0.43500000000000005,
+        "feintChance": 0.18,
+        "comboLength": 2,
+        "weather": 0.4,
+        "hazard": 0.36,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "doctrineAfterVictory": {
+        "id": "local-3-2",
+        "name": "Broken Cadence",
+        "lore": "The temple keeps the silence between your perfect strokes.",
+        "aggression": 0.47000000000000003,
+        "feintChance": 0.48,
+        "comboLength": 3,
+        "weather": 0.56,
+        "hazard": 0.24,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "retry": {
+        "elapsedMs": 0.3999999985098839,
+        "phase": "combat",
+        "run": 2,
+        "doctrine": {
+          "id": "local-2-4",
+          "name": "Cinder Watch",
+          "lore": "The first ash settles where your guard was open.",
+          "aggression": 0.43500000000000005,
+          "feintChance": 0.18,
+          "comboLength": 2,
+          "weather": 0.4,
+          "hazard": 0.36,
+          "weights": {
+            "slash": 0.46,
+            "thrust": 0.26,
+            "sweep": 0.25
+          },
+          "source": "local"
+        }
+      },
+      "perf": {
+        "fps": 2,
+        "frameMs": 533.2999999999993,
+        "cpuMs": 2.950000014156103,
+        "cpuP95": 13.599999994039536,
+        "frameP95": 650,
+        "drawCalls": 24,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "samples": 65,
+        "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded",
+        "cpuStages": {
+          "simulationP95": 1.8999999985098839,
+          "renderP95": 7.0999999940395355,
+          "uiAudioP95": 1.1000000014901161
+        },
+        "errors": 0,
+        "triangles": 123019,
+        "width": 704,
+        "height": 396,
+        "gpuQueue": {
+          "limit": 2,
+          "pendingQueries": 2,
+          "deferredFrames": 1352
+        }
+      },
+      "ai": {
+        "airplane": false,
+        "deviceStatus": "Local heuristic",
+        "deviceBackend": "heuristic",
+        "cloudStatus": "Local director · no Firebase config",
+        "cloudConfigured": false,
+        "lastLatencyMs": 0,
+        "lastQueueDelayMs": 0,
+        "lastRequestLatencyMs": null,
+        "tacticCount": 5,
+        "cloudCalls": 0,
+        "lastCallout": "Hear the still bell",
+        "doctrineName": "Broken Cadence",
+        "lastError": "",
+        "modelReady": false
+      },
+      "online": true,
+      "cpuTargetMet": false,
+      "frameTargetMet": false
+    },
+    {
+      "mode": "airplane + browser offline",
+      "playViewport": {
+        "width": 960,
+        "height": 540
+      },
+      "parries": 4,
+      "deathTrace": {
+        "run": 1,
+        "duration": 8.733333333333347,
+        "outcome": "death",
+        "attacks": 0,
+        "parries": 1,
+        "parryAttempts": 1,
+        "dodges": 0,
+        "blocks": 0,
+        "hitsTaken": 4,
+        "damageDealt": 0,
+        "dodgeLeft": 0,
+        "dodgeRight": 0,
+        "greedyChains": 0,
+        "parryHistogram": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "doctrineAtTitle": {
+        "id": "first-bell",
+        "name": "The First Bell",
+        "lore": "Listen to the space between the bells.",
+        "aggression": 1,
+        "feintChance": 0,
+        "comboLength": 2,
+        "weather": 0.6,
+        "hazard": 0,
+        "weights": {
+          "slash": 0.5,
+          "thrust": 0.3,
+          "sweep": 0.2
+        },
+        "source": "local"
+      },
+      "doctrineAtRetry": {
+        "id": "local-2-4",
+        "name": "Cinder Watch",
+        "lore": "The first ash settles where your guard was open.",
+        "aggression": 0.43500000000000005,
+        "feintChance": 0.18,
+        "comboLength": 2,
+        "weather": 0.4,
+        "hazard": 0.36,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "doctrineAfterVictory": {
+        "id": "local-3-2",
+        "name": "Broken Cadence",
+        "lore": "The temple keeps the silence between your perfect strokes.",
+        "aggression": 0.47000000000000003,
+        "feintChance": 0.48,
+        "comboLength": 3,
+        "weather": 0.56,
+        "hazard": 0.24,
+        "weights": {
+          "slash": 0.46,
+          "thrust": 0.26,
+          "sweep": 0.25
+        },
+        "source": "local"
+      },
+      "retry": {
+        "elapsedMs": 0.5,
+        "phase": "combat",
+        "run": 2,
+        "doctrine": {
+          "id": "local-2-4",
+          "name": "Cinder Watch",
+          "lore": "The first ash settles where your guard was open.",
+          "aggression": 0.43500000000000005,
+          "feintChance": 0.18,
+          "comboLength": 2,
+          "weather": 0.4,
+          "hazard": 0.36,
+          "weights": {
+            "slash": 0.46,
+            "thrust": 0.26,
+            "sweep": 0.25
+          },
+          "source": "local"
+        }
+      },
+      "perf": {
+        "fps": 2,
+        "frameMs": 549.9500000000007,
+        "cpuMs": 5.899999998509884,
+        "cpuP95": 44.20000001788139,
+        "frameP95": 816.5999999999995,
+        "drawCalls": 24,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "samples": 30,
+        "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded",
+        "cpuStages": {
+          "simulationP95": 16.49999998509884,
+          "renderP95": 6.600000001490116,
+          "uiAudioP95": 2.2999999970197678
+        },
+        "errors": 0,
+        "triangles": 123019,
+        "width": 704,
+        "height": 396,
+        "gpuQueue": {
+          "limit": 2,
+          "pendingQueries": 2,
+          "deferredFrames": 983
+        }
+      },
+      "ai": {
+        "airplane": true,
+        "deviceStatus": "Local heuristic",
+        "deviceBackend": "heuristic",
+        "cloudStatus": "Airplane · local director",
+        "cloudConfigured": false,
+        "lastLatencyMs": 0,
+        "lastQueueDelayMs": 0,
+        "lastRequestLatencyMs": null,
+        "tacticCount": 4,
+        "cloudCalls": 0,
+        "lastCallout": "Hear the still bell",
+        "doctrineName": "Broken Cadence",
+        "lastError": "",
+        "modelReady": false
+      },
+      "online": false,
+      "cpuTargetMet": false,
+      "frameTargetMet": false
+    }
+  ],
+  "mobile": {
+    "touchAttack": 1,
+    "finishDisabledBeforeStagger": true,
+    "portraitControls": {
+      "width": 390,
+      "height": 844,
+      "items": [
+        {
+          "selector": "#stick",
+          "left": 22,
+          "right": 104,
+          "top": 675.109375,
+          "bottom": 757.109375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"dodge\"]",
+          "left": 258.5,
+          "right": 310.75,
+          "top": 672.609375,
+          "bottom": 713.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"parry\"]",
+          "left": 315.75,
+          "right": 368,
+          "top": 672.609375,
+          "bottom": 713.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"attack\"]",
+          "left": 258.5,
+          "right": 310.75,
+          "top": 718.609375,
+          "bottom": 759.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"deathblow\"]",
+          "left": 315.75,
+          "right": 368,
+          "top": 718.609375,
+          "bottom": 759.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "#pause",
+          "left": 251.828125,
+          "right": 295.03125,
+          "top": 29.53125,
+          "bottom": 69.53125,
+          "overflowX": 0
+        }
+      ]
+    },
+    "portraitDirector": {
+      "width": 390,
+      "height": 844,
+      "items": [
+        {
+          "selector": "#director-sheet",
+          "left": 22,
+          "right": 372,
+          "top": 180.828125,
+          "bottom": 771.625,
+          "overflowX": 0
+        },
+        {
+          "selector": ".timing-bands",
+          "left": 39,
+          "right": 355,
+          "top": 574.078125,
+          "bottom": 603.0625,
+          "overflowX": 0
+        },
+        {
+          "selector": "#airplane",
+          "left": 39,
+          "right": 355,
+          "top": 679.59375,
+          "bottom": 716.59375,
+          "overflowX": 0
+        },
+        {
+          "selector": "#enable",
+          "left": 39,
+          "right": 355,
+          "top": 716.59375,
+          "bottom": 756.59375,
+          "overflowX": 0
+        }
+      ]
+    },
+    "landscapeControls": {
+      "width": 844,
+      "height": 390,
+      "items": [
+        {
+          "selector": "#stick",
+          "left": 33.75,
+          "right": 115.75,
+          "top": 265.109375,
+          "bottom": 347.109375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"dodge\"]",
+          "left": 700.75,
+          "right": 753,
+          "top": 271.609375,
+          "bottom": 303.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"parry\"]",
+          "left": 758,
+          "right": 810.25,
+          "top": 271.609375,
+          "bottom": 303.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"attack\"]",
+          "left": 700.75,
+          "right": 753,
+          "top": 308.609375,
+          "bottom": 340.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "[data-act=\"deathblow\"]",
+          "left": 758,
+          "right": 810.25,
+          "top": 308.609375,
+          "bottom": 340.609375,
+          "overflowX": 0
+        },
+        {
+          "selector": "#pause",
+          "left": 622.640625,
+          "right": 665.84375,
+          "top": 15,
+          "bottom": 55,
+          "overflowX": 0
+        }
+      ]
+    }
+  },
+  "errors": [],
+  "requestedRenderer": "ANGLE SwiftShader (software)"
+}

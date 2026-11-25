@@ -1,0 +1,140 @@
+{
+  "paneRightOfCap": {
+    "bounds": [
+      775,
+      200,
+      45,
+      105
+    ],
+    "final": {
+      "count": 0,
+      "max": 0
+    },
+    "raw": {
+      "count": 0,
+      "max": 0
+    },
+    "unshadowed": {
+      "count": 0,
+      "max": 0
+    },
+    "postOnly": 0,
+    "shadowOnly": 0,
+    "geometry": 0
+  },
+  "paneBetweenLamps": {
+    "bounds": [
+      920,
+      195,
+      38,
+      98
+    ],
+    "final": {
+      "count": 0,
+      "max": 0
+    },
+    "raw": {
+      "count": 0,
+      "max": 0
+    },
+    "unshadowed": {
+      "count": 0,
+      "max": 0
+    },
+    "postOnly": 0,
+    "shadowOnly": 0,
+    "geometry": 0
+  },
+  "paneBesideHangingLamp": {
+    "bounds": [
+      849,
+      191,
+      18,
+      113
+    ],
+    "final": {
+      "count": 425,
+      "max": 189
+    },
+    "raw": {
+      "count": 30,
+      "max": 191
+    },
+    "unshadowed": {
+      "count": 30,
+      "max": 191
+    },
+    "postOnly": 395,
+    "shadowOnly": 0,
+    "geometry": 30
+  },
+  "nearHangingLamp": {
+    "bounds": [
+      840,
+      173,
+      94,
+      116
+    ],
+    "final": {
+      "count": 1832,
+      "max": 196
+    },
+    "raw": {
+      "count": 143,
+      "max": 199
+    },
+    "unshadowed": {
+      "count": 143,
+      "max": 199
+    },
+    "postOnly": 1691,
+    "shadowOnly": 0,
+    "geometry": 141
+  },
+  "wallWithThreeLamps": {
+    "bounds": [
+      650,
+      120,
+      450,
+      300
+    ],
+    "final": {
+      "count": 12732,
+      "max": 199
+    },
+    "raw": {
+      "count": 2504,
+      "max": 212
+    },
+    "unshadowed": {
+      "count": 2502,
+      "max": 212
+    },
+    "postOnly": 10243,
+    "shadowOnly": 2,
+    "geometry": 2487
+  },
+  "full": {
+    "bounds": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "final": {
+      "count": 33552,
+      "max": 205
+    },
+    "raw": {
+      "count": 6349,
+      "max": 214
+    },
+    "unshadowed": {
+      "count": 6345,
+      "max": 214
+    },
+    "postOnly": 27227,
+    "shadowOnly": 4,
+    "geometry": 6321
+  }
+}

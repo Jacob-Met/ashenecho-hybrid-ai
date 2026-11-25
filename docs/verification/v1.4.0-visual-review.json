@@ -1,0 +1,20 @@
+{
+  "sourceCommit": "417499d2c3a1187bf49b9464db9d4a8b7982d61c",
+  "sourceTree": "e6ca7d7fd9135af471f3cff85c56a9cce485cca8",
+  "candidate": 4,
+  "artApproved": true,
+  "blockers": [],
+  "fullGameCaptures": 10,
+  "pauseOriginals": 5,
+  "lanternOriginals": 10,
+  "gripOriginals": 7,
+  "reviewedAt": "2026-11-25T04:58:18.110Z",
+  "notes": [
+    "Final candidate4 originals inspected individually: title, courtyard, deflection, fallen, Director, victory, three portrait views, landscape and all five pause crops.",
+    "Landscape retains the fully rendered courtyard and both fighters after rotation; candidate3 black arena regression is absent.",
+    "Deflected is visible below the player posture bar; terminal fallen/victory poses and legible sumi-e/vermilion UI remain cohesive.",
+    "Lantern and grip comparisons were reviewed earlier at their separate source-pinned fixtures; their approval is not a new final-build GPU measurement.",
+    "Software-rendered resolution and missed performance targets remain limitations. The capture named deflection is not evidence that its short-lived spark burst was presented.",
+    "Landscape action targets are small and will be improved in a later wave; no clipped controls or release-blocking overlaps observed."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "build": {
+    "version": "1.4.0",
+    "sourceCommit": "417499d2c3a1187bf49b9464db9d4a8b7982d61c",
+    "sourceTree": "e6ca7d7fd9135af471f3cff85c56a9cce485cca8",
+    "sourceDirty": false
+  },
+  "archiveBytes": 138594,
+  "allDistBytesMatched": true,
+  "combatReceiptMatched": true,
+  "lifecycleReceiptMatched": true,
+  "pauseReceiptMatched": true,
+  "dependencyInstallRequired": false,
+  "launcher": "sh START.sh",
+  "browser": "158.0.8127.0",
+  "ready": true,
+  "enteredCombat": true,
+  "errors": []
+}

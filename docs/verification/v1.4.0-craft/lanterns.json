@@ -1,0 +1,391 @@
+{
+  "status": "complete",
+  "ref": "97acc6b12d51ecce17e4cdff0f622a12da905122",
+  "integration": "7fa2ddf34975afaca468e950a30cc77fc77ec1ba",
+  "flags": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--disable-dev-shm-usage",
+    "--disk-cache-size=1048576"
+  ],
+  "baselineSHA256": "4cde2f8fdc2fa0fe960e25f3bb13691250686398bb7470f63f5c6825628fc573",
+  "variantSHA256": "d270cc94520d22751d1fb2fbdf11094336f7031acf53e1f6c608b4146ad769d9",
+  "patchSHA256": "683e3b29556765a520b53de03b9552f347a471cf76a700b85e2e01ef531a16af",
+  "bundles": [
+    {
+      "name": "baseline",
+      "sceneName": "ordinary",
+      "width": 704,
+      "sha256": "a0a70051a038fed244ae8573ca06df177d97a4d29f574c4127ebc87d03afff1b"
+    },
+    {
+      "name": "variant",
+      "sceneName": "ordinary",
+      "width": 704,
+      "sha256": "97c978b4d560a93735d801770d1719247fac45c1727e98ff1010bc46eecc060d"
+    },
+    {
+      "name": "baseline",
+      "sceneName": "ordinary",
+      "width": 1280,
+      "sha256": "9d5f574bff91ab7fd8e15ecf46f0c51ae652f8735bd114075cfd727e689d52b6"
+    },
+    {
+      "name": "variant",
+      "sceneName": "ordinary",
+      "width": 1280,
+      "sha256": "80159350d9033dad2bcb5f6a9977e0438e1f71d4720688d681ef7f7e1c40cf3e"
+    },
+    {
+      "name": "baseline",
+      "sceneName": "close",
+      "width": 704,
+      "sha256": "1db1158d1b49e1fadd5274e3350813a4a858403d7d19fcc24ab0ec04ecc993b8"
+    },
+    {
+      "name": "variant",
+      "sceneName": "close",
+      "width": 704,
+      "sha256": "88ed70ed474107822558e82255a2c5a4cc9f41462ba18e32ae541f2266491a4a"
+    },
+    {
+      "name": "baseline",
+      "sceneName": "close",
+      "width": 1280,
+      "sha256": "01eae47f9cf229e48caafae051a89a4b1404bcc580b0681e695824960204bb45"
+    },
+    {
+      "name": "variant",
+      "sceneName": "close",
+      "width": 1280,
+      "sha256": "56addf6e7edefc57363afed9e88e937ffed25699e2b9058db37c5da04caa4cc7"
+    }
+  ],
+  "topology": [
+    {
+      "name": "baseline",
+      "main": 82292,
+      "shadow": 54548,
+      "row": [
+        {
+          "shape": 0,
+          "instances": 551,
+          "main": 8816,
+          "shadow": 8816
+        },
+        {
+          "shape": 1,
+          "instances": 402,
+          "main": 25728,
+          "shadow": 25728
+        },
+        {
+          "shape": 2,
+          "instances": 108,
+          "main": 6912,
+          "shadow": 6912
+        },
+        {
+          "shape": 3,
+          "instances": 60,
+          "main": 10080,
+          "shadow": 10080
+        },
+        {
+          "shape": 4,
+          "instances": 5,
+          "main": 1220,
+          "shadow": 1220
+        },
+        {
+          "shape": 5,
+          "instances": 25,
+          "main": 1600,
+          "shadow": 1600
+        },
+        {
+          "shape": 6,
+          "instances": 4,
+          "main": 64,
+          "shadow": 64
+        },
+        {
+          "shape": 7,
+          "instances": 90,
+          "main": 9360,
+          "shadow": 0
+        },
+        {
+          "shape": 8,
+          "instances": 146,
+          "main": 1752,
+          "shadow": 0
+        },
+        {
+          "shape": 9,
+          "instances": 4,
+          "main": 64,
+          "shadow": 64
+        },
+        {
+          "shape": 10,
+          "instances": 2,
+          "main": 64,
+          "shadow": 64
+        },
+        {
+          "shape": 11,
+          "instances": 308,
+          "main": 16632,
+          "shadow": 0
+        }
+      ],
+      "draws": 24,
+      "parts": 1445
+    },
+    {
+      "name": "variant",
+      "main": 75380,
+      "shadow": 47636,
+      "row": [
+        {
+          "shape": 0,
+          "instances": 695,
+          "main": 11120,
+          "shadow": 11120
+        },
+        {
+          "shape": 1,
+          "instances": 258,
+          "main": 16512,
+          "shadow": 16512
+        },
+        {
+          "shape": 2,
+          "instances": 108,
+          "main": 6912,
+          "shadow": 6912
+        },
+        {
+          "shape": 3,
+          "instances": 60,
+          "main": 10080,
+          "shadow": 10080
+        },
+        {
+          "shape": 4,
+          "instances": 5,
+          "main": 1220,
+          "shadow": 1220
+        },
+        {
+          "shape": 5,
+          "instances": 25,
+          "main": 1600,
+          "shadow": 1600
+        },
+        {
+          "shape": 6,
+          "instances": 4,
+          "main": 64,
+          "shadow": 64
+        },
+        {
+          "shape": 7,
+          "instances": 90,
+          "main": 9360,
+          "shadow": 0
+        },
+        {
+          "shape": 8,
+          "instances": 146,
+          "main": 1752,
+          "shadow": 0
+        },
+        {
+          "shape": 9,
+          "instances": 4,
+          "main": 64,
+          "shadow": 64
+        },
+        {
+          "shape": 10,
+          "instances": 2,
+          "main": 64,
+          "shadow": 64
+        },
+        {
+          "shape": 11,
+          "instances": 308,
+          "main": 16632,
+          "shadow": 0
+        }
+      ],
+      "draws": 24,
+      "parts": 1445
+    }
+  ],
+  "captures": [
+    {
+      "name": "baseline",
+      "label": "ordinary-704",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 136843,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false,
+      "image": "baseline-ordinary-704.png",
+      "rgbaSHA256": "5a737a307a42fdd2f50769c6b4f0ca434e7bc0debb13bee9283dc8936f0ff226",
+      "shadow": {
+        "sha256": "c4225ec18b5d9f75eca2dc439a543503157030f4ed53fede21a652463b83160c",
+        "image": "baseline-shadow.png"
+      }
+    },
+    {
+      "name": "variant",
+      "label": "ordinary-704",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false,
+      "image": "variant-ordinary-704.png",
+      "rgbaSHA256": "84387511c4659517a40b9268f7e8e1207745326e6ed3f82749e1299af2cc19e6",
+      "difference": {
+        "unequalPixels": 6638,
+        "maxDelta": 200
+      },
+      "shadow": {
+        "sha256": "0e0719fbd67585e6f1bd0ab886347701f65727fb9dc15906c4b3c6ee990efa47",
+        "difference": {
+          "unequalPixels": 18,
+          "maxDelta": 4736
+        },
+        "image": "variant-shadow.png"
+      }
+    },
+    {
+      "name": "baseline",
+      "label": "ordinary-1280",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 136843,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 1280,
+        "height": 720,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false,
+      "image": "baseline-ordinary-1280.png",
+      "rgbaSHA256": "91f29f030c124c47f3a6941e8fabec4ef9ee42f849a20a7e4b4e2409af6cde76"
+    },
+    {
+      "name": "variant",
+      "label": "ordinary-1280",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 1280,
+        "height": 720,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false,
+      "image": "variant-ordinary-1280.png",
+      "rgbaSHA256": "1fe747697b0c1ab8cd53391940c67f28389db04634a079ff3281b31857db968a",
+      "difference": {
+        "unequalPixels": 14852,
+        "maxDelta": 195
+      }
+    },
+    {
+      "name": "baseline",
+      "label": "close-704",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 136843,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false,
+      "image": "baseline-close-704.png",
+      "rgbaSHA256": "c0e44ea6a5d4544fc64cf38edd45e31364062fbff139d0175daef05e39380886"
+    },
+    {
+      "name": "variant",
+      "label": "close-704",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false,
+      "image": "variant-close-704.png",
+      "rgbaSHA256": "509e56bf52ffaa33e773d2e2139b9b28353f6734d084d954a7614faab55db84d",
+      "difference": {
+        "unequalPixels": 16480,
+        "maxDelta": 205
+      }
+    },
+    {
+      "name": "baseline",
+      "label": "close-1280",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 136843,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 1280,
+        "height": 720,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false,
+      "image": "baseline-close-1280.png",
+      "rgbaSHA256": "704a5ddee1041ed0805bed96f811f9fde16b73ae973b9694361dbb4dc2b808da"
+    },
+    {
+      "name": "variant",
+      "label": "close-1280",
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 1280,
+        "height": 720,
+        "errorCount": 0
+      },
+      "glError": 0,
+      "lost": false,
+      "image": "variant-close-1280.png",
+      "rgbaSHA256": "5f8398f85a27ae7f631169a936f2fb31b88ff410b2f59f0cac2ca04baa0a673d",
+      "difference": {
+        "unequalPixels": 33552,
+        "maxDelta": 205
+      }
+    }
+  ],
+  "errors": [],
+  "scope": "Appearance only. Both variants use baseline shaders. At 1280 the QA-only software cap is raised; close camera eye (8.7,2.1,0.8) looks at (6.6,1.7,-1.4). World and shader clock zero. Shadow map is raw packed depth from texture level 0.",
+  "changedRibs": 144,
+  "browser": "158.0.8127.0"
+}

@@ -1,0 +1,35 @@
+{
+  "build": {
+    "sourceCommit": "431e38e1de8e24a505ff40c6d8103270c704b745",
+    "sourceTree": "707ac2d09b9aa3a1ed78d23763c5594e53ad313c",
+    "version": "1.4.0",
+    "sourceDirty": false
+  },
+  "runId": "9726fe17-ff4a-4ec5-bad1-2ac24d8534cc",
+  "verifierSha256": null,
+  "failure": "online / retry 3.20 ms; duelling to victory / page-crash: http://127.0.0.1:4187/",
+  "method": "Native Chromium stderr from this failed run; cause of process exit unestablished",
+  "messages": [
+    "2026-11-25T02:24:51.915Z pw:browser [pid=22][err] [1124/182451.908097:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T02:24:51.953Z pw:browser [pid=22][err] [1124/182451.952285:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T02:25:28.200Z pw:browser [pid=22][err] [1124/182528.199585:ERROR:../gpu/command_buffer/service/shared_image/shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.",
+    "2026-11-25T02:25:28.935Z pw:browser [pid=155][err] [1124/182528.934432:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T02:25:28.978Z pw:browser [pid=155][err] [1124/182528.974119:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T02:26:35.401Z pw:browser [pid=155][err] [1124/182635.296673:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=10",
+    "2026-11-25T02:27:15.472Z pw:browser [pid=155][err] [1124/182715.472299:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=20",
+    "2026-11-25T02:27:55.350Z pw:browser [pid=155][err] [1124/182755.347160:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=30",
+    "2026-11-25T02:28:00.427Z pw:browser [pid=155][err] [1124/182800.420469:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=40",
+    "2026-11-25T02:28:09.717Z pw:browser [pid=155][err] [1124/182809.692884:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=50",
+    "2026-11-25T02:29:01.017Z pw:browser [pid=155][err] [1124/182901.007483:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=60",
+    "2026-11-25T02:29:04.870Z pw:browser [pid=155][err] [1124/182904.862574:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=70",
+    "2026-11-25T02:29:11.528Z pw:browser [pid=155][err] [1124/182908.465824:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=80",
+    "2026-11-25T02:31:35.492Z pw:browser [pid=155][err] [1124/182929.637301:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=90",
+    "2026-11-25T02:31:37.890Z pw:browser [pid=155][err] [1124/183137.889827:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=100",
+    "2026-11-25T02:31:37.891Z pw:browser [pid=155][err] [1124/183137.890042:WARNING:../services/audio/sync_reader.cc:178] (log cap reached, suppressing further logs)",
+    "2026-11-25T02:37:52.722Z pw:browser [pid=155][err] [1124/183751.714104:WARNING:../services/audio/sync_reader.cc:154] ASR: No room in socket buffer.: Broken pipe (32)",
+    "2026-11-25T02:37:52.739Z pw:browser [pid=155][err] [1124/183752.198593:ERROR:../content/browser/gpu/gpu_process_host.cc:1042] GPU process exited unexpectedly: exit_code=9",
+    "2026-11-25T02:37:52.739Z pw:browser [pid=155][err] [1124/183752.203283:WARNING:../content/browser/gpu/gpu_process_host.cc:1501] The GPU process has crashed 1 time(s)",
+    "2026-11-25T02:37:52.741Z pw:browser [pid=155][err] [1124/183752.666334:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T02:37:52.741Z pw:browser [pid=155][err] [1124/183752.699793:WARNING:../content/browser/gpu/gpu_process_host.cc:1064] Reinitialized the GPU process after a crash. The reported initialization time was 298 ms"
+  ]
+}

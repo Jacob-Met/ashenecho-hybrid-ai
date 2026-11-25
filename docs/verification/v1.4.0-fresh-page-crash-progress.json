@@ -1,0 +1,66 @@
+{
+  "kind": "verification-checkpoint",
+  "status": "inProgress",
+  "releaseEligible": false,
+  "runId": "1e1a0c84-c4f4-42cf-8e57-3411772bc08c",
+  "startedAt": "2026-11-25T03:26:54.547Z",
+  "updatedAt": "2026-11-25T03:36:48.073Z",
+  "stage": "retry 28.90 ms; duelling to victory",
+  "mode": "online",
+  "stageStartedAt": "2026-11-25T03:29:49.641Z",
+  "pageURL": "http://127.0.0.1:4187/",
+  "lastPageSample": {
+    "at": "2026-11-25T03:31:45.134Z",
+    "mode": "online",
+    "state": {
+      "phase": "combat",
+      "simSeconds": "6.40",
+      "playerHP": 100,
+      "parries": 3,
+      "windup": "0.00"
+    }
+  },
+  "samplingSince": null,
+  "heartbeatCount": 30,
+  "stageDeadlineMs": 900000,
+  "globalDeadlineMs": 2400000,
+  "browserVersion": "158.0.8127.0",
+  "builds": {
+    "online": {
+      "sourceCommit": "431e38e1de8e24a505ff40c6d8103270c704b745",
+      "sourceTree": "707ac2d09b9aa3a1ed78d23763c5594e53ad313c",
+      "version": "1.4.0",
+      "sourceDirty": false
+    }
+  },
+  "completedCaptures": [
+    {
+      "name": "01-title",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "02-courtyard",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "03-deflection",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "04-fallen",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "05-director",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "completedModes": [],
+  "mobile": {},
+  "errors": []
+}

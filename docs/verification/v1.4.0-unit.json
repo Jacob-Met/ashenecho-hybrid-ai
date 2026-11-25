@@ -1,0 +1,19 @@
+{
+  "build": {
+    "sourceCommit": "417499d2c3a1187bf49b9464db9d4a8b7982d61c",
+    "sourceTree": "e6ca7d7fd9135af471f3cff85c56a9cce485cca8",
+    "version": "1.4.0",
+    "sourceDirty": false
+  },
+  "typescript": {
+    "command": "bunx tsc --noEmit",
+    "exitCode": 0
+  },
+  "bun": {
+    "command": "bun test",
+    "passed": 86,
+    "failed": 0,
+    "assertions": 1471
+  },
+  "note": "Run before source canonicalization; identical source tree."
+}

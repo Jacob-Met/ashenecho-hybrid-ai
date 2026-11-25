@@ -1,0 +1,7 @@
+{
+  "appSource": "417499d2c3a1187bf49b9464db9d4a8b7982d61c",
+  "harnessCommit": "417499d2c3a1187bf49b9464db9d4a8b7982d61c",
+  "sha256": "7a40214c351182ecc0cc19b07bac37cbf7028a43f047fb68818c4929de3693f4",
+  "captureValidatorSha256": "4014da1a4fde4e302571334b83625aa9bef8d36d498afee279a68188cd28531b",
+  "change": "Fresh source-matched scene required after resize; saved PNG arena pixels validated; all original gameplay checks retained"
+}

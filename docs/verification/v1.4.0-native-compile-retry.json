@@ -1,0 +1,22 @@
+{
+  "sha": "e5ddf801120b24bee09f662175c24bc313f9b96d",
+  "branch": "work/native-v1.3",
+  "runId": 45518774876,
+  "attempt": 2,
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 138946427153,
+      "name": "ios",
+      "status": "completed",
+      "conclusion": "failure",
+      "runnerId": 0,
+      "runnerName": "",
+      "steps": [],
+      "startedAt": "2026-11-25T03:02:25Z",
+      "completedAt": "2026-11-25T03:02:27Z"
+    }
+  ],
+  "note": "No compiler steps executed. Re-run checks the earlier native source, not the held native recovery changes; reason for allocation failure unavailable.",
+  "observedAt": "2026-11-25T03:06:50.944Z"
+}

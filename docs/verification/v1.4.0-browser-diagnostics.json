@@ -1,0 +1,21 @@
+{
+  "build": {
+    "sourceCommit": "417499d2c3a1187bf49b9464db9d4a8b7982d61c",
+    "sourceTree": "e6ca7d7fd9135af471f3cff85c56a9cce485cca8",
+    "version": "1.4.0",
+    "sourceDirty": false
+  },
+  "method": "Native Chromium stderr; separate from application console/WebGL checks",
+  "messages": [
+    "2026-11-25T04:51:10.863Z pw:browser [pid=62][err] [1124/205110.861617:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T04:51:10.894Z pw:browser [pid=62][err] [1124/205110.892940:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T04:51:21.758Z pw:browser [pid=201][err] [1124/205121.754595:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T04:51:21.790Z pw:browser [pid=201][err] [1124/205121.787654:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T04:51:53.115Z pw:browser [pid=300][err] [1124/205153.113978:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T04:51:53.231Z pw:browser [pid=300][err] [1124/205153.231457:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T04:52:17.794Z pw:browser [pid=402][err] [1124/205217.793599:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T04:52:17.926Z pw:browser [pid=402][err] [1124/205217.923645:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T04:52:29.949Z pw:browser [pid=518][err] [1124/205229.948046:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T04:52:30.146Z pw:browser [pid=518][err] [1124/205230.131790:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process."
+  ]
+}
