@@ -219,7 +219,8 @@ export function createAudio(): GameAudio {
         tone(3527, 3470, 0.23, 0.13);
         break;
       case 'attack': case 'dodge': scrape(e === 'attack' ? 2400 : 1000, 0.18, 0.38); break;
-      case 'block': case 'boss-hit': scrape(1720, 0.13, 0.55); tone(347, 185, 0.16, 0.24, 0, 'triangle'); break;
+      case 'block': scrape(1720, 0.13, 0.55); tone(347, 185, 0.16, 0.24, 0, 'triangle'); break;
+      case 'boss-hit': scrape(1060, 0.055, 0.40); tone(208, 108, 0.085, 0.20, 0, 'triangle'); break;
       case 'start': case 'hit': case 'posture-break': case 'deathblow': drum(e === 'hit' ? 0.57 : 0.75); break;
       case 'bell': case 'death': case 'victory':
         tone(146.8, 146.2, 2.8, 0.4);

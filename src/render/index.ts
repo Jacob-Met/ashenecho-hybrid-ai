@@ -1,5 +1,6 @@
 import type {GameState, Renderer} from '../types';
 import type {ArenaState} from "../game/pulse";
+import {bellRecoil,swingBellPart} from './gate-bell';
 import {Shape as S,geometry} from './mesh';
 import {actors,courtyard,type Place} from './scene';
 import {RAIN_INDEX_SCALE,RAIN_SEEDS} from "./rain";
@@ -94,7 +95,20 @@ precision highp float;void main(){}`);
     a[i+8]=(cy*sl*sp+sy*cp)*d;a[i+9]=-cl*sp*d;a[i+10]=(-sy*sl*sp+cy*cp)*d;a[i+11]=z;
     a[i+12]=(color>>>16)/255;a[i+13]=(color>>8&255)/255;a[i+14]=(color&255)/255;a[i+15]=m;
   };
-  courtyard(place);
+  const bellStarts=new Int32Array(S.Count),bellCounts=new Int32Array(S.Count);
+  courtyard(place,(...part)=>{
+    const shape=part[0];
+    if(!bellCounts[shape])bellStarts[shape]=batches[shape]!.count;
+    bellCounts[shape]!++;
+    place(...part);
+  });
+  // Within each of these three batches the bell's original records are adjacent.
+  const bellRanges:{shape:S;batch:ReturnType<typeof batch>;start:number;rest:Float32Array}[]=[];
+  for(let shape=0;shape<S.Count;shape++){
+    if(!bellCounts[shape])continue;
+    const batch=batches[shape]!,start=bellStarts[shape]!*16;
+    bellRanges.push({shape,batch,start,rest:batch.data.slice(start,start+bellCounts[shape]!*16)});
+  }
   // Weather seeds share the fixed instance region. The vertex shader animates them.
   for(let i=0;i<RAIN_SEEDS;i++)place(S.Drop,(i*.618033)%1,(i*.43735)%1,(i*.38113%1)*24-17,.009,.13,.009,0xadb9b8,-1-i/RAIN_INDEX_SCALE);
   for(let i=0;i<22;i++)place(S.Drop,i*4.32,i*.427,Math.cos(i*7.16)*8,.018,.032,.015,0xff9b53,-3);
@@ -154,6 +168,24 @@ precision highp float;void main(){}`);
   }
   applySize();
   let streamIndex=0;
+  const streamBellAngles=new Float64Array(3);
+  function updateBell(angle:number){
+    if(streamBellAngles[streamIndex]===angle)return;
+    streamBellAngles[streamIndex]=angle;
+    const cos=Math.cos(angle),sin=Math.sin(angle);
+    const clapperCos=Math.cos(-.45*angle),clapperSin=Math.sin(-.45*angle);
+    for(let i=0;i<bellRanges.length;i++){
+      const range=bellRanges[i]!,data=range.batch.data;
+      if(angle===0)data.set(range.rest,range.start);
+      else for(let j=0;j<range.rest.length;j+=16){
+        // The two Ball records are the bronze crown followed by the wooden clapper.
+        const clapper=range.shape===S.Ball&&j===16;
+        swingBellPart(data,range.start+j,range.rest,j,clapper?clapperCos:cos,clapper?clapperSin:sin);
+      }
+      gpu.bindBuffer(gpu.ARRAY_BUFFER,range.batch.streams[streamIndex]!);
+      gpu.bufferSubData(gpu.ARRAY_BUFFER,range.start*4,data,range.start,range.rest.length);
+    }
+  }
   function draw(isDepth:boolean){
     for(let i=0;i<batches.length;i++){const b=batches[i]!;
       if(!b.count||isDepth&&(i===S.Drop||i===S.Peak||i===S.Foliage))continue;
@@ -195,6 +227,7 @@ precision highp float;void main(){}`);
     }
     if(sizeDirty)applySize();
     frame++;streamIndex=frame%3;
+    updateBell(bellRecoil(st));
     const aspect=canvas.width/canvas.height,title=st.phase==='title',mobile=aspect<.95;
     const mx=(st.boss.x+st.player.x)*.5,mz=(st.boss.z+st.player.z)*.5;
     const orbit=title?Math.sin(elapsed*.10)*.62:0;

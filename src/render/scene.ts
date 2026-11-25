@@ -5,7 +5,7 @@ import {Shape as S} from './mesh';
 import type {Fighter,GameState} from '../types';
 export type Place=(s:S,x:number,y:number,z:number,w:number,h:number,d:number,color:number,mat?:number,yaw?:number,lean?:number,pitch?:number)=>void;
 export const ink=0x253134,wood=0x40312c,roof=0x364149,red=0xa93925,gold=0xc69c60,stone=0x778080,lamp=0xffba68;
-export function courtyard(p:Place) {
+export function courtyard(p:Place,bellPart:Place=p) {
   let seed=41;
   function rand() {seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
   p(S.Box,0,-.38,0,46,.34,48,0x545f62,1);
@@ -71,10 +71,10 @@ export function courtyard(p:Place) {
   for(let i=-6;i<=6;i++)p(S.Box,i*.65,4.94+.16*(i/6)**2,-6.5,.34,.10,.30,ink,2,0,i*.009);
   p(S.Box,0,4.37,-6.5,.31,.30,.12,0x302c27);p(S.Box,0,4.37,-6.36,.085,.21,.02,gold,2);
   p(S.Round,0,3.69,-6.45,.035,.18,.035,wood);
-  p(S.Ball,0,3.42,-6.45,.31,.24,.31,0x74644c,2);
-  p(S.Taper,0,3.11,-6.45,.41,.31,.41,0x79694e,2);
-  for(let j=0;j<3;j++)p(S.Round,0,2.85+j*.12,-6.45,.419-j*.019,.022,.419-j*.019,gold,2);
-  p(S.Ball,0,2.74,-6.45,.09,.12,.09,wood);
+  bellPart(S.Ball,0,3.42,-6.45,.31,.24,.31,0x74644c,2);
+  bellPart(S.Taper,0,3.11,-6.45,.41,.31,.41,0x79694e,2);
+  for(let j=0;j<3;j++)bellPart(S.Round,0,2.85+j*.12,-6.45,.419-j*.019,.022,.419-j*.019,gold,2);
+  bellPart(S.Ball,0,2.74,-6.45,.09,.12,.09,wood);
   for(const x of [-6.6,6.6])for(const z of [-6.7,-1.4,4.1])lantern(x,0,z,1.05,false);
   function tree(x:number,z:number,height:number,autumn:boolean) {
     p(S.Taper,x,height*.43,z,.42,height*.47,.4,wood,0,0,.09);

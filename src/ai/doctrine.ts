@@ -31,6 +31,10 @@ export function localDoctrine(t: CombatTrace): Doctrine {
     feintChance:precise ? 0.48 : guarded ? 0.34 : 0.18, comboLength:t.outcome === 'victory' || guarded ? 3 : 2,
     weather:clamp(0.24 + (t.run%4)*0.16,0,1), hazard:clamp(0.12 + style*0.06,0,1),
     weights:{ slash:evasive ? 0.25 : 0.46, thrust:guarded ? 0.58 : 0.26, sweep:evasive ? 0.75 : 0.25 }, source:'local' };
+  if (style===3 && t.greedyChains>=2) {
+    doctrine.comboLength=3;
+    doctrine.lore='You pressed for the third stroke. Now the Warden answers with three.';
+  }
   if (style===2) {
     const timing=parryTiming(t);
     if (timing==='early-commitment') {

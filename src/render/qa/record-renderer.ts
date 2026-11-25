@@ -2,11 +2,12 @@ import {expect} from 'bun:test';
 import {createGame} from '../../game';
 import {createRenderer} from '../index';
 
-export function recordRenderer(rendererName:string,size:number,captureSparks=false){
+export function recordRenderer(rendererName:string,size:number,captureSparks=false,onUpload?:(buffer:object,data:Float32Array,start:number,count:number)=>void){
   const frames:number[]=[],depthDraws:number[]=[],queryOrder:number[]=[],deleted:number[]=[],clocks:number[]=[];
   const ready=new Set<number>(),polls:number[]=[];
   const textures:number[][]=[],depthSizes:number[][]=[],aspects:number[]=[],cameraFrames:number[]=[];
   let frame=0,shadow=false,created=0,openQuery=0,composites=0,uploads=0;
+  let boundBuffer:object={};
   const noop=()=>{},resource=()=>({});
   const sparks:number[][]=[];
   const constants=new Map<string,number>();
@@ -31,8 +32,9 @@ export function recordRenderer(rendererName:string,size:number,captureSparks=fal
       expect(target).toBe(context.ANY_SAMPLES_PASSED_CONSERVATIVE);expect(openQuery).toBeGreaterThan(0);openQuery=0;
     },
     drawArrays:()=>{if(openQuery)composites++;},
+    bindBuffer:(target:number,buffer:object)=>{if(target===context.ARRAY_BUFFER)boundBuffer=buffer;},
     bufferSubData:(_target:number,_bytes:number,data:Float32Array,start:number,count:number)=>{
-      uploads++;
+      uploads++;onUpload?.(boundBuffer,data,start,count);
       if(!captureSparks)return;
       for(let i=start;i<start+count;i+=16){
         if(data[i+15]===3 && data[i+12]===1 && data[i+13]===Math.fround(0xba/255) && data[i+14]===Math.fround(0x65/255))

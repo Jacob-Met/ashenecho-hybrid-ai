@@ -277,3 +277,18 @@ test('a second steal during release cancels the intermediate attack and preserve
     } finally {audio.dispose();}
   });
 });
+
+test('landed strikes and guarded impacts preserve a full bank of parry and terminal cues',async()=>{
+  await withAudio(false,async contexts=>{
+    const audio=createAudio();
+    try {
+      await audio.unlock();
+      const ctx=contexts[0];
+      for(const cue of ['parry','parry','death'] as const)audio.event(cue,0,0,1);
+      const writes=ctx.writes(),nodes=ctx.nodes.length;
+      for(const cue of ['boss-hit','block'] as const)audio.event(cue,0,0,1);
+      expect(ctx.writes()).toBe(writes);
+      expect(ctx.nodes).toHaveLength(nodes);
+    } finally {audio.dispose();}
+  });
+});
