@@ -57,3 +57,9 @@ The gate bell uses six existing static instances during the environmental pulse 
 Third-Stroke Vigil uses a three-strike combo when the completed duel recorded at least two three-attack chains and this doctrine otherwise wins the existing style selection. One chain keeps the previous behavior. This remains deterministic local adaptation; precise-parry, guard and dodge doctrines keep their precedence.
 
 A landed player strike on the Warden uses a lower, shorter triangle and scrape than a guarded impact. Both remain below protected parry and terminal cues in the same eight-slot priority bank. The complete audio graph remains 43 preallocated nodes. Offline PCM checks distinguish cue signals; listening quality and physical-device audio cost require separate evaluation.
+
+## Directional traces and input hints
+
+Every accepted dodge increments the total dodge count. Only resolved movement with negative or positive X increments the left or right counter; a purely forward/backward dodge belongs to neither lateral bucket. A neutral dodge still counts the side chosen by the existing automatic sidestep. Journal, prompt and Firestore snapshots preserve these counts; historical recorded values are not rewritten.
+
+The existing coarse-pointer media query drives both touch-control visibility and the finisher hint at initialization and on media changes. Coarse input shows Tap Finish and hides the keyboard key; fine input shows E Deathblow. The change reuses existing DOM nodes, removes the per-paint media check and shares the UI abort signal for listener cleanup. Stagger availability and combat input behavior are unchanged.

@@ -79,6 +79,15 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
   const shownMeters=new Int16Array(meters.length).fill(-1);
   const [backendRow,decisionRow,queueRow,requestRow,tacticsRow,cloudRow,callsRow,doctrineRow,cpuRow,intervalRow]=fields.map(([key])=>find('#t-'+key));
   const callout = find('#callout'), finish = find('#finish'), notice = find('#notice'), stick = find('#stick'), knob = find('#stick i');
+  const finishKey=finish.querySelector('kbd')!,finishLabel=finish.lastChild as Text;
+  function syncTouchControls() {
+    const touch=mob.matches;
+    root.classList.toggle('touch',touch);
+    finishKey.hidden=touch;
+    finishLabel.data=touch?'Tap Finish':' Deathblow';
+  }
+  syncTouchControls();
+  mob.addEventListener('change',syncTouchControls,opts);
   const source = find('#source'), airplane = find('#airplane'), planeVal = find('#airplane-val'), status = find('#ai-status'), error = find('#ai-error'), enable = find<HTMLButtonElement>('#enable');
   const enableLabel=find('#enable-label');
   const guide = find('#guide'), director = find('#director'), guideSheet = find('#guide-sheet'), directorSheet = find('#director-sheet');
@@ -270,7 +279,6 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
       }
       text(source,ai.deviceBackend==='heuristic'?'Heuristic':ai.deviceBackend==='browser-model'?'Browser model':'Native model');
       if(!directorSheet.hidden)paintDirector(s,ai,p);
-      root.classList.toggle('touch',mob.matches);
     },
     notice(value){text(notice,value);notice.hidden=!value;clearTimeout(timer);if(value)timer=window.setTimeout(()=>notice.hidden=true,2800);},
     destroy(){controller.abort();clearTimeout(timer);root.replaceChildren();},

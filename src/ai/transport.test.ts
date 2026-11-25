@@ -1,8 +1,38 @@
 import { expect, test } from 'bun:test';
-import type { CombatTrace, GameState } from '../types';
+import { createGame } from '../game';
+import type { CombatTrace, GameInput, GameState } from '../types';
 import { localDoctrine, snapshotTrace } from './doctrine';
 
 type HybridAI = ReturnType<typeof import('./index').createHybridAI>;
+
+function playDodges(directions:readonly (readonly [number,number])[]) {
+  const game=createGame(),state=game.state;
+  const input:GameInput={moveX:0,moveZ:0,attack:false,block:false,dodge:false,parry:false,deathblow:false};
+  game.start();
+  for(let frame=0;frame<3600 && state.phase==='combat';frame++) {
+    const direction=directions[state.trace.dodges];
+    input.dodge=direction!==undefined;
+    input.moveX=direction?.[0] ?? 0;
+    input.moveZ=direction?.[1] ?? 0;
+    game.step(1/60,input);
+  }
+  expect(state.phase).toBe('dead');
+  return state.trace;
+}
+
+test('dodge bias counts resolved lateral directions while forward and back remain in the total',()=>{
+  const cases=[
+    {directions:[[0,1],[0,1],[0,1],[0,1]],sides:[0,0]},
+    {directions:[[0,-1],[0,-1],[0,-1],[0,-1]],sides:[0,0]},
+    {directions:[[-1,0],[1,0],[-1,1],[1,-1]],sides:[2,2]},
+    // With the Warden directly ahead at the opening, a neutral dodge sidesteps toward +X.
+    {directions:[[0,0]],sides:[0,1]}
+  ] as const;
+  for(const {directions,sides} of cases) {
+    const trace=playDodges(directions);
+    expect([trace.dodges,trace.dodgeLeft,trace.dodgeRight]).toEqual([directions.length,...sides]);
+  }
+});
 
 // Use the browser-targeted Firebase package. Only the device and HTTP endpoints are simulated.
 test('device warm-up preserves cloud Auth and a rejected director still saves a local doctrine',async()=>{
@@ -101,6 +131,8 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
     expect(ai.telemetry.cloudCalls).toBe(3);expect(savedSource).toBe("cloud");
 
     // Each case reopens the saved journal through the same entry point as a page reload.
+    const latest=playDodges([[0,1],[0,-1],[0,1],[0,-1]]);
+    expect([latest.dodges,latest.dodgeLeft,latest.dodgeRight]).toEqual([4,0,0]);
     const cases=[
       {saved:[],expected:[2,3,4],reads:1},
       {saved:[past(4)],expected:[2,3,4],reads:1},
@@ -113,14 +145,14 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
       storage.set(journalKey,JSON.stringify(saved));
       ai=module.createHybridAI(()=>{}) as HybridAI;
       const before=routes.length, promptCount=prompts.length;
-      expect((await ai.endRun(nextTrace)).source).toBe('cloud');
+      expect((await ai.endRun(latest)).source).toBe('cloud');
       await Bun.sleep(20);
       const traffic=routes.slice(before);
       expect(traffic.filter(r=>r.endsWith(':runQuery'))).toHaveLength(reads);
       expect(traffic.filter(r=>r.endsWith(':generateContent'))).toHaveLength(1);
       expect(traffic.filter(r=>r.endsWith(':commit'))).toHaveLength(1);
       expect(accessToken).toBe('Firebase '+token);
-      expect(prompts.slice(promptCount)).toEqual([{previousRuns:expected.map(past),latest:snapshotTrace(nextTrace)}]);
+      expect(prompts.slice(promptCount)).toEqual([{previousRuns:expected.map(past),latest:snapshotTrace(latest)}]);
     }
   } finally {
     ai?.dispose(); Object.defineProperty(globalThis,'fetch',originalFetch);

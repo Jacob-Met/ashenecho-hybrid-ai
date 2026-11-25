@@ -118,7 +118,9 @@ export function createGame(): Game {
     else if(free && (actions&DODGE)) {
       if(!mx && !mz) {mx=-nz; mz=nx;}
       dodgeX=mx; dodgeZ=mz; player.action='dodge'; player.actionTime=dt; player.invulnerable=Math.max(0,.25-dt);
-      state.trace.dodges++; if(mx<0) state.trace.dodgeLeft++; else state.trace.dodgeRight++;
+      state.trace.dodges++;
+      if(mx<0) state.trace.dodgeLeft++;
+      else if(mx>0) state.trace.dodgeRight++;
       emit('dodge',player.x,player.z,.6);
     } else if(free && (actions&ATTACK)) {
       player.action='attack';player.actionTime=dt;hit=false;state.trace.attacks++;
