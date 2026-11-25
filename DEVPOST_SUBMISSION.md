@@ -17,7 +17,7 @@ A device-model fallback is not model inference. Software-rendered Chromium is no
 
 **0:15–0:35 · Combat.** Show one failed parry, then a perfect parry with steel impact, hitstop, and posture damage. Dodge a sweep, punish recovery, reveal the deathblow opening.
 
-**0:35–0:55 · Immediate adaptation.** Deliberately repeat a habit. Show the boss response and four-word callout. Briefly open the telemetry drawer; show the actual backend and measured applied-decision latency. Only call this model inference when the model backend is confirmed active.
+**0:35–0:55 · Immediate adaptation.** Deliberately repeat a habit. Show the boss response and four-word callout. Briefly open the telemetry drawer; show the actual backend, total applied-decision time, observation wait and model request time. Only call this model inference when the model backend is confirmed active.
 
 **0:55–1:15 · Airplane mode.** Turn off connectivity on the physical device. Continue the duel. Keep the frame counter and tactic backend visible for a short interval. State whether the demonstration uses a downloaded model or local rules.
 

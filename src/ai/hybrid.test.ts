@@ -48,7 +48,7 @@ test('successful device response is measured and late inference cannot leak into
   resolve('feint'); await Bun.sleep(0);
   expect(seen.map(t=>[t.source,t.kind])).toEqual([['native-model','feint']]);
   expect(seen[0].latencyMs).toBeGreaterThanOrEqual(0);
-  state.time=3; ai.tick(state); state.phase='dead'; await ai.endRun(state.trace);
+  state.time=3; state.trace.greedyChains++; ai.tick(state); state.phase='dead'; await ai.endRun(state.trace);
   state.run++; state.phase='combat'; state.time=0; ai.tick(state);
   resolve('punish'); await Bun.sleep(0);
   expect(seen).toHaveLength(1); expect(cancellations).toBe(1); ai.dispose();
@@ -61,7 +61,9 @@ test('device deadline applies one heuristic and prevents overlapping model work'
   await ai.prepare(); ai.tick(state); state.time=1; ai.tick(state); await Bun.sleep(150);
   expect(seen.map(t=>t.source)).toEqual(['heuristic']); expect(seen[0].callout.split(' ')).toHaveLength(4);
   expect(seen[0].latencyMs).toBeGreaterThan(100); expect(ai.telemetry.lastLatencyMs).toBe(seen[0].latencyMs);
-  state.time=3; ai.tick(state); expect(calls).toBe(1);
+  expect(ai.telemetry.lastRequestLatencyMs).toBeGreaterThan(100);
+  expect(ai.telemetry.lastQueueDelayMs+ai.telemetry.lastRequestLatencyMs!).toBeLessThanOrEqual(ai.telemetry.lastLatencyMs+1e-6);
+  state.time=5; ai.tick(state); expect(calls).toBe(1); expect(ai.telemetry.lastRequestLatencyMs).toBeNull();
   resolve('punish'); await Bun.sleep(0);
   expect(seen.map(t=>t.source)).toEqual(['heuristic','heuristic']); ai.dispose();
 });
@@ -137,6 +139,7 @@ test('each applied decision measures from observation even if a promise beats an
       const expected=fail || elapsed>120 ? 'heuristic' : 'native-model';
       expect(seen).toHaveLength(1); expect(seen[0].source).toBe(expected);
       expect(seen[0].latencyMs).toBe(elapsed); expect(ai.telemetry.lastLatencyMs).toBe(elapsed);
+      expect(ai.telemetry.lastQueueDelayMs).toBe(0); expect(ai.telemetry.lastRequestLatencyMs).toBe(elapsed);
       if (elapsed>120) expect(ai.telemetry.deviceStatus).toContain('deadline missed');
       ai.dispose();
     }
@@ -176,7 +179,7 @@ test('native session preparation is primed once per fight and reset at run end a
   ai.setAirplane(true); await ai.prepare(); ai.tick(state); ai.tick(state); state.time=1; ai.tick(state);
   await Bun.sleep(0); state.phase='dead'; await ai.endRun(state.trace);
   state.run++; state.phase='combat'; state.time=0; ai.tick(state); ai.dispose();
-  expect(events).toEqual(['prime:false','prime:true','tactic','reset','prime:true','reset']);
+  expect(events).toEqual(['prime:false','prime:false','tactic','reset','prime:false','reset']);
   expect(ai.telemetry.cloudCalls).toBe(0);
 });
 
@@ -204,7 +207,7 @@ test('park retains a settled device without work on resume or a stale active nat
   ai.setSuspended(false);const restored={...ai.telemetry}; resolve('punish');await Bun.sleep(0);
   expect(seen).toHaveLength(0);expect(ai.telemetry).toEqual(restored);expect(available).toBe(1);
   expect(ai.telemetry.airplane).toBe(true);expect(ai.telemetry.modelReady).toBe(true);
-  ai.tick(state);resolve('feint');await Bun.sleep(0);expect(seen[0].source).toBe('native-model');ai.dispose();
+  ai.tick(state);state.time+=.1;state.trace.greedyChains++;ai.tick(state);resolve('feint');await Bun.sleep(0);expect(seen[0].source).toBe('native-model');ai.dispose();
 });
 
 test('park interrupts unfinished preparation and releases a late browser session after resume',async()=>{

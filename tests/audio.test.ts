@@ -4,15 +4,21 @@ import { createGame } from '../src/game';
 
 class Parameter {
   value=0;
-  setValueAtTime() {}
-  exponentialRampToValueAtTime() {}
-  setTargetAtTime() {}
+  writes=0;
+  values:{value:number;at:number}[]=[];
+  setValueAtTime(value:number,at:number) {this.values.push({value,at});this.writes++;}
+  exponentialRampToValueAtTime(value:number,at:number) {this.setValueAtTime(value,at);}
+  linearRampToValueAtTime(value:number,at:number) {this.setValueAtTime(value,at);}
+  setTargetAtTime(value:number,at:number) {this.setValueAtTime(value,at);}
+  cancelScheduledValues(at:number) {this.values=this.values.filter(point=>point.at<at);}
 }
 class NodeStub {
   gain=new Parameter();
   frequency=new Parameter();
-  connect(target:NodeStub) {return target;}
-  disconnect() {}
+  target?:NodeStub;
+  connect(target:NodeStub) {this.target=target;return target;}
+  disconnect() {this.target=undefined;}
+  reaches(end:NodeStub):boolean {return this===end||!!this.target?.reaches(end);}
 }
 class Source extends NodeStub {
   loop=false;
@@ -46,11 +52,15 @@ class Context {
   destination=new NodeStub();
   sources:Source[]=[];
   closeCalls=0;
-  createGain(){return new NodeStub();}
-  createDynamicsCompressor(){return new NodeStub();}
-  createBiquadFilter(){return new NodeStub();}
-  createBuffer(){return {getChannelData:()=>new Float32Array(160)};}
-  createBufferSource(){const s=new Source();this.sources.push(s);return s;}
+  nodes:NodeStub[]=[];
+  record<T extends NodeStub>(node:T){this.nodes.push(node);return node;}
+  connectedSources(){return this.sources.filter(source=>source.reaches(this.destination));}
+  writes(){return this.nodes.reduce((n,node)=>n+node.gain.writes+node.frequency.writes,0);}
+  createGain(){return this.record(new NodeStub());}
+  createDynamicsCompressor(){return this.record(new NodeStub());}
+  createBiquadFilter(){return this.record(new NodeStub());}
+  createBuffer(){return {duration:2,getChannelData:()=>new Float32Array(160)};}
+  createBufferSource(){const s=this.record(new Source());this.sources.push(s);return s;}
   createOscillator(){return this.createBufferSource();}
   async resume(){this.state="running";}
   async close(){this.state='closed';this.closeCalls++;}
@@ -61,24 +71,23 @@ test('retry ends the old bell, keeps one rain loop, and scores only advancing co
     const audio=createAudio(),g=createGame();
     try {
       await audio.unlock();
-      const ctx=contexts[0],rain=ctx.sources.find(source=>source.loop)!;
+      const ctx=contexts[0],rain=ctx.connectedSources()[0];
+      expect(rain.loop).toBe(true);expect(ctx.connectedSources()).toHaveLength(1);
       audio.event('victory',0,0,1);
-      const bell=ctx.sources.filter(source=>!source.loop);
-      expect(bell.length).toBeGreaterThan(0);
-      expect(bell.every(source=>(source.stoppedAt??0)>0)).toBe(true);
+      expect(ctx.connectedSources()).toHaveLength(4);
       await audio.unlock();g.retry();audio.event('start',0,0,1);
       expect(contexts.length).toBe(1);
-      expect(bell.every(source=>source.stoppedAt===0)).toBe(true);
-      expect(rain.stoppedAt).toBeUndefined();
+      const pitched=ctx.connectedSources().filter(source=>!source.loop);
+      expect(pitched.map(source=>source.frequency.values[0]?.value)).toEqual([124,198]);
+      expect(ctx.connectedSources()).toContain(rain);
       g.state.time=2;
       audio.update(g.state);
-      const initial=ctx.sources.length;
       ctx.currentTime=60;
       audio.update(g.state);
-      expect(ctx.sources.length).toBe(initial);
+      expect(ctx.connectedSources()).toEqual([rain]);
       g.state.time=6;
       audio.update(g.state);
-      expect(ctx.sources.length).toBeGreaterThan(initial);
+      expect(ctx.connectedSources()).toHaveLength(4);
     } finally {audio.dispose();}
     expect(contexts[0].sources.every(source=>source.stoppedAt===0)).toBe(true);
     await audio.unlock();
@@ -145,5 +154,51 @@ test('disposal settles pending audio recovery even when the platform resume rema
     await audio.resumeIfUnlocked();
     expect(ctx.closeCalls).toBe(1);
     expect(contexts.length).toBe(1);
+  });
+});
+
+test('combat bursts reuse bounded voices, preserve steel partials, and stay silent when muted',async()=>{
+  await withAudio(false,async contexts=>{
+    const audio=createAudio(),g=createGame();
+    try {
+      await audio.unlock();
+      const ctx=contexts[0],nodesAfterUnlock=ctx.nodes.length;
+      expect(nodesAfterUnlock).toBeLessThanOrEqual(27);
+      expect(ctx.sources).toHaveLength(11);
+      const rain=ctx.connectedSources()[0];
+      audio.event('parry',0,0,1);
+      expect(ctx.connectedSources().filter(v=>!v.loop).map(v=>v.frequency.values[0].value)).toEqual([1286,2173,3527]);
+      for(let i=0;i<40;i++) {
+        ctx.currentTime+=.015;
+        audio.event('hit',0,0,1);audio.event('bell',0,0,1);audio.event('parry',0,0,1);
+      }
+      expect(ctx.nodes).toHaveLength(nodesAfterUnlock);
+      expect(ctx.connectedSources().length).toBeLessThanOrEqual(11);
+
+      audio.setMuted(true);
+      expect(ctx.connectedSources()).toEqual([rain]);
+      const writes=ctx.writes();g.start();
+      audio.event('parry',0,0,1);audio.event('hit',0,0,1);audio.update(g.state);
+      expect(ctx.writes()).toBe(writes);
+      expect(ctx.nodes).toHaveLength(nodesAfterUnlock);
+    } finally {audio.dispose();}
+    expect(contexts[0].sources.every(s=>s.stoppedAt===0)).toBe(true);
+  });
+});
+
+test('ambient taiko cannot steal a full bank of parry and terminal notes',async()=>{
+  await withAudio(false,async contexts=>{
+    const audio=createAudio(),g=createGame();
+    try {
+      await audio.unlock();g.start();
+      const ctx=contexts[0];
+      audio.update(g.state); // Apply weather before measuring transmissions.
+      audio.event('parry',0,0,1);audio.event('victory',0,0,1);audio.event('parry',0,0,1);
+      expect(ctx.connectedSources()).toHaveLength(11);
+      const writes=ctx.writes();
+      g.state.time=2;
+      audio.update(g.state);
+      expect(ctx.writes()).toBe(writes);
+    } finally {audio.dispose();}
   });
 });

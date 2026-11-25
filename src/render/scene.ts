@@ -92,18 +92,37 @@ export function courtyard(p:Place) {
   }
   for(let i=0;i<35;i++) {const x=(rand()-.5)*120,z=-41-rand()*34;p(S.Peak,x,0,z,5+rand()*8,7+rand()*16,6+rand()*7,0x708283,1);}
 }
+function easeBetween(time:number,start:number,end:number){
+  const t=Math.min(1,Math.max(0,(time-start)/(end-start)));
+  return t*t*(3-2*t);
+}
 export function actors(p:Place) {
   let X=0,Z=0,Y=0,scale=1,angle=0,sn=0,cs=1,bend=0,bendSin=0,bendCos=1,pivot=0;
+  let roll=0,rollSin=0,rollCos=1,transformFallenBones=false;
   const sword:WeaponPose={x:0,y:0,z:0,yaw:0,elevation:0};
   const trailSample:WeaponPose={x:0,y:0,z:0,yaw:0,elevation:0};
   const lastX=[0,0],lastZ=[1.3,-1.1],pace=[0,0],stride=[0,0];
-  let lastPhase:GameState['phase']='title',phaseAge=0;
+  let lastPhase:GameState['phase']='title',phaseAge=0,lastRun=-1;
   function part(s:S,x:number,y:number,z:number,w:number,h:number,d:number,c:number,m=0,yaw=0,lean=0,pitch=0) {
     const localY=(y-pivot)*bendCos-z*bendSin+pivot, localZ=(y-pivot)*bendSin+z*bendCos;
-    p(s,X+(cs*x+sn*localZ)*scale,Y+localY*scale,Z+(cs*localZ-sn*x)*scale,w*scale,h*scale,d*scale,c,m,angle+yaw,lean,pitch+bend);
+    const lateral=roll===0?x:x*rollCos-localY*rollSin,height=roll===0?localY:localY*rollCos+x*rollSin;
+    p(s,X+(cs*lateral+sn*localZ)*scale,Y+height*scale,Z+(cs*localZ-sn*lateral)*scale,w*scale,h*scale,d*scale,c,m,angle+yaw,lean+roll,pitch+bend);
   }
   function limb(x:number,y:number,z:number,bx:number,by:number,bz:number,w:number,c:number,mat=0,shape=S.Taper) {
     const dx=bx-x,dy=by-y,dz=bz-z;
+    if(transformFallenBones){
+      // Transform the endpoints together so the knees, elbows and blade
+      // stay joined as the body rolls or bows through several axes.
+      const my=(y+by)*.5-pivot,mz=(z+bz)*.5,mx=(x+bx)*.5;
+      const py=my*bendCos-mz*bendSin+pivot,pz=my*bendSin+mz*bendCos;
+      const px=mx*rollCos-py*rollSin;
+      const dyBent=dy*bendCos-dz*bendSin,dzBent=dy*bendSin+dz*bendCos;
+      const dxRolled=dx*rollCos-dyBent*rollSin,dyRolled=dx*rollSin+dyBent*rollCos;
+      p(shape,X+(cs*px+sn*pz)*scale,Y+(py*rollCos+mx*rollSin)*scale,Z+(cs*pz-sn*px)*scale,
+        w*scale,Math.hypot(dx,dy,dz)*scale*.5,w*scale*.80,c,mat,
+        angle+Math.atan2(dxRolled,dzBent),0,Math.atan2(Math.hypot(dxRolled,dzBent),dyRolled));
+      return;
+    }
     part(shape,(x+bx)/2,(y+by)/2,(z+bz)/2,w,Math.hypot(dx,dy,dz)/2,w*.80,c,mat,Math.atan2(dx,dz),0,Math.atan2(Math.hypot(dx,dz),dy));
   }
   function bladeTrail(st:GameState,shoulder:number,contactAge:number,recovery:number) {
@@ -132,21 +151,29 @@ export function actors(p:Place) {
     const motion=st.phase==='combat'&&dt>.001?Math.min(1,distance/(dt*2.5)):0;
     pace[i]!+=(motion-pace[i]!)*Math.min(1,dt*13);stride[i]!+=distance*4.9/scale;
     const gait=Math.sin(stride[i]!)*pace[i]!;
-    const kneel=freeze?Math.min(1,phaseAge*2.4):0;
+    const wardenDown=freeze&&b,wandererDown=freeze&&!b;
+    const kneeDrop=wardenDown?easeBetween(phaseAge,.04,.32):0;
+    const bow=wardenDown?easeBetween(phaseAge,.17,.56):0;
+    const settle=freeze?easeBetween(phaseAge,.24,.59):0;
+    const sideFall=wandererDown?easeBetween(phaseAge,.07,.50):0;
+    roll=wandererDown?-1.57*sideFall+.13*easeBetween(phaseAge,0,.10)+.035*settle:0;
+    rollSin=wardenDown||!freeze?0:Math.sin(roll);rollCos=wardenDown||!freeze?1:Math.cos(roll);transformFallenBones=freeze;
     const evade=phase==='dodge'?Math.sin(Math.min(1,f.actionTime/.38)*Math.PI):0;
-    const stagger=phase==='stagger'?Math.min(1,f.actionTime*5):0;
-    Y=0; bend=0;bendSin=0;bendCos=1;pivot=0;
-    const crouch=.54*kneel+.24*stagger+.39*evade+.025*Math.abs(gait);
-    const hip=.93-crouch,shoulder=1.64-crouch+.015*Math.sin(t*2),armor=b?0x303d43:0x38444c;
+    const stagger=phase==='stagger'?Math.min(1,f.actionTime*5):wardenDown?Math.max(0,Math.min(1,(3.4-st.boss.stagger)*5))*(1-kneeDrop):0;
+    Y=wandererDown?.37*Math.abs(rollSin):0; bend=0;bendSin=0;bendCos=1;pivot=0;
+    const crouch=.57*kneeDrop+.25*sideFall+.24*stagger+.39*evade+.025*Math.abs(gait);
+    const hip=.93-crouch,shoulder=1.64-crouch+.015*Math.sin(t*2)*(1-settle),armor=b?0x303d43:0x38444c;
     const cloth=b?0x773c32:0x404d50,trim=b?0xc2a16c:0x967e65;
     for(let side=-1;side<=1;side+=2) {
-      const footX=side*(b?.32:.29),footZ=side*(.23+gait*.27), lift=Math.max(0,side*gait)*.13;
-      limb(side*.16,hip,0,side*.25,.53-crouch*.24,footZ+.1,.18,cloth);
-      limb(side*.25,.55-crouch*.24,footZ+.1,footX,.14+lift,footZ,.125,armor,2);
+      const footX=side*(b?.32:.29),footZ=side*(.23+gait*.27)+(side<0?-.20:.30)*kneeDrop, lift=Math.max(0,side*gait)*.13;
+      const kneeY=.53-crouch*.24-(side<0?.29:.07)*kneeDrop;
+      const kneeZ=footZ+.1+(side<0?.49:.03)*kneeDrop;
+      limb(side*.16,hip,0,side*.25,kneeY,kneeZ,.18,cloth);
+      limb(side*.25,kneeY+.02,kneeZ,footX,.14+lift,footZ,.125,armor,2);
       for(let j=0;j<3;j++)part(S.Round,footX,.23+lift+j*.08,footZ,.112,.023,.108,b?trim:0xb8aba0);
       part(S.Ball,footX,.10+lift,footZ+.065,.135,.095,.22,ink);
     }
-    bend=.90*kneel+.44*stagger+.82*evade+(phase==='attack'?.23*Math.sin(f.actionTime/.39*Math.PI):0);
+    bend=.91*bow+.19*sideFall+.44*stagger+.82*evade+(phase==='attack'?.23*Math.sin(f.actionTime/.39*Math.PI):0);
     pivot=hip;bendSin=Math.sin(bend);bendCos=Math.cos(bend);
     part(S.Ball,0,hip+.22,0,.35,.43,.23,cloth);
     for(let j=0;j<4;j++) {
@@ -159,11 +186,12 @@ export function actors(p:Place) {
     part(S.Ball,0,shoulder+.21,0,.214,.246,.19,b?0xbcb093:0xc6a080);
     part(S.Ball,0,shoulder+.15,.145,.177,.115,.105,b?0x755849:0x4e5150,2);
     if(b){
+      const glow=1-.8*bow,eyeColor=((255*glow)<<16)|((155*glow)<<8)|(82*glow);
       part(S.Taper,0,shoulder+.20,.237,.05,.085,.049,trim,2);
       part(S.Ball,0,shoulder+.105,.237,.093,.023,.025,ink);
       for(let side=-1;side<=1;side+=2){
         part(S.Ball,side*.101,shoulder+.218,.225,.077,.047,.033,0x352d28);
-        part(S.Ball,side*.093,shoulder+.218,.255,.048,.013,.018,0xff9b52,3);
+        part(S.Ball,side*.093,shoulder+.218,.255,.048,.013,.018,eyeColor,3);
         part(S.Blade,side*.105,shoulder+.105,.220,.026,.054,.022,trim,2,0,side*.28);
       }
     }
@@ -180,15 +208,22 @@ export function actors(p:Place) {
       part(S.Silk,.10,shoulder-.19,-.31,.075,.26,.07,0x8a3325,0,Math.PI-.18,.12,.54+Math.sin(t*3+.8)*.14);
       for(let i=0;i<5;i++)part(S.Round,0,shoulder+.23+i*.028,-.018,.449-i*.045,.006,.424-i*.044,0x65583f);
     }
-    if(b)wardenPose(sword,st.boss,(st as ArenaState).feinting===true);
+    if(b){
+      wardenPose(sword,st.boss,(st as ArenaState).feinting===true);
+      if(wardenDown){
+        sword.y-=.17*settle;sword.z-=.12*settle;
+        sword.elevation+=(.036-sword.elevation)*settle;
+        sword.yaw+=(1.38-sword.yaw)*settle;
+      }
+    }
     const cut=phase==='attack'?Math.sin(Math.min(1,f.actionTime/.39)*Math.PI):
       phase==='active'?.5+.5*Math.min(1,f.actionTime/.09):phase==='recover'?Math.max(0,1-f.actionTime*3.5):
       phase==='deathblow'?Math.min(1,phaseAge*6):0;
     const guard=phase==='parry'?1:0;
     for(let side=-1;side<=1;side+=2){
       const armed=side===1;
-      const hx=armed?(b?sword.x:.53-.66*cut-.20*guard):.01;
-      const hy=shoulder+(armed?(b?sword.y:-.37+.15*guard):-.28);
+      const hx=armed?(b?sword.x:.53-.66*cut-.20*guard-.18*sideFall):.01+.24*sideFall;
+      const hy=shoulder+(armed?(b?sword.y:-.37+.15*guard):-.28)-.09*sideFall;
       const hz=armed?(b?sword.z:.40+.52*cut):.30;
       const ex=side*.49,ey=shoulder-.21+(b&&armed?.48*(sword.y+.37):0),ez=.08+(b&&armed?.42*(sword.z-.4):0);
       limb(side*.31,shoulder,0,ex,ey,ez,.138,cloth);
@@ -197,9 +232,9 @@ export function actors(p:Place) {
       part(S.Ball,hx,hy,hz,.09,.095,.09,0x6e5b49);
       if(armed) {
         const horizontal=b?Math.cos(sword.elevation):1;
-        const vx=b?Math.sin(sword.yaw)*horizontal:1.06-1.42*cut-.38*guard;
-        const vy=b?Math.sin(sword.elevation):.38+.37*guard;
-        const vz=b?Math.cos(sword.yaw)*horizontal:-.06;
+        const vx=b?Math.sin(sword.yaw)*horizontal:(1.06-1.42*cut-.38*guard)*(1-sideFall);
+        const vy=b?Math.sin(sword.elevation):(.38+.37*guard)*(1-sideFall);
+        const vz=b?Math.cos(sword.yaw)*horizontal:-.06+1.06*sideFall;
         limb(hx-vx*.16,hy-vy*.16,hz-vz*.16,hx+vx*.17,hy+vy*.17,hz+vz*.17,.055,wood);
         part(S.Ball,hx+vx*.18,hy+vy*.18,hz+vz*.18,.093,.04,.103,trim,2);
         const len=b?1.65:1.48;
@@ -217,7 +252,14 @@ export function actors(p:Place) {
     }
   }
   return (s:GameState,dt:number)=>{
-    phaseAge=s.phase===lastPhase?phaseAge+dt:0;lastPhase=s.phase;
+    if(s.run!==lastRun){
+      lastRun=s.run;
+      lastX[0]=s.player.x;lastX[1]=s.boss.x;
+      lastZ[0]=s.player.z;lastZ[1]=s.boss.z;
+      stride[0]=stride[1]=pace[0]=pace[1]=0;
+      phaseAge=0;
+    }else phaseAge=s.phase===lastPhase?phaseAge+dt:0;
+    lastPhase=s.phase;
     actor(s.player,false,s,dt);actor(s.boss,true,s,dt);
   };
 }

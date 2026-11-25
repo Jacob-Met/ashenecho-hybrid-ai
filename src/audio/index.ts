@@ -1,5 +1,27 @@
 import type { GameAudio, GameEvent, GameState } from '../types';
 
+// Ambient drum uses priority zero. An effect can replace only an older voice
+// of equal or lower priority, never a partial in the chord being scheduled.
+const cuePriority:Record<GameEvent,number>={
+  start:2,attack:1,parry:3,block:2,dodge:1,hit:2,'boss-hit':2,
+  'posture-break':2,deathblow:3,death:3,victory:3,bell:2,
+};
+
+interface Voice {
+  outlet:GainNode;
+  connected:boolean;
+  end:number;
+  readyAt:number;
+  priority:number;
+  batch:number;
+}
+
+function createVoice(ctx:AudioContext):Voice {
+  const outlet=ctx.createGain();
+  outlet.gain.value=0;
+  return {outlet,connected:false,end:0,readyAt:0,priority:0,batch:0};
+}
+
 function createGraph(ctx:AudioContext, muted:boolean) {
   const master = ctx.createGain();
   master.gain.value = muted ? 0 : 0.43;
@@ -22,13 +44,24 @@ function createGraph(ctx:AudioContext, muted:boolean) {
   canopy.frequency.value = 1500;
   rain.connect(canopy).connect(rainLevel).connect(master);
   rain.start();
-  return {ctx,master,noise,rain,rainLevel};
+  const tones=Array.from({length:8},()=>{
+    const voice=createVoice(ctx),source=ctx.createOscillator();
+    source.connect(voice.outlet);source.start();
+    return {...voice,source};
+  });
+  const scrapes=Array.from({length:2},()=>{
+    const voice=createVoice(ctx),source=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
+    source.buffer=noise;source.loop=true;filter.type='bandpass';
+    source.connect(filter).connect(voice.outlet);source.start(0,Math.random()*noise.duration);
+    return {...voice,source,filter};
+  });
+  return {ctx,master,rain,rainLevel,tones,scrapes};
 }
 
-export function createAudio(): GameAudio & {resumeIfUnlocked():Promise<void>} {
+export function createAudio(): GameAudio {
   let graph:ReturnType<typeof createGraph>|undefined;
   let muted=false, disposed=false, nextDrum=1, lastWeather=-1;
-  const voices=new Set<AudioScheduledSourceNode>();
+  let priority=0,batch=0;
   let previouslyUnlocked=false;
   let pendingResume:Promise<void>|undefined, cancelResume:(()=>void)|undefined;
   function resumeContext(ctx:AudioContext) {
@@ -50,9 +83,46 @@ export function createAudio(): GameAudio & {resumeIfUnlocked():Promise<void>} {
     catch {/* A later foreground transition or gesture can retry. */}
   }
 
+  function detach(bank:Voice[],now:number,all:boolean) {
+    for(let i=0;i<bank.length;i++){
+      const voice=bank[i];
+      if(!voice.connected||(!all&&voice.end>now))continue;
+      voice.outlet.disconnect();
+      voice.outlet.gain.cancelScheduledValues(now);
+      voice.outlet.gain.setValueAtTime(0,now);
+      voice.connected=false;
+    }
+  }
   function stopVoices() {
-    for(const source of voices)source.stop();
-    voices.clear();
+    if(!graph)return;
+    detach(graph.tones,graph.ctx.currentTime,true);
+    detach(graph.scrapes,graph.ctx.currentTime,true);
+  }
+  function acquire<T extends Voice>(bank:T[],master:GainNode,now:number):T|undefined {
+    let candidate:T|undefined;
+    for(let i=0;i<bank.length;i++){
+      const voice=bank[i];
+      if(!voice.connected||voice.end<=now){candidate=voice;break;}
+      if(voice.batch===batch||voice.priority>priority)continue;
+      if(!candidate||voice.priority<candidate.priority||(voice.priority===candidate.priority&&voice.end<candidate.end))candidate=voice;
+    }
+    if(!candidate)return;
+    const gain=candidate.outlet.gain;
+    if(candidate.connected&&candidate.end>now) {
+      // Fade a stolen voice before reattacking to avoid a waveform discontinuity.
+      const level=gain.value;
+      if(typeof gain.cancelAndHoldAtTime==='function')gain.cancelAndHoldAtTime(now);
+      else {gain.cancelScheduledValues(now);gain.setValueAtTime(level,now);}
+      candidate.readyAt=now+0.004;
+      gain.linearRampToValueAtTime(0,candidate.readyAt);
+    } else {
+      candidate.readyAt=now;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(0,now);
+    }
+    if(!candidate.connected){candidate.outlet.connect(master);candidate.connected=true;}
+    candidate.priority=priority;candidate.batch=batch;
+    return candidate;
   }
 
   async function unlock() {
@@ -72,39 +142,33 @@ export function createAudio(): GameAudio & {resumeIfUnlocked():Promise<void>} {
     if(!disposed&&ctx.state==='running')previouslyUnlocked=true;
   }
 
-  function tone(freq: number, endFreq: number, span: number, gain: number, delay = 0, type: OscillatorType = 'sine') {
-    if (!graph) return;
-    const {ctx,master}=graph;
-    const at = ctx.currentTime + delay;
-    const source = ctx.createOscillator(), env = ctx.createGain();
-    source.type = type;
-    source.frequency.setValueAtTime(freq, at);
-    source.frequency.exponentialRampToValueAtTime(endFreq, at + span * 0.8);
-    env.gain.setValueAtTime(0.0001, at);
-    env.gain.exponentialRampToValueAtTime(gain, at + 0.005);
-    env.gain.exponentialRampToValueAtTime(0.0001, at + span);
-    source.connect(env).connect(master);
-    source.start(at);
-    source.stop(at + span + 0.01);
-    voices.add(source);
-    source.onended = () => { voices.delete(source); source.disconnect(); env.disconnect(); };
+  function tone(freq:number,endFreq:number,span:number,gain:number,delay=0,type:OscillatorType='sine') {
+    if(!graph)return;
+    const now=graph.ctx.currentTime,voice=acquire(graph.tones,graph.master,now);
+    if(!voice)return;
+    const at=voice.readyAt+delay,osc=voice.source,env=voice.outlet.gain;
+    if(osc.type!==type)osc.type=type;
+    osc.frequency.cancelScheduledValues(now);
+    osc.frequency.setValueAtTime(freq,at);
+    osc.frequency.exponentialRampToValueAtTime(endFreq,at+span*0.8);
+    env.setValueAtTime(0.0001,at);
+    env.exponentialRampToValueAtTime(gain,at+0.005);
+    env.exponentialRampToValueAtTime(0.0001,at+span);
+    voice.end=at+span+0.01;
+    env.setValueAtTime(0,voice.end);
   }
-  function scrape(freq: number, span: number, strength: number) {
-    if (!graph) return;
-    const {ctx,noise,master}=graph;
-    const at = ctx.currentTime;
-    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), env = ctx.createGain();
-    src.buffer = noise;
-    f.type = 'bandpass';
-    f.frequency.setValueAtTime(freq, at);
-    f.frequency.exponentialRampToValueAtTime(Math.max(80, freq * 0.35), at + span);
-    env.gain.setValueAtTime(strength, at);
-    env.gain.exponentialRampToValueAtTime(0.0001, at + span);
-    src.connect(f).connect(env).connect(master);
-    src.start(at, Math.random());
-    src.stop(at + span);
-    voices.add(src);
-    src.onended = () => { voices.delete(src); src.disconnect(); f.disconnect(); env.disconnect(); };
+  function scrape(freq:number,span:number,strength:number) {
+    if(!graph)return;
+    const now=graph.ctx.currentTime,voice=acquire(graph.scrapes,graph.master,now);
+    if(!voice)return;
+    const at=voice.readyAt,f=voice.filter.frequency,env=voice.outlet.gain;
+    f.cancelScheduledValues(now);
+    f.setValueAtTime(freq,at);
+    f.exponentialRampToValueAtTime(Math.max(80,freq*0.35),at+span);
+    env.setValueAtTime(strength,at);
+    env.exponentialRampToValueAtTime(0.0001,at+span);
+    voice.end=at+span+0.002;
+    env.setValueAtTime(0,voice.end);
   }
   function drum(strength: number) {
     tone(124, 42, 0.58, strength);
@@ -115,6 +179,8 @@ export function createAudio(): GameAudio & {resumeIfUnlocked():Promise<void>} {
   function event(e: GameEvent) {
     if(e==='start'){stopVoices();nextDrum=1;}
     if (!graph || muted || graph.ctx.state !== 'running') return;
+    batch++;
+    priority=cuePriority[e];
     switch (e) {
       case 'parry':
         scrape(5600, 0.09, 0.85);
@@ -135,12 +201,15 @@ export function createAudio(): GameAudio & {resumeIfUnlocked():Promise<void>} {
   function update(s: GameState) {
     if (!graph || graph.ctx.state !== 'running' || muted) return;
     const {ctx,rainLevel}=graph;
+    detach(graph.tones,ctx.currentTime,false);
+    detach(graph.scrapes,ctx.currentTime,false);
     if (lastWeather !== s.doctrine.weather) {
       lastWeather = s.doctrine.weather;
       rainLevel.gain.setTargetAtTime(0.055 + Math.min(1, Math.max(0, lastWeather)) * 0.085, ctx.currentTime, 0.9);
     }
     if (s.phase === 'combat' && s.time >= nextDrum) {
       const tension = Math.max(1 - s.player.hp / s.player.maxHp, s.boss.posture / s.boss.maxPosture);
+      batch++;priority=0;
       drum(0.12 + tension * 0.09);
       nextDrum = s.time + 2.9 - 1.45 * tension;
     }
@@ -159,6 +228,8 @@ export function createAudio(): GameAudio & {resumeIfUnlocked():Promise<void>} {
       stopVoices();
       if(!graph)return;
       graph.rain.stop();
+      for(const v of graph.tones)v.source.stop();
+      for(const v of graph.scrapes)v.source.stop();
       graph.master.disconnect();
       void graph.ctx.close().catch(()=>{});
       graph=undefined;

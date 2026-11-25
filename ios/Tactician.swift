@@ -123,10 +123,10 @@ final class Tactician: NSObject, WKScriptMessageHandlerWithReply {
                     replyHandler(decision, nil)
                 } catch { replyHandler(nil, "Device inference interrupted") }
                 task = nil
-                // Scheduled decisions are 1.75 s apart. A late cancellation may leave less
+                // Decisions are separated by at least 1.25 s. A late cancellation may leave less
                 // than one second, in which case only allocate the empty session.
                 if current == generation {
-                    let enoughLead = started.duration(to: clock.now) <= .milliseconds(650)
+                    let enoughLead = started.duration(to: clock.now) <= .milliseconds(150)
                     prime(lead: !inference.isCancelled && enoughLead)
                 }
             }

@@ -38,7 +38,7 @@ export async function prepareNative(bridge:NativeBridge,lifetime:AbortSignal):Pr
     if(bridge.prime && !(await bridge.prime(false,token))) throw new Error('Native model unavailable');
     assertCurrent();
     return {source:'native-model',label:'Apple Foundation Models',dispose:release,endRun:reset,park:()=>{reset();return true;},
-      beginRun:()=>{if(current())void bridge.prime?.(true,token).catch(()=>{});},prompt:async(prompt,signal)=>{
+      beginRun:()=>{if(current())void bridge.prime?.(false,token).catch(()=>{});},prompt:async(prompt,signal)=>{
         assertCurrent(); signal.throwIfAborted();
         const cancel=()=>{if(current())void bridge.cancel?.(token).catch(()=>{});};
         signal.addEventListener('abort',cancel,{once:true});

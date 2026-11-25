@@ -28,13 +28,13 @@ export function geometry(shape:Shape) {
     // Concave temple eaves lift at their four corners, capped by a long ridge.
     function surface(x:number,v:number,sign:number):V {
       const t=Math.abs(x);
-      return [x*(.65+.35*v),1-1.9*v+.66*v*v+.59*t**4*v,sign*(.025+.975*v)];
+      return [x*(.65+.35*v),1-1.9*v+.66*v*v+.74*t**4*v,sign*(.025+.975*v)];
     }
     for(const side of [-1,1]) for(let i=0;i<12;i++) for(let j=0;j<4;j++){
       const x=i/6-1,u=x+1/6,v=j/4,w=v+.25;
       const p=surface(x,v,side),q=surface(x,w,side),r=surface(u,w,side),s=surface(u,v,side);
       if(side===1)quad(p,q,r,s);else quad(s,r,q,p);
-      if(j===3)quad(q,[q[0],q[1]-.12,q[2]],[r[0],r[1]-.12,r[2]],r);
+      if(j===3)quad(q,[q[0],q[1]-.19,q[2]],[r[0],r[1]-.19,r[2]],r);
     }
     for(const side of [-1,1]){
       const pu=surface(side,0,-1),pv=surface(side,0,1),q=surface(side,1,-1),r=surface(side,1,1);

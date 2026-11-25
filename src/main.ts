@@ -45,6 +45,8 @@ function syncActivity(){
   runtimeSuspended=suspended;
   if(suspended)lifecycleEpoch++;
   ai.setSuspended(suspended);
+  // Rebase before the first resumed input advances the combat trace.
+  if(!suspended&&game.state.phase==='combat')ai.tick(game.state);
  }
  if(!suspended&&!muted)void audio.resumeIfUnlocked();
 }
@@ -99,7 +101,6 @@ const STEP=1/60;
 let last=performance.now();
 let accumulator=0;
 let uiClock=0;
-let aiClock=0;
 lastReport=last;
 function frame(now:number){
  frameHandle=0;
@@ -112,11 +113,9 @@ function frame(now:number){
  if(active){
   accumulator+=dt;
   let steps=0;
-  while(accumulator>=STEP&&steps<4){game.step(STEP,ui.input);accumulator-=STEP;steps++;}
+  while(accumulator>=STEP&&steps<4){game.step(STEP,ui.input);ai.tick(game.state);accumulator-=STEP;steps++;}
   if(steps===4)accumulator=0;
   if(game.state.phase==='dead'||game.state.phase==='victory')finishRun();
-  aiClock+=dt;
-  if(aiClock>=.25){aiClock=0;if(game.state.phase==='combat')ai.tick(game.state);}
  }
  const afterSim=performance.now();
  renderer.render(game.state,active?dt:0);
@@ -136,7 +135,7 @@ function clearInput(){
  ui.input.block=false;ui.input.moveX=0;ui.input.moveZ=0;
 }
 function resetTiming(){
- last=performance.now();accumulator=0;uiClock=0;aiClock=0;
+ last=performance.now();accumulator=0;uiClock=0;
  lastReport=last;totalCpu=0;totalFrame=0;frameCount=0;
 }
 function stopFrame(){cancelAnimationFrame(frameHandle);frameHandle=0;}

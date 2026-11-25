@@ -9,7 +9,17 @@ const keys = [
   ['Space', 'Dodge'], ['E', 'Deathblow'], ['I / Tab', 'Director telemetry'],
 ];
 const timingBands = ['0–29','30–59','60–89','90–119','120–150'];
-const fields = [['backend','Tactician'],['latency','Last decision'],['tactics','Tactical decisions'],['cloud','Cloud director'],['calls','Cloud calls'],['doctrine','Doctrine'],['cpu','Frame CPU · p95']];
+type DirectorTelemetry=AITelemetry&{lastQueueDelayMs?:number|null;lastRequestLatencyMs?:number|null};
+const fields = [
+  ['backend','Tactician'],['latency','Last decision','From observation to applied decision.'],
+  ['queue','Observation wait','Time from observation to model dispatch or local processing.'],
+  ['request','Request elapsed','From model dispatch to validated response, failure, or deadline.'],
+  ['tactics','Tactical decisions'],['cloud','Cloud director'],['calls','Cloud calls'],
+  ['doctrine','Doctrine'],['cpu','Frame CPU · p95'],
+];
+function elapsed(value:number|null|undefined) {
+  return typeof value==='number'&&Number.isFinite(value)&&value>=0?value.toFixed(1)+' ms':'—';
+}
 const actKeys: Record<string, 'attack'|'parry'|'dodge'|'deathblow'> = { KeyJ:'attack', KeyK:'parry', Space:'dodge', KeyE:'deathblow' };
 function meter(id: string, label: string) {
   return '<div class="meter '+id+'" role="meter" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100"><i></i></div>';
@@ -40,7 +50,7 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
       <dl>${keys.map(([k,v])=>'<div><dt>'+v+'</dt><dd>'+k+'</dd></div>').join('')}</dl>
       <p>Deflect as steel falls. Break the warden’s posture, then close in for a deathblow.</p></aside>
     <aside class="sheet" id="director-sheet" hidden><div class="sheet-heading"><h2>Director</h2><span id="trace-run"></span><button data-close aria-label="Close director">×</button></div>
-      <dl>${fields.map(([k,v])=>'<div><dt>'+v+'</dt><dd id="t-'+k+'">—</dd></div>').join('')}</dl>
+      <dl>${fields.map(([k,v,help])=>'<div><dt'+(help?' title="'+help+'"':'')+'>'+v+'</dt><dd id="t-'+k+'">—</dd></div>').join('')}</dl>
       <dl class="trace-readout">
         <div><dt>Parries landed / attempted</dt><dd id="trace-parries">0 / 0</dd></div>
         <div class="trace-timing"><dt>Time from deflect to impact <small>(ms)</small></dt>
@@ -62,7 +72,7 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
   const endLore=find('#end-lore');
   let endedRun=-1, endedDoctrineId='';
   const shownMeters=new Int16Array(meters.length).fill(-1);
-  const stats = fields.map(([k])=>find('#t-'+k));
+  const [backendRow,decisionRow,queueRow,requestRow,tacticsRow,cloudRow,callsRow,doctrineRow,cpuRow]=fields.map(([key])=>find('#t-'+key));
   const callout = find('#callout'), finish = find('#finish'), notice = find('#notice'), stick = find('#stick'), knob = find('#stick i');
   const source = find('#source'), airplane = find('#airplane'), planeVal = find('#airplane-val'), status = find('#ai-status'), error = find('#ai-error'), enable = find<HTMLButtonElement>('#enable');
   const guide = find('#guide'), director = find('#director'), guideSheet = find('#guide-sheet'), directorSheet = find('#director-sheet');
@@ -102,11 +112,15 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
     endLore.scrollTop=0;
     text(endLore,earned?s.doctrine.lore:s.phase==='dead'?'The warden holds the courtyard.':'The warden yields the courtyard.');
   }
-  function paintDirector(s:GameState,ai:AITelemetry,p:PerformanceStats) {
+  function paintDirector(s:GameState,ai:DirectorTelemetry,p:PerformanceStats) {
     showTrace(s.trace);
-    text(stats[0],ai.deviceBackend);text(stats[1],ai.tacticCount?ai.lastLatencyMs.toFixed(1)+' ms':'—');text(stats[2],String(ai.tacticCount));
-    text(stats[3],ai.cloudStatus);text(stats[4],String(ai.cloudCalls));text(stats[5],s.doctrine.name);
-    text(stats[6],p.samples?p.cpuP95.toFixed(2)+' ms':'—');text(status,ai.deviceStatus);text(error,ai.lastError);
+    text(backendRow,ai.deviceBackend);
+    text(decisionRow,elapsed(ai.tacticCount?ai.lastLatencyMs:null));
+    text(queueRow,elapsed(ai.tacticCount?ai.lastQueueDelayMs:null));
+    text(requestRow,elapsed(ai.tacticCount?ai.lastRequestLatencyMs:null));
+    text(tacticsRow,String(ai.tacticCount));text(cloudRow,ai.cloudStatus);text(callsRow,String(ai.cloudCalls));
+    text(doctrineRow,s.doctrine.name);text(cpuRow,p.samples?p.cpuP95.toFixed(2)+' ms':'—');
+    text(status,ai.deviceStatus);text(error,ai.lastError);
     airplane.setAttribute('aria-checked',String(ai.airplane));text(planeVal,ai.airplane?'ON':'OFF');enable.disabled=ai.modelReady;
   }
   function sheet(target?: HTMLElement) {

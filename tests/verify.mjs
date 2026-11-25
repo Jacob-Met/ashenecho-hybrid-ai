@@ -121,9 +121,13 @@ async function waitForDirector(page) {
   await page.waitForFunction(()=>{
     const api=window.__ASHENECHO__,s=api.snapshot(),ai=api.telemetry(),t=s.trace;
     const value=id=>document.getElementById(id)?.textContent;
+    const timing=ms=>ai.tacticCount>0&&Number.isFinite(ms)&&ms>=0?ms.toFixed(1)+' ms':'—';
     const bins=Array.from(document.querySelectorAll('.timing-bands b'),el=>Number(el.textContent));
     return value('trace-parries')===t.parries+' / '+t.parryAttempts &&
       value('trace-dodges')===t.dodgeLeft+' left · '+t.dodgeRight+' right' &&
+      value('t-latency')===timing(ai.lastLatencyMs) &&
+      value('t-queue')===timing(ai.lastQueueDelayMs) &&
+      value('t-request')===timing(ai.lastRequestLatencyMs) &&
       value('t-tactics')===String(ai.tacticCount) &&
       value('t-doctrine')===s.doctrine.name &&
       bins.length===5 && bins.every((n,i)=>n===t.parryHistogram[i]);
