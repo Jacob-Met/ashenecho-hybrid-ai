@@ -1,0 +1,13 @@
+{
+  "method": "Native browser stderr, separate from application errors",
+  "messages": [
+    "2026-11-25T03:10:00.813Z pw:browser [pid=45][err] [1124/191000.812041:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T03:10:00.846Z pw:browser [pid=45][err] [1124/191000.845269:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T03:11:12.414Z pw:browser [pid=45][err] [1124/191112.385082:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=10",
+    "2026-11-25T03:12:40.093Z pw:browser [pid=45][err] [1124/191240.082051:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=20",
+    "2026-11-25T03:17:33.240Z pw:browser [pid=45][err] [1124/191733.210526:WARNING:../services/audio/sync_reader.cc:154] ASR: No room in socket buffer.: Broken pipe (32)",
+    "2026-11-25T03:17:33.352Z pw:browser [pid=45][err] [1124/191733.342330:ERROR:../content/browser/gpu/gpu_process_host.cc:1042] GPU process exited unexpectedly: exit_code=9",
+    "2026-11-25T03:17:33.352Z pw:browser [pid=45][err] [1124/191733.342495:WARNING:../content/browser/gpu/gpu_process_host.cc:1501] The GPU process has crashed 1 time(s)",
+    "2026-11-25T03:17:33.618Z pw:browser [pid=45][err] [1124/191733.611913:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process."
+  ]
+}

@@ -12,6 +12,8 @@ const timeout = deadlineMs(process.env.ASHEN_VERIFY_TIMEOUT || 300000,'ASHEN_VER
 const globalTimeout = deadlineMs(process.env.ASHEN_VERIFY_GLOBAL_TIMEOUT || 8*timeout+120000,'ASHEN_VERIFY_GLOBAL_TIMEOUT');
 const progressPath=out+'/verification-progress.json';
 const runId=crypto.randomUUID(), startedAt=new Date().toISOString();
+const verifierSha256=new Bun.CryptoHasher('sha256').update(await Bun.file(import.meta.path).arrayBuffer()).digest('hex');
+const browserProcesses=[];
 const errors = [], captures = [], modes = [], mobile = {}, builds = {};
 const executablePath = process.env.CHROMIUM_PATH || [
   chromium.executablePath(),
@@ -322,6 +324,27 @@ async function runMobile() {
   milestone('completed mobile checks');
   await checkpoint();
 }
+async function runInFreshBrowser(label,scenario) {
+  if(closing)return;
+  mode=label;
+  activePage=null;
+  lastPageSample=null;
+  milestone('launch Chromium');
+  const instance=await chromium.launch({headless:true,executablePath,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});
+  if(closing){await instance.close();return;}
+  browser=instance;
+  const disconnected=()=>fail('browser-disconnect','Chromium disconnected during verification');
+  instance.on('disconnected',disconnected);
+  browserVersion=instance.version();
+  browserProcesses.push({mode:label,browserVersion,executablePath:executablePath||'Playwright bundled browser'});
+  console.log('Launched Chromium',browserVersion,'for',label);
+  await scenario();
+  if(closing)return;
+  // Its context has completed. Only this explicit process close is expected.
+  instance.off('disconnected',disconnected);
+  await instance.close();
+  browser=undefined;
+}
 async function verify() {
   await checkpoint();
   if(closing)return;
@@ -332,14 +355,9 @@ async function verify() {
     for(let i=0;i<80&&!closing;i++){try{if((await fetch(url)).ok){served=true;break;}}catch{}await Bun.sleep(100);}
     assert.ok(served,'Verification server did not start');
   }
-  if(closing)return;
-  browser=await chromium.launch({headless:true,executablePath,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});
-  if(closing){await browser.close();return;}
-  browser.on('disconnected',()=>fail('browser-disconnect','Chromium disconnected during verification'));
-  browserVersion=browser.version();
-  console.log('Launched Chromium',browserVersion);
-  for(const offline of [false,true])await runMode(offline);
-  await runMobile();
+  await runInFreshBrowser('online',()=>runMode(false));
+  await runInFreshBrowser('airplane',()=>runMode(true));
+  await runInFreshBrowser('mobile',runMobile);
   assert.deepEqual(errors,[]);
 }
 
@@ -379,7 +397,7 @@ try {
     frameP95Below16_6ms:modes.length===2?modes.every(result=>result.frameTargetMet):null,
   };
   await writeAtomic(finalPath,runId,JSON.stringify({status:functionalStatus,functionalStatus,runId,startedAt,
-    finishedAt:new Date().toISOString(),performanceTargets,build:builds.online||null,builds,failure,failureContext,
+    finishedAt:new Date().toISOString(),verifierSha256,browserProcesses,performanceTargets,build:builds.online||null,builds,failure,failureContext,
     stage,mode,url,browserVersion,executablePath:executablePath||'Playwright bundled browser',captures,modes,mobile,errors,
     requestedRenderer:'ANGLE SwiftShader (software)'},null,2)+'\n');
   // A failed shutdown might still have a blocked write. Retain its nonrelease checkpoint.

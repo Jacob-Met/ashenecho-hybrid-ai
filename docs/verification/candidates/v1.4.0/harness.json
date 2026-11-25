@@ -1,0 +1,6 @@
+{
+  "appSource": "431e38e1de8e24a505ff40c6d8103270c704b745",
+  "harnessCommit": "f528e32ea55eae631c41043b7321c92ca992de19",
+  "sha256": "f7f52b4d69f9fc44cb4eec9021a2da98b4b26b25e77526fa382c8cd97f4e9e95",
+  "change": "Separate Chromium processes for online, offline and mobile; original assertions and deadlines retained; application build unchanged"
+}

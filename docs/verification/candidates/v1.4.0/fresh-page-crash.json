@@ -1,0 +1,94 @@
+{
+  "status": "failed",
+  "functionalStatus": "failed",
+  "runId": "1e1a0c84-c4f4-42cf-8e57-3411772bc08c",
+  "startedAt": "2026-11-25T03:26:54.547Z",
+  "finishedAt": "2026-11-25T03:36:49.713Z",
+  "verifierSha256": "f7f52b4d69f9fc44cb4eec9021a2da98b4b26b25e77526fa382c8cd97f4e9e95",
+  "browserProcesses": [
+    {
+      "mode": "online",
+      "browserVersion": "158.0.8127.0",
+      "executablePath": "/workspace/ashenecho/tmp/chromium"
+    }
+  ],
+  "performanceTargets": {
+    "cpuP95Below4ms": null,
+    "frameP95Below16_6ms": null
+  },
+  "build": {
+    "sourceCommit": "431e38e1de8e24a505ff40c6d8103270c704b745",
+    "sourceTree": "707ac2d09b9aa3a1ed78d23763c5594e53ad313c",
+    "version": "1.4.0",
+    "sourceDirty": false
+  },
+  "builds": {
+    "online": {
+      "sourceCommit": "431e38e1de8e24a505ff40c6d8103270c704b745",
+      "sourceTree": "707ac2d09b9aa3a1ed78d23763c5594e53ad313c",
+      "version": "1.4.0",
+      "sourceDirty": false
+    }
+  },
+  "failure": "online / retry 28.90 ms; duelling to victory / page-crash: http://127.0.0.1:4187/",
+  "failureContext": {
+    "kind": "page-crash",
+    "at": "2026-11-25T03:36:49.239Z",
+    "stage": "retry 28.90 ms; duelling to victory",
+    "mode": "online",
+    "stageStartedAt": "2026-11-25T03:29:49.641Z",
+    "pageURL": "http://127.0.0.1:4187/",
+    "lastPageSample": {
+      "at": "2026-11-25T03:31:45.134Z",
+      "mode": "online",
+      "state": {
+        "phase": "combat",
+        "simSeconds": "6.40",
+        "playerHP": 100,
+        "parries": 3,
+        "windup": "0.00"
+      }
+    },
+    "samplingSince": "2026-11-25T03:36:48.147Z",
+    "heartbeatCount": 31,
+    "detail": "http://127.0.0.1:4187/"
+  },
+  "stage": "retry 28.90 ms; duelling to victory",
+  "mode": "online",
+  "url": "http://127.0.0.1:4187",
+  "browserVersion": "158.0.8127.0",
+  "executablePath": "/workspace/ashenecho/tmp/chromium",
+  "captures": [
+    {
+      "name": "01-title",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "02-courtyard",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "03-deflection",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "04-fallen",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "05-director",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "modes": [],
+  "mobile": {},
+  "errors": [
+    "page-crash: http://127.0.0.1:4187/"
+  ],
+  "requestedRenderer": "ANGLE SwiftShader (software)"
+}

@@ -1,0 +1,16 @@
+{
+  "method": "Native browser stderr, separate from application errors",
+  "messages": [
+    "2026-11-25T02:47:46.740Z pw:browser [pid=49][err] [1124/184746.738297:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T02:47:46.809Z pw:browser [pid=49][err] [1124/184746.805033:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T02:48:38.189Z pw:browser [pid=49][err] [1124/184838.128641:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=10",
+    "2026-11-25T02:48:54.997Z pw:browser [pid=49][err] [1124/184854.981965:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=20",
+    "2026-11-25T02:50:03.065Z pw:browser [pid=49][err] [1124/185003.062003:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=30",
+    "2026-11-25T02:50:18.668Z pw:browser [pid=49][err] [1124/185018.641078:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=40",
+    "2026-11-25T02:51:04.591Z pw:browser [pid=49][err] [1124/185104.544548:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=50",
+    "2026-11-25T02:51:50.737Z pw:browser [pid=49][err] [1124/185150.588812:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=60",
+    "2026-11-25T02:55:09.716Z pw:browser [pid=49][err] [1124/185218.241462:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=70",
+    "2026-11-25T02:55:10.704Z pw:browser [pid=49][err] [1124/185509.675274:WARNING:../services/audio/sync_reader.cc:154] ASR: No room in socket buffer.: Broken pipe (32)",
+    "2026-11-25T02:55:10.704Z pw:browser [pid=49][err] [1124/185509.826605:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=80"
+  ]
+}
