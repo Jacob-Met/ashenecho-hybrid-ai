@@ -1,0 +1,159 @@
+{
+  "kind": "DOM and CSS layout fixture; no combat renderer",
+  "browserVersion": "158.0.8127.0",
+  "cases": [
+    {
+      "orientation": "landscape",
+      "width": 844,
+      "height": 390,
+      "textCase": "ascii",
+      "retry": {
+        "x": 340.546875,
+        "y": 213.171875,
+        "w": 162.890625,
+        "h": 47,
+        "bottom": 260.171875
+      },
+      "lore": {
+        "x": 184,
+        "y": 269.171875,
+        "w": 476,
+        "h": 60.828125,
+        "bottom": 330
+      },
+      "footer": {
+        "x": 33.75,
+        "y": 338,
+        "w": 776.5,
+        "h": 37,
+        "bottom": 375
+      },
+      "scrollHeight": 94,
+      "clientHeight": 61,
+      "scrollWidth": 476,
+      "clientWidth": 476,
+      "tabIndex": 0,
+      "lineLength": 160,
+      "retryHit": true,
+      "footerGap": 8,
+      "retryTap": true,
+      "keyboardReachedEnd": true,
+      "touchScrolled": true
+    },
+    {
+      "orientation": "landscape",
+      "width": 844,
+      "height": 390,
+      "textCase": "cjk",
+      "retry": {
+        "x": 340.546875,
+        "y": 213.171875,
+        "w": 162.890625,
+        "h": 47,
+        "bottom": 260.171875
+      },
+      "lore": {
+        "x": 184,
+        "y": 269.171875,
+        "w": 476,
+        "h": 60.828125,
+        "bottom": 330
+      },
+      "footer": {
+        "x": 33.75,
+        "y": 338,
+        "w": 776.5,
+        "h": 37,
+        "bottom": 375
+      },
+      "scrollHeight": 94,
+      "clientHeight": 61,
+      "scrollWidth": 476,
+      "clientWidth": 476,
+      "tabIndex": 0,
+      "lineLength": 160,
+      "retryHit": true,
+      "footerGap": 8,
+      "retryTap": true,
+      "keyboardReachedEnd": true,
+      "touchScrolled": true
+    },
+    {
+      "orientation": "portrait",
+      "width": 390,
+      "height": 844,
+      "textCase": "ascii",
+      "retry": {
+        "x": 113.546875,
+        "y": 443.5078125,
+        "w": 162.890625,
+        "h": 47,
+        "bottom": 490.5078125
+      },
+      "lore": {
+        "x": 22,
+        "y": 507.3828125,
+        "w": 346,
+        "h": 162.75,
+        "bottom": 670.1328125
+      },
+      "footer": {
+        "x": 22,
+        "y": 784.625,
+        "w": 346,
+        "h": 29,
+        "bottom": 813.625
+      },
+      "scrollHeight": 163,
+      "clientHeight": 163,
+      "scrollWidth": 346,
+      "clientWidth": 346,
+      "tabIndex": 0,
+      "lineLength": 160,
+      "retryHit": true,
+      "footerGap": 114.4921875,
+      "retryTap": true
+    },
+    {
+      "orientation": "portrait",
+      "width": 390,
+      "height": 844,
+      "textCase": "cjk",
+      "retry": {
+        "x": 113.546875,
+        "y": 443.5078125,
+        "w": 162.890625,
+        "h": 47,
+        "bottom": 490.5078125
+      },
+      "lore": {
+        "x": 22,
+        "y": 507.3828125,
+        "w": 346,
+        "h": 186,
+        "bottom": 693.3828125
+      },
+      "footer": {
+        "x": 22,
+        "y": 784.625,
+        "w": 346,
+        "h": 29,
+        "bottom": 813.625
+      },
+      "scrollHeight": 186,
+      "clientHeight": 186,
+      "scrollWidth": 346,
+      "clientWidth": 346,
+      "tabIndex": 0,
+      "lineLength": 160,
+      "retryHit": true,
+      "footerGap": 91.2421875,
+      "retryTap": true
+    }
+  ],
+  "images": [
+    "lore-layout-landscape-ascii.png",
+    "lore-layout-portrait-cjk.png"
+  ],
+  "errors": []
+}

@@ -1,0 +1,146 @@
+{
+  "browser": "158.0.8127.0",
+  "refs": [
+    "fd32d9dbdc7f2b99649c19b953e5a352df453f53",
+    "2adbf92e625225fd053913ac797b6715ce211d15"
+  ],
+  "errors": [],
+  "higherResolution": "Test-only cap lifted from 704 to 1280 for appearance, same SwiftShader renderer. No performance claim.",
+  "captures": [
+    {
+      "ref": "fd32d9dbdc7f2b99649c19b953e5a352df453f53",
+      "path": "src/render/.qa/paving/before-704-still.png",
+      "sha256": "98571eab66904cc2ac4d84a3df507037620a4ba557a669c10729af34a9ea8557",
+      "weather": 0.6,
+      "panX": 0,
+      "stats": {
+        "drawCalls": 23,
+        "triangles": 136842,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "ref": "fd32d9dbdc7f2b99649c19b953e5a352df453f53",
+      "path": "src/render/.qa/paving/before-704-pan.png",
+      "sha256": "d079d2c71a30873652bc384312ed5d8b2b4aee83f3f8e179caa50fdf986ac3f4",
+      "weather": 0.6,
+      "panX": 0.16,
+      "stats": {
+        "drawCalls": 14,
+        "triangles": 82294,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "ref": "fd32d9dbdc7f2b99649c19b953e5a352df453f53",
+      "path": "src/render/.qa/paving/before-1280-still.png",
+      "sha256": "e4ff4c5a91facd69bbe5aeb59058c6c8d21aa376ebbca547a9878aa1249225e5",
+      "weather": 0.6,
+      "panX": 0,
+      "stats": {
+        "drawCalls": 23,
+        "triangles": 136842,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 1280,
+        "height": 720,
+        "errorCount": 0
+      }
+    },
+    {
+      "ref": "2adbf92e625225fd053913ac797b6715ce211d15",
+      "path": "src/render/.qa/paving/after-704-still.png",
+      "sha256": "a06f0607164b703885b445a9143ca8579d73855840db044162f1bebe86409e36",
+      "weather": 0.6,
+      "panX": 0,
+      "stats": {
+        "drawCalls": 23,
+        "triangles": 136842,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "ref": "2adbf92e625225fd053913ac797b6715ce211d15",
+      "path": "src/render/.qa/paving/after-704-pan.png",
+      "sha256": "0a5a8986557187de732220c34b5373e629a92d76f1d0731ec0940d4afbc5f900",
+      "weather": 0.6,
+      "panX": 0.16,
+      "stats": {
+        "drawCalls": 14,
+        "triangles": 82294,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "ref": "2adbf92e625225fd053913ac797b6715ce211d15",
+      "path": "src/render/.qa/paving/after-704-wind040.png",
+      "sha256": "ee052476be33be8854a2f8179827c258c033628598a997e8ba13399b1d744a7c",
+      "weather": 0.4,
+      "panX": 0,
+      "stats": {
+        "drawCalls": 14,
+        "triangles": 82294,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "ref": "2adbf92e625225fd053913ac797b6715ce211d15",
+      "path": "src/render/.qa/paving/after-704-wind024.png",
+      "sha256": "8b1a6394423264f58e96d716a1d88ccf4a608007aed2a220d4e25e5c9cf576d8",
+      "weather": 0.24,
+      "panX": 0,
+      "stats": {
+        "drawCalls": 14,
+        "triangles": 82294,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "ref": "2adbf92e625225fd053913ac797b6715ce211d15",
+      "path": "src/render/.qa/paving/after-704-wind072.png",
+      "sha256": "e7a00ea3441b95a42f66ab5e1e557d2f8ca95beb598bb065d660eb63629c171e",
+      "weather": 0.72,
+      "panX": 0,
+      "stats": {
+        "drawCalls": 14,
+        "triangles": 82294,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "ref": "2adbf92e625225fd053913ac797b6715ce211d15",
+      "path": "src/render/.qa/paving/after-1280-still.png",
+      "sha256": "cfcac5355f43e61913e13a49e7029197d1823acddc8df4117951411bcf368189",
+      "weather": 0.6,
+      "panX": 0,
+      "stats": {
+        "drawCalls": 23,
+        "triangles": 136842,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 1280,
+        "height": 720,
+        "errorCount": 0
+      }
+    }
+  ]
+}

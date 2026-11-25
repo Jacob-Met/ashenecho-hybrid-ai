@@ -37,3 +37,7 @@ Bun, TypeScript, raw WebGL 2, procedural Web Audio, native CSS, Firebase AI Logi
 - Show a configured cloud response and saved Firestore run under the authenticated user.
 - Build and run the iOS target in Xcode and verify supported model capability on-device.
 - Publish only after Jacob's release decision. This document is a draft, not a submitted entry.
+
+## Current development evidence
+
+The v1.2.0 source passes 48 Bun tests and real-input online/offline browser playthroughs, with ten reviewed game captures and separate lifecycle and package receipts. The scene includes doctrine-driven crosswind, committed blade trails, smoother paving joints and earned end-screen echoes. These are implementation and software-browser proofs. Hardware 60 FPS, live on-device latency, configured cloud inference and physical iOS execution remain demonstration gates. The recorded software CPU and frame-time misses must not be described as a 60 FPS result. See [release evidence](RELEASE.md).
