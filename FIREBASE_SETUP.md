@@ -16,6 +16,8 @@ The local director can adapt Broken Cadence to parry timing without a configured
 
 The adapter imports `getAI`, `GoogleAIBackend`, `getGenerativeModel` and `InferenceMode` from the installed `firebase/ai` SDK. It explicitly uses `InferenceMode.ONLY_IN_CLOUD`, a JSON response schema, validation and numeric bounds. Auth, history reads and optional Remote Config precede between-run inference. A new fight or Airplane mode aborts pending inference; a missed deadline returns a local doctrine. The game never waits for the network to simulate or render.
 
+The prompt uses the latest trace plus up to three earlier sanitized runs. Valid local snapshots take precedence. With three local snapshots, the Director skips a redundant Firestore history read; with fewer, it queries to fill missing slots. Authenticated run writes remain enabled. This behavior is covered by mocked SDK transport tests, not a live latency measurement.
+
 ## Local App Check debugging
 
 Use a private development bootstrap to set `self.FIREBASE_APPCHECK_DEBUG_TOKEN = true` before App Check initializes. Register the generated development token in Firebase Console > App Check. Do not commit or distribute a registered token or put it into the public build allowlist. A production build uses its registered production provider.

@@ -1,0 +1,39 @@
+diff --git a/src/render/index.ts b/src/render/index.ts
+index 7e51b7cb20f91c38680548f0fc97ab263949a704..141bf850ce9066436960e9cf98da43aa32f53acb 100644
+--- a/src/render/index.ts
++++ b/src/render/index.ts
+@@ -160,6 +160,9 @@ precision highp float;void main(){}`);
+       gpu.bindVertexArray(b.vaos[b.vaos.length===1?0:streamIndex]!);gpu.drawElementsInstanced(gpu.TRIANGLES,b.vertices,gpu.UNSIGNED_SHORT,0,b.count);stats.drawCalls++;stats.triangles+=b.vertices*b.count/3;
+     }
+   }
++  function drawSky(){
++    gpu.useProgram(sky);gpu.bindVertexArray(null);gpu.drawArrays(gpu.TRIANGLES,0,3);stats.drawCalls++;
++  }
+   let elapsed=0,frame=0;
+   let eyeX=NaN,eyeY=NaN,eyeZ=NaN,targetX=NaN,targetY=NaN,targetZ=NaN;
+   let playerX=NaN,playerZ=NaN,bossX=NaN,bossZ=NaN,lastWeather=NaN,hadBell=false;
+@@ -228,9 +231,9 @@ precision highp float;void main(){}`);
+       gpu.useProgram(depth);draw(true);
+     }
+     gpu.bindFramebuffer(gpu.FRAMEBUFFER,image.buffer);gpu.viewport(0,0,canvas.width,canvas.height);
+-    gpu.clear(gpu.DEPTH_BUFFER_BIT);gpu.disable(gpu.DEPTH_TEST);gpu.useProgram(sky);
+-    gpu.bindVertexArray(null);gpu.drawArrays(gpu.TRIANGLES,0,3);stats.drawCalls++;
+-    gpu.enable(gpu.DEPTH_TEST);gpu.useProgram(scene);
++    gpu.clear(gpu.DEPTH_BUFFER_BIT);
++    if(!software){gpu.disable(gpu.DEPTH_TEST);drawSky();gpu.enable(gpu.DEPTH_TEST);}
++    gpu.useProgram(scene);
+     if(cameraDirty){
+       view(camera,ex,ey,ez,tx,ty,tz,aspect);
+       gpu.uniformMatrix4fv(vp,false,camera);gpu.uniform3f(eye,ex,ey,ez);cameraDirty=false;
+@@ -247,6 +250,11 @@ precision highp float;void main(){}`);
+         warning?.58+.35*Math.sin(elapsed*20):1);hadBell=true;
+     }else if(hadBell){gpu.uniform4f(bell,0,0,0,0);hadBell=false;}
+     draw(false);
++    if(software){
++      // The sky triangle lies at depth 1; opaque geometry already owns all
++      // nearer samples. Leave the usual LESS comparison in place afterwards.
++      gpu.depthFunc(gpu.EQUAL);drawSky();gpu.depthFunc(gpu.LESS);
++    }
+     gpu.disable(gpu.DEPTH_TEST);gpu.bindVertexArray(null);
+     gpu.bindFramebuffer(gpu.FRAMEBUFFER,bloom.buffer);gpu.viewport(0,0,bloom.width,bloom.height);
+     gpu.useProgram(glowProgram);gpu.drawArrays(gpu.TRIANGLES,0,3);

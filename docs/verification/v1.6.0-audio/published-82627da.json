@@ -1,0 +1,69 @@
+{
+  "kind": "offline-pcm-diagnostic",
+  "scope": "Native offline PCM and graph allocation counts; simulated game events, no audition or hardware measurement.",
+  "sourceCommit": "82627daf21dfccc15b1a41b4117ce2ff8a9befec",
+  "sourceTree": "a36155d77954c7a7b3c2e265a49fbefa4224ec28",
+  "audioSha256": "86fd3c7f0e332b8ddc3d49dc5abeb6580b718fb40e2a3395a418c84c46553739",
+  "driverSha256": "fc495e436dbe56e6ce2d92d7aa323ad2af3776e1c3fc0e8aeb3c233656b22f4f",
+  "entrySha256": "2c1b75aecf34d8f630fc11d37ae8223bbb1e1cc4f280eeea575526da0df8a298",
+  "bundleSha256": "fcf8f3cc83dec7dfccc2548a754f39b5f32e49dc3d9a79795d068eb4c274963f",
+  "errors": [],
+  "status": "completed",
+  "browser": "153.0.8010.0",
+  "pcm": {
+    "file": "published-82627da-pcm.json",
+    "sha256": "fd8a123350b7b2c51c5eb6464bb8e6d82823b6541a761775b0f308ee0b2548dd"
+  },
+  "measurement": {
+    "sampleRate": 48000,
+    "stealFrame": 1536,
+    "releaseFrames": 192,
+    "before": {
+      "type": "triangle",
+      "gain": 0.06192336976528168,
+      "hz": 296.54083251953125
+    },
+    "afterType": "sine",
+    "referenceType": "triangle",
+    "preSteal": {
+      "maxAbsoluteSampleDifference": 0,
+      "rmsDifference": 0,
+      "peakActualStep": 0.013044998049736023,
+      "peakReferenceStep": 0.013044998049736023
+    },
+    "release": {
+      "maxAbsoluteSampleDifference": 0.012128647416830063,
+      "rmsDifference": 0.0055406443905083045,
+      "peakActualStep": 0.0038785450160503387,
+      "peakReferenceStep": 0.001812562346458435
+    },
+    "atUnlock": {
+      "createOscillator": 8,
+      "createBufferSource": 3,
+      "createGain": 12,
+      "createBiquadFilter": 3,
+      "createDynamicsCompressor": 1
+    },
+    "afterEvents": {
+      "createOscillator": 8,
+      "createBufferSource": 3,
+      "createGain": 12,
+      "createBiquadFilter": 3,
+      "createDynamicsCompressor": 1
+    },
+    "afterRapidEvents": {
+      "createOscillator": 8,
+      "createBufferSource": 3,
+      "createGain": 12,
+      "createBiquadFilter": 3,
+      "createDynamicsCompressor": 1
+    },
+    "rapid": {
+      "secondFrame": 1664,
+      "distinctLane": false,
+      "intermediatePeakAfterCanceledOnset": 0.22803810238838196,
+      "finalTrianglePeak": 0.22803810238838196
+    },
+    "note": "48kHz native offline rendering of isolated production cue lanes. Reference holds original pitch and gain through the 4ms fade. Rapid case fills seven protected parry/terminal slots plus one block, steals the block for a hit, then steals back before the hit starts."
+  }
+}

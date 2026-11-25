@@ -1,0 +1,69 @@
+{
+  "baseline": "82627daf21dfccc15b1a41b4117ce2ff8a9befec",
+  "candidate": "e71dde26e874b27fd5a3a9fe685ef88efdcb3fba",
+  "source": {
+    "A": {
+      "tree": "a36155d77954c7a7b3c2e265a49fbefa4224ec28",
+      "bundle": "4dd1c9bd6105f5ed53060022dd34b421569cb9cffaf1d3c3161ae99b71d67e93"
+    },
+    "B": {
+      "tree": "891c4a92fbf14034298fa2f636d533a92476232d",
+      "bundle": "7f7b72be936f47b7fb8279df0238666be80d16d29f289c4f8446041d7419c585"
+    }
+  },
+  "originalCaptures": 6,
+  "visualApproved": true,
+  "adopted": false,
+  "reason": "All six original baseline captures reviewed; raw RGBA equality establishes the candidate matches them. Candidate rejected because both opposite-order timing comparisons regressed.",
+  "blockers": [],
+  "captures": [
+    {
+      "name": "title-704-A.png",
+      "width": 704,
+      "height": 396,
+      "bytes": 451396,
+      "sha256": "9d40ef6cbc65a005afc5f9277075356effc7e6036462706af1938f9a17fdf77c",
+      "observation": "Court, temple, silhouettes and sky preserved"
+    },
+    {
+      "name": "duel-704-A.png",
+      "width": 704,
+      "height": 396,
+      "bytes": 505782,
+      "sha256": "a8f587450a51903e1f5ba1cb56c729525cf9fe428c36f50fa978257963818437",
+      "observation": "Court, temple, silhouettes and sky preserved"
+    },
+    {
+      "name": "retained-parry-704-A.png",
+      "width": 704,
+      "height": 396,
+      "bytes": 506203,
+      "sha256": "370c1372c7aa065a1604abcfa3ddd597c8e50646eb6786ee856ad0fffe963e5c",
+      "observation": "Retained steel sparks visible at contact; both articulated silhouettes readable"
+    },
+    {
+      "name": "title-326-A.png",
+      "width": 326,
+      "height": 704,
+      "bytes": 359193,
+      "sha256": "487634d801d7411b989f60d26bf81767048c3ca028ba3251f45ff47a82703610",
+      "observation": "Court, temple, silhouettes and sky preserved"
+    },
+    {
+      "name": "duel-326-A.png",
+      "width": 326,
+      "height": 704,
+      "bytes": 375684,
+      "sha256": "93110b73dfd8dd951256a8869d1ecbb88e56766f5398bf03097691abdb9be4d4",
+      "observation": "Court, temple, silhouettes and sky preserved"
+    },
+    {
+      "name": "retained-parry-326-A.png",
+      "width": 326,
+      "height": 704,
+      "bytes": 375889,
+      "sha256": "1aef99c5a501097a5df90266ce0304261e66c5c6ee1bb903a97e467c439d41d8",
+      "observation": "Retained steel sparks visible at contact; both articulated silhouettes readable"
+    }
+  ]
+}

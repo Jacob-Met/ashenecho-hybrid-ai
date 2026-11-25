@@ -1,0 +1,7 @@
+{
+  "appSource": "62b6788f778ea880287afe734006d4c794e3c133",
+  "harnessCommit": "62b6788f778ea880287afe734006d4c794e3c133",
+  "sha256": "fd453fa4b482ec6b822778cf5295a6e06c49bed064e91857f34219ff377f9b18",
+  "captureValidatorSha256": "4014da1a4fde4e302571334b83625aa9bef8d36d498afee279a68188cd28531b",
+  "change": "Records synchronous retry reset separately from the first RAF observation of a subsequent accepted renderer submission; physical paint and completed GPU work are not measured"
+}

@@ -2,11 +2,11 @@
 
 **Steel remembers. So does your enemy.** A rain-swept temple duel, built with TypeScript, raw WebGL 2 and procedural Web Audio. Parry the gatekeeper, break his posture, land a deathblow. A local tactician responds to immediate habits; an optional cloud director changes the next encounter.
 
-![AshenEcho rain temple duel](docs/verification/v1.5.0/02-courtyard.webp)
+![AshenEcho rain temple duel](docs/verification/v1.6.0/02-courtyard.webp)
 
 ## Play the development build
 
-[Download the prebuilt web ZIP](artifacts/AshenEcho-web.zip). Extract it and run `START.cmd` on Windows or `sh START.sh` on macOS/Linux, then open http://localhost:4173. Bun is needed to serve the files; no dependency installation is required. Read the [v1.5.0 development release notes](RELEASE.md) for the verified source, measurements and remaining gates.
+[Download the prebuilt web ZIP](artifacts/AshenEcho-web.zip). Extract it and run `START.cmd` on Windows or `sh START.sh` on macOS/Linux, then open http://localhost:4173. Bun is needed to serve the files; no dependency installation is required. Read the [v1.6.0 development release notes](RELEASE.md) for the verified source, measurements and remaining gates.
 
 ## Run from source
 
@@ -60,10 +60,10 @@ The original SPEC.md and Apache-2.0 LICENSE are retained. No external images, fo
 
 ## Development build evidence
 
-Version 1.5 lets the local Broken Cadence doctrine distinguish early parries from last-moment ones when the completed duel supplies enough consistent evidence. It can increase delayed feints or favor shorter-windup thrusts. The software renderer can hold the latest unseen parry contact until its next admitted combat frame. Combat controls have at least 44 × 44 CSS-pixel hit targets in the tested mobile layouts. [Release notes](RELEASE.md)
+Version 1.6 preserves the waveform of a stolen combat note throughout its release and cancels a pending replacement if another cue takes its slot. Eight logical slots now use 16 oscillators; the complete preallocated graph has 43 nodes, with no node growth in the tested cue sequences. The Director skips a redundant Firestore history query when three valid local runs already fill its prompt. [Release notes](RELEASE.md) · [Offline audio evidence](docs/verification/v1.6.0-audio/)
 
-Clean source `19c4a073f074eca06262289c4216f4371730e1ee` passed strict TypeScript and 91 Bun tests with 2,317 assertions. Chromium 158.0.8127.0 completed online and actual browser-offline duels, cached Airplane reload, and touch and layout checks. Ten final game originals and five final pause originals passed visual review. The separate touch and parry-feedback fixtures retain their own source identities. Both playthroughs used a local retry doctrine and recorded zero cloud calls. [Combat receipt](docs/verification/v1.5.0.json) · [Game captures](docs/verification/v1.5.0/)
+Clean source `62b6788f778ea880287afe734006d4c794e3c133` passed strict TypeScript and 92 Bun tests with 2,355 assertions. Chromium 158.0.8127.0 completed online and actual browser-offline duels, cached Airplane reload, touch checks and lifecycle checks. Ten game originals and five pause originals passed visual review. Both runs used a local retry doctrine and made zero cloud calls. [Combat receipt](docs/verification/v1.6.0.json) · [Game captures](docs/verification/v1.6.0/)
 
-On SwiftShader, main-thread CPU p95 was **34.6 ms online and 31.3 ms offline**. The p95 interval between active callbacks that submitted a frame was **816.5 ms and 866.7 ms**, respectively. Both modes missed the below-4-ms CPU p95 target. Both modes missed the below-16.6-ms frame-interval p95 target. CPU totals include deferred callback work. Retry-to-combat reset took 0.4 ms online and 0.4 ms offline. Physical hardware performance and actual device-model latency remain unverified. [Measurements and limitations](RELEASE.md)
+On SwiftShader, CPU p95 measured **65.2 ms online / 15.7 ms offline**. Active submission-interval p95 measured **949.9 ms / 749.9 ms**. Synchronous retry reset took 0.5 ms / 0.4 ms; first observed subsequent submission took 906.2 ms / 69.8 ms. Both modes missed the below-4-ms CPU p95 and below-16.6-ms submission-interval p95 targets. The online run also missed the below-500-ms observed retry-submission target; the offline run met it. The observation includes RAF delay and is not GPU completion or physical paint. Hardware performance and actual model latency remain unverified.
 
-The extracted archive matched built files and the combat, lifecycle and pause receipts, then entered combat. Real same-origin history traversal opened a new document. The receipt records the browser’s available restoration diagnostic. Native compilation and live Firebase inference require separate validation. [Package receipt](docs/verification/v1.5.0-package.json) · [Lifecycle receipt](docs/verification/v1.5.0-lifecycle.json) · [Previous v1.4 release](https://github.com/Jacob-Met/ashenecho-hybrid-ai/blob/3a301f8b2544c9d82c1593a32124143383138e99/RELEASE.md)
+The extracted ZIP matched the built files and source-matched combat, lifecycle and pause receipts, then entered combat. The sky draw-order experiment was rejected after both paired timing comparisons regressed. Native compilation and live Firebase inference still require separate validation. [Package receipt](docs/verification/v1.6.0-package.json) · [Rejected experiment](docs/verification/v1.6.0-sky/) · [Previous v1.5 release](https://github.com/Jacob-Met/ashenecho-hybrid-ai/blob/82627daf21dfccc15b1a41b4117ce2ff8a9befec/RELEASE.md)
