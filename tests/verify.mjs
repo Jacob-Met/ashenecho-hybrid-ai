@@ -295,21 +295,43 @@ async function runMode(offline) {
   milestone('completed '+mode+' duel');
   await checkpoint();
 }
-async function checkMobileBounds(page,selectors) {
-  const measured=await page.evaluate(names=>{
+async function checkMobileBounds(page,selectors,combat=false) {
+  const measured=await page.evaluate(({names,combat})=>{
+    const rect=r=>({left:r.left,right:r.right,top:r.top,bottom:r.bottom});
     const items=names.map(selector=>{
       const el=document.querySelector(selector);
       if(!el)throw new Error('Missing mobile control '+selector);
       const box=el.getBoundingClientRect();
-      return {selector,left:box.left,right:box.right,top:box.top,bottom:box.bottom,overflowX:el.scrollWidth-el.clientWidth};
+      const insetHits=[];
+      if(combat&&el instanceof HTMLButtonElement&&!el.disabled){
+        for(const x of [box.left+2,box.right-2])for(const y of [box.top+2,box.bottom-2])insetHits.push(el.contains(document.elementFromPoint(x,y)));
+      }
+      return {selector,...rect(box),overflowX:el.scrollWidth-el.clientWidth,insetHits};
+
     });
-    return {width:innerWidth,height:innerHeight,items};
-  },selectors);
+    const hud=[];
+    if(combat){
+      for(const selector of ['.player-name','.boss-name','.deflection-cue','#callout','#finish']){
+        const el=document.querySelector(selector),range=document.createRange();
+        range.selectNodeContents(el);
+        for(const box of range.getClientRects())if(box.width>0&&box.height>0)hud.push({selector,text:el.textContent,...rect(box)});
+      }
+      for(const el of document.querySelectorAll('.fight-hud .meter'))hud.push({selector:el.className,...rect(el.getBoundingClientRect())});
+    }
+    return {width:innerWidth,height:innerHeight,items,hud};
+  },{names:selectors,combat});
+  const overlaps=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+
   for(const item of measured.items) {
     assert.ok(item.right>item.left && item.bottom>item.top,item.selector+' has no visible bounds');
     assert.ok(item.left>=-1 && item.right<=measured.width+1,item.selector+' exceeds viewport width');
     assert.ok(item.top>=-1 && item.bottom<=measured.height+1,item.selector+' exceeds viewport height');
     assert.ok(item.overflowX<=1,item.selector+' clips its content horizontally');
+    if(combat){
+      assert.ok(item.right-item.left>=44&&item.bottom-item.top>=44,item.selector+' needs a 44 px target');
+      assert.ok(item.insetHits.every(Boolean),item.selector+' has an obscured hit point');
+      for(const other of [...measured.items,...measured.hud])if(other!==item)assert.ok(!overlaps(item,other),item.selector+' overlaps '+other.selector);
+    }
   }
   return measured;
 }
@@ -322,6 +344,10 @@ async function runMobile() {
   await recordBuild(page,'mobile');
   await screenshot(page,'07-mobile-title');
   await page.locator('#start').tap();
+  const touchControls=['#stick','[data-act="dodge"]','[data-act="parry"]','[data-act="attack"]','[data-act="deathblow"]','#pause'];
+  await resizeAndPresent(page,{width:320,height:568});
+  mobile.narrowControls=await checkMobileBounds(page,touchControls,true);
+  await resizeAndPresent(page,{width:390,height:844});
   await page.locator('[data-act="attack"]').tap();
   await page.waitForFunction(()=>window.__ASHENECHO__.snapshot().trace.attacks>0);
   const opening=await snapshot(page);
@@ -330,8 +356,7 @@ async function runMobile() {
   assert.notEqual(opening.boss.action,'stagger');
   mobile.finishDisabledBeforeStagger=await page.locator('[data-act="deathblow"]').isDisabled();
   assert.equal(mobile.finishDisabledBeforeStagger,true,'Finish must wait for a posture break');
-  const touchControls=['#stick','[data-act="dodge"]','[data-act="parry"]','[data-act="attack"]','[data-act="deathblow"]','#pause'];
-  mobile.portraitControls=await checkMobileBounds(page,touchControls);
+  mobile.portraitControls=await checkMobileBounds(page,touchControls,true);
   await fightUntil(page,'parry');
   await page.locator('#director').tap();
   await waitForDirector(page);
@@ -340,7 +365,7 @@ async function runMobile() {
   await page.locator('#director-sheet [data-close]').tap();
   await resizeAndPresent(page,{width:844,height:390});
   await page.waitForFunction(()=>innerWidth===844&&innerHeight===390);
-  mobile.landscapeControls=await checkMobileBounds(page,touchControls);
+  mobile.landscapeControls=await checkMobileBounds(page,touchControls,true);
   await screenshot(page,'10-mobile-landscape');
   await ctx.close();
   milestone('completed mobile checks');

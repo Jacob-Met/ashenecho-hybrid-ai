@@ -51,15 +51,15 @@ function syncActivity(){
  audio.setMuted(muted||suspended);
  if(runtimeSuspended!==suspended){
   runtimeSuspended=suspended;
-  if(suspended)lifecycleEpoch++;
+  if(suspended){lifecycleEpoch++;renderer.clearTransientFeedback(game.state);}
   ai.setSuspended(suspended);
   // Rebase before the first resumed input advances the combat trace.
   if(!suspended&&game.state.phase==='combat')ai.tick(game.state);
  }
  if(!suspended&&!muted)void audio.resumeIfUnlocked();
 }
-function start(){if(parked||disposed||contextLost)return;paused=false;syncActivity();unlockAudio();game.start();presentationDirty=true;ai.tick(game.state);}
-function retry(){if(parked||disposed||contextLost)return;paused=false;syncActivity();unlockAudio();game.retry();presentationDirty=true;ai.tick(game.state);}
+function start(){if(parked||disposed||contextLost)return;paused=false;syncActivity();unlockAudio();game.start();renderer.clearTransientFeedback(game.state);presentationDirty=true;ai.tick(game.state);}
+function retry(){if(parked||disposed||contextLost)return;paused=false;syncActivity();unlockAudio();game.retry();renderer.clearTransientFeedback(game.state);presentationDirty=true;ai.tick(game.state);}
 function setAirplane(enabled:boolean){ai.setAirplane(enabled);ui.notice(enabled?'Airplane mode · the duel stays local.':'Online mode · cloud requires project setup.');}
 function toggleAudio(){muted=!muted;syncActivity();if(!muted&&!paused&&!document.hidden)unlockAudio();ui.notice(muted?'Sound muted.':'Sound on.');}
 const ui=createUI(root,{

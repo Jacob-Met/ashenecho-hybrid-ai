@@ -83,7 +83,7 @@ h1,h2,p{margin:0}
 [data-phase=combat].touch .touch-zone{display:flex;align-items:center;justify-content:space-between;position:absolute;left:var(--edge);right:var(--edge);bottom:max(65px,10vh)}
 #stick,.touch-attacks button{pointer-events:auto;touch-action:none;border:1px solid #e2d7bd80;background:#101b18b5;color:#fff4de;user-select:none;-webkit-user-select:none}
 #stick{width:82px;height:82px;border-radius:50%;display:grid;place-items:center}#stick i{width:34px;height:34px;border:1px solid #e8d9bc9c;border-radius:50%;background:#dcd4bf29}
-.touch-attacks{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.touch-attacks button{padding:8px;min-height:41px;font-size:11px}.touch .combat-keys{display:none}.touch .player-hud{bottom:calc(max(65px,10vh) + 120px)}
+.touch-attacks{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.touch-attacks button{padding:8px;min-width:44px;min-height:44px;font-size:11px}.touch .combat-keys{display:none}.touch .player-hud{bottom:calc(max(65px,10vh) + 120px)}
 @media(max-width:760px){
   .title-view{left:7vw;top:49%}.title-view h1{font-size:clamp(85px,17vw,115px);margin:18px 0 22px}.title-view p{font-size:16px}.title-view .blade-button{margin-top:22px}
   .edition{font-size:8px}.location{font-size:9px;gap:7px}.location .crest{width:28px;height:28px}
@@ -94,10 +94,14 @@ h1,h2,p{margin:0}
 }
 @media(max-height:550px){
   .title-view{top:52%}.title-view h1{font-size:clamp(54px,15vh,88px);margin:12px 0}.title-view p{font-size:13px}.title-view .blade-button{margin-top:12px;padding:11px 15px}.duel-label{font-size:9px}
-  .touch .player-hud{bottom:39vh}.touch .touch-zone{bottom:11vh!important}.touch .touch-attacks button{min-height:32px}.sheet{max-height:68dvh}
+  .touch .player-hud{bottom:39vh}.touch .touch-zone{bottom:11vh!important}.sheet{max-height:68dvh}
 }
 #pause{display:none;font-size:11px}
 [data-phase=combat] #pause{display:block}
+.touch #pause{min-width:44px;min-height:44px}
+@media(max-width:360px) and (orientation:portrait){
+  .touch .callout{bottom:calc(max(65px,10vh) + 165px)}
+}
 .pause-view{position:absolute;inset:0;z-index:4;pointer-events:auto;background:#0a1414cf;display:grid;align-content:center;justify-items:center;text-align:center}
 .pause-view h2{font:clamp(43px,6vw,84px) var(--serif);letter-spacing:-.06em}
 @media(max-width:480px){[data-phase=combat] .rail nav{gap:0}[data-phase=combat] #sound{width:30px}[data-phase=combat] .rail{right:12px}}

@@ -163,6 +163,11 @@ precision highp float;void main(){}`);
   let elapsed=0,frame=0;
   let eyeX=NaN,eyeY=NaN,eyeZ=NaN,targetX=NaN,targetY=NaN,targetZ=NaN;
   let playerX=NaN,playerZ=NaN,bossX=NaN,bossZ=NaN,lastWeather=NaN,hadBell=false;
+  // Keep at most one unseen parry contact on the software tier.
+  let feedbackRun=-1,seenParries=0,contactX=NaN,contactZ=0;
+  function clearTransientFeedback(st:GameState){
+    feedbackRun=st.run;seenParries=st.trace.parries;contactX=NaN;
+  }
   function render(st:GameState,dt:number,forceShadow=false){
     const delta=Math.min(.1,Math.max(0,dt));
     elapsed+=delta;
@@ -173,6 +178,14 @@ precision highp float;void main(){}`);
       while(stats.pendingQueries && gpu.getQueryParameter(queries[queryHead]!,gpu.QUERY_RESULT_AVAILABLE)){
         queryHead=(queryHead+1)%2;
         stats.pendingQueries--;
+      }
+      if(st.run!==feedbackRun || st.phase!=='combat')clearTransientFeedback(st);
+      if(st.trace.parries!==seenParries){
+        seenParries=st.trace.parries;
+        if(stats.pendingQueries===2){
+          contactX=st.player.x*.55+st.boss.x*.45;
+          contactZ=st.player.z*.55+st.boss.z*.45;
+        }else contactX=NaN; // A newly visible parry supersedes an older unseen one.
       }
       if(stats.pendingQueries===2){
         drawActors(st,delta,false);
@@ -195,9 +208,16 @@ precision highp float;void main(){}`);
     }
     for(let i=0;i<batches.length;i++){const b=batches[i]!;b.count=b.fixed;}
     drawActors(st,delta);
-    if(st.flash>.01)for(let i=0;i<38;i++){
-      const r=(1-st.flash)*2+.1,theta=i*2.4,ex2=Math.sin(theta)*r,ez2=Math.cos(theta)*r;
-      place(S.Drop,st.player.x*.55+st.boss.x*.45+ex2,1.68+Math.sin(i*4.353)*r,st.player.z*.55+st.boss.z*.45+ez2,.02,.12*st.flash+.02,.02,0xffba65,3,theta,0,i*2);
+    const retained=software&&!Number.isNaN(contactX);
+    const spark=retained?Math.max(.8,st.flash):st.flash;
+    if(spark>.01){
+      const x=retained?contactX:st.player.x*.55+st.boss.x*.45;
+      const z=retained?contactZ:st.player.z*.55+st.boss.z*.45;
+      const radius=(1-spark)*2+.1;
+      for(let i=0;i<38;i++){
+        const theta=i*2.4;
+        place(S.Drop,x+Math.sin(theta)*radius,1.68+Math.sin(i*4.353)*radius,z+Math.cos(theta)*radius,.02,.12*spark+.02,.02,0xffba65,3,theta,0,i*2);
+      }
     }
     for(let i=0;i<batches.length;i++){const b=batches[i]!;if(b.count<=b.fixed)continue;gpu.bindBuffer(gpu.ARRAY_BUFFER,b.streams[streamIndex]!);gpu.bufferSubData(gpu.ARRAY_BUFFER,b.fixed*64,b.data,b.fixed*16,(b.count-b.fixed)*16);}
     stats.drawCalls=0;stats.triangles=0;
@@ -234,11 +254,12 @@ precision highp float;void main(){}`);
     if(software)gpu.beginQuery(gpu.ANY_SAMPLES_PASSED_CONSERVATIVE,queries[(queryHead+stats.pendingQueries)%2]!);
     gpu.drawArrays(gpu.TRIANGLES,0,3);
     if(software){gpu.endQuery(gpu.ANY_SAMPLES_PASSED_CONSERVATIVE);stats.pendingQueries++;}
+    if(retained)contactX=NaN;
     stats.drawCalls+=2;stats.triangles+=3;
     if(frame===1 || frame%180===0)if(gpu.getError()!==gpu.NO_ERROR)stats.errorCount++;
     return true;
   }
-  return {stats,render,resize,dispose(){
+  const api={stats,render,resize,clearTransientFeedback,dispose(){
     for(const query of queries)gpu.deleteQuery(query);
     stats.pendingQueries=0;
     for(const b of batches){
@@ -248,5 +269,6 @@ precision highp float;void main(){}`);
     }
     for(const rt of [image,bloom]){gpu.deleteFramebuffer(rt.buffer);gpu.deleteTexture(rt.tex);gpu.deleteRenderbuffer(rt.z);}
     gpu.deleteProgram(glowProgram);gpu.deleteProgram(composite);gpu.deleteTexture(shadow);gpu.deleteFramebuffer(fb);gpu.deleteProgram(scene);gpu.deleteProgram(depth);gpu.deleteProgram(sky);
-  }} satisfies Renderer;
+  }};
+  return api satisfies Renderer;
 }

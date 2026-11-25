@@ -11,7 +11,7 @@ export type GameEvent = 'start'|'attack'|'parry'|'block'|'dodge'|'hit'|'boss-hit
 export type EventHandler = (event:GameEvent,x:number,z:number,power:number)=>void;
 export interface Game { state:GameState; step:(dt:number,input:GameInput)=>void; start:()=>void; retry:()=>void; applyDoctrine:(d:Doctrine)=>void; applyTactic:(t:Tactic)=>void; setEventHandler:(handler:EventHandler)=>void }
 export interface RenderStats { drawCalls:number; triangles:number; renderer:string; width:number; height:number; errorCount:number; submissionLimit?:number; pendingQueries?:number; deferredFrames?:number }
-export interface Renderer { stats:RenderStats; render:(state:GameState,dt:number,forceShadow?:boolean)=>boolean; resize:()=>void; dispose:()=>void }
+export interface Renderer { stats:RenderStats; render:(state:GameState,dt:number,forceShadow?:boolean)=>boolean; clearTransientFeedback:(state:GameState)=>void; resize:()=>void; dispose:()=>void }
 export interface PerformanceStats { fps:number; frameMs:number; cpuMs:number; cpuP95:number; frameP95:number; drawCalls:number; renderer:string; samples:number }
 export interface AITelemetry { airplane:boolean; deviceStatus:string; deviceBackend:'heuristic'|'browser-model'|'native-model'; cloudStatus:string; cloudConfigured:boolean; lastLatencyMs:number; lastQueueDelayMs?:number; lastRequestLatencyMs?:number|null; tacticCount:number; cloudCalls:number; lastCallout:string; doctrineName:string; lastError:string; modelReady:boolean }
 export interface HybridAI { telemetry:AITelemetry; initialize:()=>Promise<void>; prepare:()=>Promise<void>; tick:(state:GameState)=>void; endRun:(trace:CombatTrace)=>Promise<Doctrine>; setAirplane:(enabled:boolean)=>void; setSuspended:(enabled:boolean)=>void; dispose:()=>void }
