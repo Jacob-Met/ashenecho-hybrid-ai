@@ -163,8 +163,8 @@ test('combat bursts reuse bounded voices, preserve steel partials, and stay sile
     try {
       await audio.unlock();
       const ctx=contexts[0],nodesAfterUnlock=ctx.nodes.length;
-      expect(nodesAfterUnlock).toBeLessThanOrEqual(27);
-      expect(ctx.sources).toHaveLength(11);
+      expect(nodesAfterUnlock).toBe(43);
+      expect(ctx.sources).toHaveLength(19);
       const rain=ctx.connectedSources()[0];
       audio.event('parry',0,0,1);
       expect(ctx.connectedSources().filter(v=>!v.loop).map(v=>v.frequency.values[0].value)).toEqual([1286,2173,3527]);
@@ -250,6 +250,30 @@ test('a muted delayed victory bell has no attack left after immediate unmute and
       expect(outlet.gain.values.some(point=>point.at>=.25&&point.value>0)).toBe(false);
       expect(outlet.reaches(ctx.destination)).toBe(false);
       expect(ctx.connectedSources().length).toBe(4);
+    } finally {audio.dispose();}
+  });
+});
+
+test('a second steal during release cancels the intermediate attack and preserves the outgoing fade',async()=>{
+  await withAudio(false,async contexts=>{
+    const audio=createAudio();
+    try {
+      await audio.unlock();
+      const ctx=contexts[0];
+      for(const cue of ['parry','death','death','block'] as const)audio.event(cue,0,0,1);
+      const block=ctx.connectedSources().find(s=>s.frequency.values[0]?.value===347)!;
+      ctx.currentTime=.032;
+      audio.event('hit',0,0,1);
+      const intermediate=ctx.connectedSources().find(s=>s.frequency.values.some(p=>p.value===124))!;
+      expect(intermediate).not.toBe(block);
+      const fadeEnds=ctx.currentTime+.004;
+      expect(intermediate.frequency.values.some(p=>p.at===fadeEnds&&p.value===124)).toBe(true);
+      ctx.currentTime+=128/48000;
+      audio.event('block',0,0,1);
+      expect(block.target!.gain.values).toContainEqual({at:fadeEnds,value:0});
+      expect(block.frequency.values).toContainEqual({at:ctx.currentTime+.004,value:347});
+      expect(intermediate.target!.gain.values.filter(p=>p.at>ctx.currentTime&&p.value>0)).toEqual([]);
+      expect(intermediate.frequency.values.filter(p=>p.at>ctx.currentTime)).toEqual([]);
     } finally {audio.dispose();}
   });
 });

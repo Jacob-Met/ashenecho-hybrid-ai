@@ -7,11 +7,13 @@ const cuePriority:Record<GameEvent,number>={
   'posture-break':2,deathblow:3,death:3,victory:3,bell:2,
 };
 
-interface Voice {
+interface Output {
   outlet:GainNode;
   connected:boolean;
   end:number;
-  readyAt:number;
+}
+interface Slot {
+  end:number;
   priority:number;
   batch:number;
 }
@@ -30,10 +32,10 @@ function resetFrequency(param:AudioParam,now:number,readyAt:number) {
   else param.cancelScheduledValues(now);
 }
 
-function createVoice(ctx:AudioContext):Voice {
+function createOutput(ctx:AudioContext):Output {
   const outlet=ctx.createGain();
   outlet.gain.value=0;
-  return {outlet,connected:false,end:0,readyAt:0,priority:0,batch:0};
+  return {outlet,connected:false,end:0};
 }
 
 function createGraph(ctx:AudioContext, muted:boolean) {
@@ -58,18 +60,23 @@ function createGraph(ctx:AudioContext, muted:boolean) {
   canopy.frequency.value = 1500;
   rain.connect(canopy).connect(rainLevel).connect(master);
   rain.start();
+  function toneLane(type:'sine'|'triangle'){
+    const output=createOutput(ctx),source=ctx.createOscillator();
+    source.type=type;source.connect(output.outlet);source.start();
+    return {...output,source};
+  }
   const tones=Array.from({length:8},()=>{
-    const voice=createVoice(ctx),source=ctx.createOscillator();
-    source.connect(voice.outlet);source.start();
-    return {...voice,source};
+    const sine=toneLane('sine'),triangle=toneLane('triangle');
+    return {sine,triangle,active:sine,end:0,priority:0,batch:0};
   });
+  const toneLanes=tones.flatMap(slot=>[slot.sine,slot.triangle]);
   const scrapes=Array.from({length:2},()=>{
-    const voice=createVoice(ctx),source=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
+    const voice=createOutput(ctx),source=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
     source.buffer=noise;source.loop=true;filter.type='bandpass';
     source.connect(filter).connect(voice.outlet);source.start(0,Math.random()*noise.duration);
-    return {...voice,source,filter};
+    return {...voice,source,filter,priority:0,batch:0};
   });
-  return {ctx,master,rain,rainLevel,tones,scrapes};
+  return {ctx,master,rain,rainLevel,tones,toneLanes,scrapes};
 }
 
 export function createAudio(): GameAudio {
@@ -97,44 +104,46 @@ export function createAudio(): GameAudio {
     catch {/* A later foreground transition or gesture can retry. */}
   }
 
-  function detach(bank:Voice[],now:number,all:boolean) {
+  function detach(bank:Output[],now:number,all:boolean) {
     for(let i=0;i<bank.length;i++){
       const voice=bank[i];
       if(!voice.connected||(!all&&voice.end>now))continue;
       voice.outlet.disconnect();
       voice.outlet.gain.cancelScheduledValues(now);
       voice.outlet.gain.setValueAtTime(0,now);
-      voice.connected=false;
+      voice.connected=false;voice.end=0;
     }
   }
   function stopVoices() {
     if(!graph)return;
-    detach(graph.tones,graph.ctx.currentTime,true);
+    detach(graph.toneLanes,graph.ctx.currentTime,true);
+    for(const slot of graph.tones)slot.end=0;
     detach(graph.scrapes,graph.ctx.currentTime,true);
   }
-  function acquire<T extends Voice>(bank:T[],master:GainNode,now:number):T|undefined {
+  function acquire<T extends Slot>(bank:T[],now:number):T|undefined {
     let candidate:T|undefined;
     for(let i=0;i<bank.length;i++){
       const voice=bank[i];
-      if(!voice.connected||voice.end<=now){candidate=voice;break;}
+      if(voice.end<=now){candidate=voice;break;}
       if(voice.batch===batch||voice.priority>priority)continue;
       if(!candidate||voice.priority<candidate.priority||(voice.priority===candidate.priority&&voice.end<candidate.end))candidate=voice;
     }
     if(!candidate)return;
-    const gain=candidate.outlet.gain;
-    if(candidate.connected&&candidate.end>now) {
-      // Fade a stolen voice before reattacking to avoid a waveform discontinuity.
-      holdAtCurrentValue(gain,now);
-      candidate.readyAt=now+0.004;
-      gain.linearRampToValueAtTime(0,candidate.readyAt);
-    } else {
-      candidate.readyAt=now;
-      gain.cancelScheduledValues(now);
-      gain.setValueAtTime(0,now);
-    }
-    if(!candidate.connected){candidate.outlet.connect(master);candidate.connected=true;}
     candidate.priority=priority;candidate.batch=batch;
     return candidate;
+  }
+  function fade(output:Output,now:number){
+    holdAtCurrentValue(output.outlet.gain,now);
+    output.end=now+.004;
+    output.outlet.gain.linearRampToValueAtTime(0,output.end);
+    return output.end;
+  }
+  function connect(output:Output,master:GainNode,now:number){
+    if(output.end<=now){
+      output.outlet.gain.cancelScheduledValues(now);
+      output.outlet.gain.setValueAtTime(0,now);
+    }
+    if(!output.connected){output.outlet.connect(master);output.connected=true;}
   }
 
   async function unlock() {
@@ -154,27 +163,36 @@ export function createAudio(): GameAudio {
     if(!disposed&&ctx.state==='running')previouslyUnlocked=true;
   }
 
-  function tone(freq:number,endFreq:number,span:number,gain:number,delay=0,type:OscillatorType='sine') {
+  function tone(freq:number,endFreq:number,span:number,gain:number,delay=0,type:'sine'|'triangle'='sine') {
     if(!graph)return;
-    const now=graph.ctx.currentTime,voice=acquire(graph.tones,graph.master,now);
-    if(!voice)return;
-    const at=voice.readyAt+delay,osc=voice.source,env=voice.outlet.gain;
-    if(osc.type!==type)osc.type=type;
-    resetFrequency(osc.frequency,now,voice.readyAt);
+    const now=graph.ctx.currentTime,slot=acquire(graph.tones,now);
+    if(!slot)return;
+    let readyAt=now;
+    if(slot.end>now){
+      readyAt=fade(slot.active,now);
+      holdAtCurrentValue(slot.active.source.frequency,now);
+    }
+    // Each logical slot has two fixed waveforms. A retiring lane keeps its
+    // original waveform until silent, even if the next note uses its sibling.
+    const voice=slot[type],osc=voice.source,env=voice.outlet.gain,at=readyAt+delay;
+    if(voice.end<=now)osc.frequency.cancelScheduledValues(now);
+    connect(voice,graph.master,now);
     osc.frequency.setValueAtTime(freq,at);
     osc.frequency.exponentialRampToValueAtTime(endFreq,at+span*0.8);
     env.setValueAtTime(0.0001,at);
     env.exponentialRampToValueAtTime(gain,at+0.005);
     env.exponentialRampToValueAtTime(0.0001,at+span);
-    voice.end=at+span+0.01;
+    slot.active=voice;
+    slot.end=voice.end=at+span+0.01;
     env.setValueAtTime(0,voice.end);
   }
   function scrape(freq:number,span:number,strength:number) {
     if(!graph)return;
-    const now=graph.ctx.currentTime,voice=acquire(graph.scrapes,graph.master,now);
+    const now=graph.ctx.currentTime,voice=acquire(graph.scrapes,now);
     if(!voice)return;
-    const at=voice.readyAt,f=voice.filter.frequency,env=voice.outlet.gain;
-    resetFrequency(f,now,voice.readyAt);
+    const at=voice.end>now?fade(voice,now):now,f=voice.filter.frequency,env=voice.outlet.gain;
+    connect(voice,graph.master,now);
+    resetFrequency(f,now,at);
     f.setValueAtTime(freq,at);
     f.exponentialRampToValueAtTime(Math.max(80,freq*0.35),at+span);
     env.setValueAtTime(strength,at);
@@ -213,7 +231,7 @@ export function createAudio(): GameAudio {
   function update(s: GameState) {
     if (!graph || graph.ctx.state !== 'running' || muted) return;
     const {ctx,rainLevel}=graph;
-    detach(graph.tones,ctx.currentTime,false);
+    detach(graph.toneLanes,ctx.currentTime,false);
     detach(graph.scrapes,ctx.currentTime,false);
     if (lastWeather !== s.doctrine.weather) {
       lastWeather = s.doctrine.weather;
@@ -240,7 +258,7 @@ export function createAudio(): GameAudio {
       stopVoices();
       if(!graph)return;
       graph.rain.stop();
-      for(const v of graph.tones)v.source.stop();
+      for(const v of graph.toneLanes)v.source.stop();
       for(const v of graph.scrapes)v.source.stop();
       graph.master.disconnect();
       void graph.ctx.close().catch(()=>{});

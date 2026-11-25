@@ -263,20 +263,33 @@ async function runMode(offline) {
     await resizeAndPresent(page,playViewport);
   }
   await page.waitForFunction(id=>window.__ASHENECHO__.snapshot().doctrine.id!==id,titleDoctrine.id);
+  milestone('retrying and awaiting a renderer submission');
   const retry=await page.evaluate(()=>{
-    const api=window.__ASHENECHO__, t=performance.now();
+    const api=window.__ASHENECHO__, previous=api.presentations, t=performance.now();
     document.getElementById('retry').click();
     const elapsedMs=performance.now()-t;
     const s=api.snapshot();
-    return { elapsedMs, phase:s.phase, run:s.run, doctrine:s.doctrine };
+    return new Promise(resolve=>{
+      function observe(){
+        const observedSubmissions=api.presentations-previous;
+        if(observedSubmissions>0){
+          resolve({elapsedMs,phase:s.phase,run:s.run,doctrine:s.doctrine,
+            firstObservedSubmissionMs:performance.now()-t,observedSubmissions,
+            submissionScope:'First RAF observation of a renderer submission after retry; includes observation delay, not GPU completion or physical paint'});
+        }else requestAnimationFrame(observe);
+      }
+      requestAnimationFrame(observe);
+    });
   });
   assert.ok(retry.elapsedMs<500,'Retry exceeded 0.5 s');
+  assert.ok(Number.isFinite(retry.firstObservedSubmissionMs)&&retry.firstObservedSubmissionMs>=retry.elapsedMs);
+  assert.ok(retry.observedSubmissions>=1);
   assert.equal(retry.phase,'combat');
   assert.ok(retry.run>dead.run);
   assert.notEqual(retry.doctrine.id,titleDoctrine.id,'Retry must use the doctrine earned by the previous run');
   await page.waitForFunction(()=>document.getElementById('ui').dataset.phase==='combat'&&
     window.__ASHENECHO__.cue.parries===0&&document.querySelector('.deflection-cue')?.hidden===true);
-  milestone('retry '+retry.elapsedMs.toFixed(2)+' ms; duelling to victory');
+  milestone('retry reset '+retry.elapsedMs.toFixed(2)+' ms; observed submission '+retry.firstObservedSubmissionMs.toFixed(2)+' ms; duelling to victory');
   const win=await fightUntil(page,'victory');
   milestone('victory');
   await page.waitForFunction(()=>document.querySelector('#ui').dataset.phase==='victory');
@@ -289,7 +302,8 @@ async function runMode(offline) {
   if(!offline){await resizeAndPresent(page,viewport);await terminalScreenshot(page,'06-victory','victory');}
   modes.push({mode:offline?'airplane + browser offline':'online',playViewport,parries:win.trace.parries,
     controls,deathTrace:dead.trace,doctrineAtTitle:titleDoctrine,doctrineAtRetry:retry.doctrine,doctrineAfterVictory:afterVictoryDoctrine,retry,...evidence,
-    cpuTargetMet:evidence.perf.cpuP95<4,frameTargetMet:evidence.perf.frameP95<16.6});
+    cpuTargetMet:evidence.perf.cpuP95<4,frameTargetMet:evidence.perf.frameP95<16.6,
+    retrySubmissionTargetMet:retry.firstObservedSubmissionMs<500});
   console.log('Verified',modes.at(-1).mode,'retry',retry.elapsedMs,'ms; CPU p95',evidence.perf.cpuP95,'ms; frame p95',evidence.perf.frameP95,'ms');
   await context.close();
   milestone('completed '+mode+' duel');
@@ -442,6 +456,7 @@ try {
   const performanceTargets={
     cpuP95Below4ms:modes.length===2?modes.every(result=>result.cpuTargetMet):null,
     frameP95Below16_6ms:modes.length===2?modes.every(result=>result.frameTargetMet):null,
+    observedRetrySubmissionBelow500ms:modes.length===2?modes.every(result=>result.retrySubmissionTargetMet):null,
   };
   await writeAtomic(finalPath,runId,JSON.stringify({status:functionalStatus,functionalStatus,runId,startedAt,
     finishedAt:new Date().toISOString(),verifierSha256,browserProcesses,performanceTargets,build:builds.online||null,builds,failure,failureContext,

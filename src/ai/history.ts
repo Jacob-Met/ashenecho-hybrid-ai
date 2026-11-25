@@ -2,7 +2,7 @@ import type { CombatTrace } from '../types';
 import { snapshotTrace } from './doctrine';
 
 const key = 'ashenecho.trace-history.v1';
-const limit = 3;
+export const runHistoryLimit = 3;
 
 export function loadHistory(): CombatTrace[] {
   try {
@@ -10,12 +10,12 @@ export function loadHistory(): CombatTrace[] {
     if (!saved || saved.length > 16_384) return [];
     const value:unknown = JSON.parse(saved);
     if (!Array.isArray(value)) return [];
-    return value.slice(-limit).filter(t=>t && typeof t.run === 'number' && Array.isArray(t.parryHistogram)).map(snapshotTrace);
+    return value.slice(-runHistoryLimit).filter(t=>t && typeof t.run === 'number' && Array.isArray(t.parryHistogram)).map(snapshotTrace);
   } catch {return [];}
 }
 
 export function rememberRun(runs:CombatTrace[], trace:CombatTrace) {
   runs.push(trace);
-  if (runs.length > limit) runs.shift();
+  if (runs.length > runHistoryLimit) runs.shift();
   try {window.localStorage.setItem(key,JSON.stringify(runs));} catch { /* In-memory history remains available. */ }
 }

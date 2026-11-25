@@ -4,6 +4,7 @@ import { getAuth, signInAnonymously } from 'firebase/auth';
 import { addDoc, collection, getDocs, getFirestore, limit, orderBy, query, serverTimestamp } from 'firebase/firestore/lite';
 import { fetchAndActivate, getRemoteConfig, getString, isSupported } from 'firebase/remote-config';
 import { doctrineSchema, localDoctrine, parseDoctrine, snapshotTrace } from '../ai/doctrine';
+import { runHistoryLimit } from '../ai/history';
 import type { CombatTrace, Doctrine } from '../types';
 import { gameAI, gameApp } from './app';
 import { env } from './config';
@@ -30,12 +31,13 @@ export async function requestDoctrine(trace:CombatTrace, history:CombatTrace[], 
   } catch { signal.throwIfAborted(); warn('Run sync unavailable'); }
   signal.throwIfAborted();
   const runs = uid ? collection(getFirestore(gameApp()),'users',uid,'runs') : undefined;
-  if (runs) {
+  // Local snapshots occupy the newest prompt slots. Firestore can only fill empty ones.
+  if (runs && history.length !== runHistoryLimit) {
     try {
-      const recent = await getDocs(query(runs,orderBy('createdAt','desc'),limit(3)));
+      const recent = await getDocs(query(runs,orderBy('createdAt','desc'),limit(runHistoryLimit)));
       const remote = recent.docs.reverse().map(doc => snapshotTrace(doc.get('trace')));
       const deviceKeys = new Set(history.map(t=>JSON.stringify(t)));
-      earlier = [...remote.filter(t=>!deviceKeys.has(JSON.stringify(t))), ...history].slice(-3);
+      earlier = [...remote.filter(t=>!deviceKeys.has(JSON.stringify(t))), ...history].slice(-runHistoryLimit);
     } catch { signal.throwIfAborted(); warn('Run history unavailable'); }
   }
   signal.throwIfAborted();
