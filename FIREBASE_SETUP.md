@@ -4,6 +4,8 @@ The cold build is playable with no credentials. Its telemetry says **Local heuri
 
 The local director can adapt Broken Cadence to parry timing without a configured project. It requires a complete five-bin histogram and at least three successful parries. When at least 75% of successes began 90–150 ms before impact, the next encounter uses more delayed feints. When at least 75% began less than 60 ms before impact, it shifts attack weight from slash to thrust. Sparse, mixed or incomplete evidence keeps the original behavior. This deterministic rule retains the `local` source.
 
+Third-Stroke Vigil uses a three-strike combo when that local doctrine is earned after at least two recorded three-attack chains. One chain retains the earlier behavior. Guard, dodge and precise-parry styles keep their existing precedence; this response does not invoke a model.
+
 ## Web cloud director
 
 1. Register a web app in your Firebase project and enable Firebase AI Logic with the Gemini Developer API provider.

@@ -1,0 +1,22 @@
+{
+  "build": {
+    "sourceCommit": "c697f93235bfb100f20b0297adf35e69a039b6a9",
+    "sourceTree": "39bd0f8944e0b59dcd8953880e9c0f7e25cb625f",
+    "version": "1.7.0",
+    "sourceDirty": false
+  },
+  "method": "Native Chromium stderr from the passing v1.7 gate. Application console and WebGL checks are in their gate receipts.",
+  "messages": [
+    "2026-11-25T05:56:51.303Z pw:browser [pid=61][err] [1124/215651.301770:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T05:56:51.504Z pw:browser [pid=61][err] [1124/215651.503938:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T05:57:08.734Z pw:browser [pid=196][err] [1124/215708.731910:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T05:57:08.782Z pw:browser [pid=196][err] [1124/215708.773820:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T05:57:46.991Z pw:browser [pid=196][err] [1124/215746.963216:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=10",
+    "2026-11-25T05:57:59.075Z pw:browser [pid=308][err] [1124/215759.073919:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T05:57:59.126Z pw:browser [pid=308][err] [1124/215759.123402:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T05:58:25.228Z pw:browser [pid=417][err] [1124/215825.228478:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T05:58:25.265Z pw:browser [pid=417][err] [1124/215825.265633:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T05:58:38.507Z pw:browser [pid=519][err] [1124/215838.499923:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T05:58:38.616Z pw:browser [pid=519][err] [1124/215838.616212:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process."
+  ]
+}

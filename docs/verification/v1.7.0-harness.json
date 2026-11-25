@@ -1,0 +1,7 @@
+{
+  "appSource": "c697f93235bfb100f20b0297adf35e69a039b6a9",
+  "harnessCommit": "c697f93235bfb100f20b0297adf35e69a039b6a9",
+  "sha256": "fd453fa4b482ec6b822778cf5295a6e06c49bed064e91857f34219ff377f9b18",
+  "captureValidatorSha256": "4014da1a4fde4e302571334b83625aa9bef8d36d498afee279a68188cd28531b",
+  "change": "Unchanged v1.6 full combat/mobile gate, including separate synchronous reset and first observed retry submission"
+}

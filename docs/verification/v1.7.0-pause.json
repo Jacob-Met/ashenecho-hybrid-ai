@@ -1,0 +1,575 @@
+{
+  "status": "passed",
+  "build": {
+    "version": "1.7.0",
+    "sourceCommit": "c697f93235bfb100f20b0297adf35e69a039b6a9",
+    "sourceTree": "39bd0f8944e0b59dcd8953880e9c0f7e25cb625f",
+    "sourceDirty": false
+  },
+  "browserVersion": "158.0.8127.0",
+  "errors": [],
+  "captures": {
+    "frozen": {
+      "file": "pause-frozen.png",
+      "clip": {
+        "x": 64,
+        "y": 86,
+        "width": 672,
+        "height": 256
+      },
+      "pixelHash": "d36d2dd0f4244abce6c3c285e1a70d14ffa1154e812f9378540d8b8b14daf1b2",
+      "distinctSideColors": 614,
+      "sideLumaSpan": 36.25
+    },
+    "frozen-repeat": {
+      "file": "pause-frozen-repeat.png",
+      "clip": {
+        "x": 64,
+        "y": 86,
+        "width": 672,
+        "height": 256
+      },
+      "pixelHash": "d36d2dd0f4244abce6c3c285e1a70d14ffa1154e812f9378540d8b8b14daf1b2",
+      "distinctSideColors": 614,
+      "sideLumaSpan": 36.25
+    },
+    "visible": {
+      "file": "pause-visible.png",
+      "clip": {
+        "x": 64,
+        "y": 86,
+        "width": 672,
+        "height": 256
+      },
+      "pixelHash": "d36d2dd0f4244abce6c3c285e1a70d14ffa1154e812f9378540d8b8b14daf1b2",
+      "distinctSideColors": 614,
+      "sideLumaSpan": 36.25
+    },
+    "resized": {
+      "file": "pause-resized.png",
+      "clip": {
+        "x": 68,
+        "y": 74,
+        "width": 708,
+        "height": 222
+      },
+      "pixelHash": "79f30e7282984f1dca6696ea306c51dc63e53bfc3cb67716f7a5307e8795f5e3",
+      "distinctSideColors": 697,
+      "sideLumaSpan": 40.75
+    },
+    "retry-frozen": {
+      "file": "pause-retry-frozen.png",
+      "clip": {
+        "x": 68,
+        "y": 74,
+        "width": 708,
+        "height": 222
+      },
+      "pixelHash": "b4589994d4ad28113792bf1ac8d86f13ced709332c32118118c16a1a85f63008",
+      "distinctSideColors": 596,
+      "sideLumaSpan": 36
+    }
+  },
+  "checks": {
+    "frozen": {
+      "before": {
+        "run": 1,
+        "time": 0.3333333333333333,
+        "x": 0.6000000000000001,
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "presentations": 5,
+        "presentationPending": false,
+        "draws": 93,
+        "methods": {
+          "drawArrays": 15,
+          "drawElements": 0,
+          "drawRangeElements": 0,
+          "drawArraysInstanced": 0,
+          "drawElementsInstanced": 78
+        },
+        "width": 704,
+        "height": 396,
+        "glErrors": 0,
+        "perf": {
+          "fps": 0,
+          "drawCalls": 0,
+          "triangles": 0,
+          "samples": 1,
+          "cpuP95": 3.3000000044703484,
+          "frameP95": 33.25,
+          "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded"
+        }
+      },
+      "after": {
+        "run": 1,
+        "time": 0.3333333333333333,
+        "x": 0.6000000000000001,
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "presentations": 5,
+        "presentationPending": false,
+        "draws": 93,
+        "methods": {
+          "drawArrays": 15,
+          "drawElements": 0,
+          "drawRangeElements": 0,
+          "drawArraysInstanced": 0,
+          "drawElementsInstanced": 78
+        },
+        "width": 704,
+        "height": 396,
+        "glErrors": 0,
+        "perf": {
+          "fps": 0,
+          "drawCalls": 0,
+          "triangles": 0,
+          "samples": 1,
+          "cpuP95": 3.3000000044703484,
+          "frameP95": 33.25,
+          "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded"
+        }
+      }
+    },
+    "idleReport": {
+      "run": 1,
+      "time": 0.3333333333333333,
+      "x": 0.6000000000000001,
+      "phase": "combat",
+      "paused": true,
+      "hidden": false,
+      "presentations": 5,
+      "presentationPending": false,
+      "draws": 93,
+      "methods": {
+        "drawArrays": 15,
+        "drawElements": 0,
+        "drawRangeElements": 0,
+        "drawArraysInstanced": 0,
+        "drawElementsInstanced": 78
+      },
+      "width": 704,
+      "height": 396,
+      "glErrors": 0,
+      "perf": {
+        "fps": 0,
+        "drawCalls": 0,
+        "triangles": 0,
+        "samples": 1,
+        "cpuP95": 3.3000000044703484,
+        "frameP95": 33.25,
+        "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded"
+      }
+    },
+    "visible-return": {
+      "before": {
+        "run": 1,
+        "time": 0.3333333333333333,
+        "x": 0.6000000000000001,
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "presentations": 6,
+        "presentationPending": false,
+        "draws": 117,
+        "methods": {
+          "drawArrays": 18,
+          "drawElements": 0,
+          "drawRangeElements": 0,
+          "drawArraysInstanced": 0,
+          "drawElementsInstanced": 99
+        },
+        "width": 704,
+        "height": 396,
+        "glErrors": 0,
+        "perf": {
+          "fps": 0.8729050279340957,
+          "drawCalls": 24,
+          "triangles": 123019,
+          "samples": 1,
+          "cpuP95": 3.3000000044703484,
+          "frameP95": 33.25,
+          "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded"
+        }
+      },
+      "after": {
+        "run": 1,
+        "time": 0.3333333333333333,
+        "x": 0.6000000000000001,
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "presentations": 6,
+        "presentationPending": false,
+        "draws": 117,
+        "methods": {
+          "drawArrays": 18,
+          "drawElements": 0,
+          "drawRangeElements": 0,
+          "drawArraysInstanced": 0,
+          "drawElementsInstanced": 99
+        },
+        "width": 704,
+        "height": 396,
+        "glErrors": 0,
+        "perf": {
+          "fps": 0.8729050279340957,
+          "drawCalls": 24,
+          "triangles": 123019,
+          "samples": 1,
+          "cpuP95": 3.3000000044703484,
+          "frameP95": 33.25,
+          "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded"
+        }
+      }
+    },
+    "visibility": {
+      "method": "Synthetic visibilitychange; headless tabs both visible",
+      "samePixels": true,
+      "events": [
+        {
+          "hidden": true,
+          "trusted": false
+        },
+        {
+          "hidden": false,
+          "trusted": false
+        }
+      ]
+    },
+    "paused-resize": {
+      "before": {
+        "run": 1,
+        "time": 0.3333333333333333,
+        "x": 0.6000000000000001,
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "presentations": 7,
+        "presentationPending": false,
+        "draws": 141,
+        "methods": {
+          "drawArrays": 21,
+          "drawElements": 0,
+          "drawRangeElements": 0,
+          "drawArraysInstanced": 0,
+          "drawElementsInstanced": 120
+        },
+        "width": 704,
+        "height": 325,
+        "glErrors": 0,
+        "perf": {
+          "fps": 0.8729050279340957,
+          "drawCalls": 24,
+          "triangles": 123019,
+          "samples": 1,
+          "cpuP95": 3.3000000044703484,
+          "frameP95": 33.25,
+          "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded"
+        }
+      },
+      "after": {
+        "run": 1,
+        "time": 0.3333333333333333,
+        "x": 0.6000000000000001,
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "presentations": 7,
+        "presentationPending": false,
+        "draws": 141,
+        "methods": {
+          "drawArrays": 21,
+          "drawElements": 0,
+          "drawRangeElements": 0,
+          "drawArraysInstanced": 0,
+          "drawElementsInstanced": 120
+        },
+        "width": 704,
+        "height": 325,
+        "glErrors": 0,
+        "perf": {
+          "fps": 0.8729050279340957,
+          "drawCalls": 24,
+          "triangles": 123019,
+          "samples": 1,
+          "cpuP95": 3.3000000044703484,
+          "frameP95": 33.25,
+          "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded"
+        }
+      }
+    },
+    "retry-then-pause": {
+      "before": {
+        "run": 2,
+        "time": 0,
+        "x": 0,
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "presentations": 8,
+        "presentationPending": false,
+        "draws": 165,
+        "methods": {
+          "drawArrays": 24,
+          "drawElements": 0,
+          "drawRangeElements": 0,
+          "drawArraysInstanced": 0,
+          "drawElementsInstanced": 141
+        },
+        "width": 704,
+        "height": 325,
+        "glErrors": 0,
+        "perf": {
+          "fps": 1,
+          "drawCalls": 24,
+          "triangles": 123019,
+          "samples": 1,
+          "cpuP95": 3.3000000044703484,
+          "frameP95": 33.25,
+          "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded"
+        }
+      },
+      "after": {
+        "run": 2,
+        "time": 0,
+        "x": 0,
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "presentations": 8,
+        "presentationPending": false,
+        "draws": 165,
+        "methods": {
+          "drawArrays": 24,
+          "drawElements": 0,
+          "drawRangeElements": 0,
+          "drawArraysInstanced": 0,
+          "drawElementsInstanced": 141
+        },
+        "width": 704,
+        "height": 325,
+        "glErrors": 0,
+        "perf": {
+          "fps": 1,
+          "drawCalls": 24,
+          "triangles": 123019,
+          "samples": 1,
+          "cpuP95": 3.3000000044703484,
+          "frameP95": 33.25,
+          "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded"
+        }
+      }
+    },
+    "resume": {
+      "before": {
+        "run": 2,
+        "time": 0,
+        "x": 0,
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "presentations": 8,
+        "presentationPending": false,
+        "draws": 165,
+        "methods": {
+          "drawArrays": 24,
+          "drawElements": 0,
+          "drawRangeElements": 0,
+          "drawArraysInstanced": 0,
+          "drawElementsInstanced": 141
+        },
+        "width": 704,
+        "height": 325,
+        "glErrors": 0,
+        "perf": {
+          "fps": 1,
+          "drawCalls": 24,
+          "triangles": 123019,
+          "samples": 1,
+          "cpuP95": 3.3000000044703484,
+          "frameP95": 33.25,
+          "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded"
+        }
+      },
+      "after": {
+        "run": 2,
+        "time": 1.3333333333333335,
+        "x": 0,
+        "phase": "combat",
+        "paused": false,
+        "hidden": false,
+        "presentations": 11,
+        "presentationPending": true,
+        "draws": 210,
+        "methods": {
+          "drawArrays": 33,
+          "drawElements": 0,
+          "drawRangeElements": 0,
+          "drawArraysInstanced": 0,
+          "drawElementsInstanced": 177
+        },
+        "width": 704,
+        "height": 325,
+        "glErrors": 0,
+        "perf": {
+          "fps": 2.9688273132200353,
+          "drawCalls": 15,
+          "triangles": 75383,
+          "samples": 5,
+          "cpuP95": 6.300000004470348,
+          "frameP95": 2600,
+          "sampleScope": "consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded"
+        }
+      }
+    }
+  },
+  "frameWaits": [
+    {
+      "stage": "held movement",
+      "requestedFrames": 4,
+      "afterSerial": null,
+      "startedAt": "2026-11-25T05:56:54.903Z",
+      "status": "completed",
+      "before": {
+        "phase": "combat",
+        "paused": false,
+        "hidden": false,
+        "time": 0.21666666666666665,
+        "draws": 69,
+        "presentations": 4,
+        "presentationPending": true
+      }
+    },
+    {
+      "stage": "initial pause",
+      "requestedFrames": 2,
+      "afterSerial": 4,
+      "startedAt": "2026-11-25T05:56:55.105Z",
+      "status": "completed",
+      "before": {
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "time": 0.3333333333333333,
+        "draws": 69,
+        "presentations": 4,
+        "presentationPending": true
+      }
+    },
+    {
+      "stage": "stability: frozen",
+      "requestedFrames": 4,
+      "afterSerial": null,
+      "startedAt": "2026-11-25T05:56:58.382Z",
+      "status": "completed",
+      "before": {
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "time": 0.3333333333333333,
+        "draws": 93,
+        "presentations": 5,
+        "presentationPending": false
+      }
+    },
+    {
+      "stage": "return to visibility",
+      "requestedFrames": 3,
+      "afterSerial": 5,
+      "startedAt": "2026-11-25T05:57:00.828Z",
+      "status": "completed",
+      "before": {
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "time": 0.3333333333333333,
+        "draws": 93,
+        "presentations": 5,
+        "presentationPending": true
+      }
+    },
+    {
+      "stage": "stability: visible-return",
+      "requestedFrames": 4,
+      "afterSerial": null,
+      "startedAt": "2026-11-25T05:57:01.982Z",
+      "status": "completed",
+      "before": {
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "time": 0.3333333333333333,
+        "draws": 117,
+        "presentations": 6,
+        "presentationPending": false
+      }
+    },
+    {
+      "stage": "stability: paused-resize",
+      "requestedFrames": 4,
+      "afterSerial": null,
+      "startedAt": "2026-11-25T05:57:02.490Z",
+      "status": "completed",
+      "before": {
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "time": 0.3333333333333333,
+        "draws": 141,
+        "presentations": 7,
+        "presentationPending": false
+      }
+    },
+    {
+      "stage": "retry then pause",
+      "requestedFrames": 3,
+      "afterSerial": 7,
+      "startedAt": "2026-11-25T05:57:03.699Z",
+      "status": "completed",
+      "before": {
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "time": 0,
+        "draws": 141,
+        "presentations": 7,
+        "presentationPending": true
+      }
+    },
+    {
+      "stage": "stability: retry-then-pause",
+      "requestedFrames": 4,
+      "afterSerial": null,
+      "startedAt": "2026-11-25T05:57:03.944Z",
+      "status": "completed",
+      "before": {
+        "phase": "combat",
+        "paused": true,
+        "hidden": false,
+        "time": 0,
+        "draws": 165,
+        "presentations": 8,
+        "presentationPending": false
+      }
+    },
+    {
+      "stage": "resumed combat",
+      "requestedFrames": 4,
+      "afterSerial": 8,
+      "startedAt": "2026-11-25T05:57:05.078Z",
+      "status": "completed",
+      "before": {
+        "phase": "combat",
+        "paused": false,
+        "hidden": false,
+        "time": 0,
+        "draws": 165,
+        "presentations": 8,
+        "presentationPending": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "baseline": "62b6788f778ea880287afe734006d4c794e3c133",
+  "candidate": "0d5b18c785ffaea864f28cc66e282697c4f0e5fd",
+  "source": {
+    "A": {
+      "tree": "3bd6497f97c0b74b5d51c4cbb8820b0511ebb9d8",
+      "bundleSHA256": "4dd1c9bd6105f5ed53060022dd34b421569cb9cffaf1d3c3161ae99b71d67e93"
+    },
+    "B": {
+      "tree": "1a22a80dbbf61d16ed1e920c75bf9976b8914e21",
+      "bundleSHA256": "ea0ca566fdb6e021fdbae665a854bcc506626ebcc5bb2b36797c05246366feab"
+    }
+  },
+  "originalCaptures": 6,
+  "accepted": true,
+  "blockers": [],
+  "observations": [
+    "Warning pair shows bell tilted right while hanger remains fixed and rim bands stay joined",
+    "Quiet pair and wave-release pair preserve the courtyard and fighters",
+    "Ground hazard warning and launch remain readable; this review does not measure frame rate"
+  ],
+  "captures": [
+    {
+      "file": "A-quiet.png",
+      "bytes": 505685,
+      "sha256": "1364fa33af4a51dcbb419dd42a5351d256ffbec6736a3630dbbdcc99c1396922"
+    },
+    {
+      "file": "B-quiet.png",
+      "bytes": 505685,
+      "sha256": "1364fa33af4a51dcbb419dd42a5351d256ffbec6736a3630dbbdcc99c1396922"
+    },
+    {
+      "file": "A-warning.png",
+      "bytes": 505803,
+      "sha256": "11a2db4a3afd8ea2407843840347f8de9e33b80b5abbfd6c222448b48295d27d"
+    },
+    {
+      "file": "B-warning.png",
+      "bytes": 505902,
+      "sha256": "51601c683af0077e43fde126f09d0835c0cf460c088fdcc4049ac46d974f26b1"
+    },
+    {
+      "file": "A-release.png",
+      "bytes": 505470,
+      "sha256": "e82689f8b338f0968f72355e3e9e778b75d04d5540c09aa9a15562a7606d5492"
+    },
+    {
+      "file": "B-release.png",
+      "bytes": 505470,
+      "sha256": "e82689f8b338f0968f72355e3e9e778b75d04d5540c09aa9a15562a7606d5492"
+    }
+  ]
+}

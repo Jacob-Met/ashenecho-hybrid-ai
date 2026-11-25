@@ -1,0 +1,79 @@
+{
+  "sourceCommit": "c697f93235bfb100f20b0297adf35e69a039b6a9",
+  "sourceTree": "39bd0f8944e0b59dcd8953880e9c0f7e25cb625f",
+  "fullGameCaptures": 10,
+  "pauseOriginals": 5,
+  "artApproved": true,
+  "blockers": [],
+  "method": "Lead inspected every original through the image viewer at the final pinned source. Archive WebPs are derived copies.",
+  "observations": [
+    "Title composition and temple silhouette remain coherent at desktop and portrait sizes",
+    "Successful parry is legible through the Deflected cue; both fighters and their weapons remain readable",
+    "Death and victory settled poses and retry controls legible",
+    "Phone HUD, callouts and controls separated in portrait and landscape",
+    "All pause originals retain the courtyard behind the pause treatment; resize and retry poses are present"
+  ],
+  "performanceScope": "Art approval is independent of measured performance target misses on SwiftShader",
+  "captures": [
+    {
+      "file": "01-title.png",
+      "sha256": "fb036a6510acd4c5a83e8f4eb021fe952299e1607c9d8c5498fcd559c8ba1429"
+    },
+    {
+      "file": "02-courtyard.png",
+      "sha256": "698b308257fcadf0cc6b0f549c9f1323464a2de2e3bac3ca2c85bdc92a58682f"
+    },
+    {
+      "file": "03-deflection.png",
+      "sha256": "6754f31c72853122363a31822b533c3f5660880de2d83ac52a5030f5016dd57a"
+    },
+    {
+      "file": "04-fallen.png",
+      "sha256": "49452ccdf45e5171ba8a55c556b9191b9c05e43fa29a20757e922ba160a53f78"
+    },
+    {
+      "file": "05-director.png",
+      "sha256": "d8755b59be157867cfb4d96f8839e4ff366ba6979029403c734213a5fa09afcd"
+    },
+    {
+      "file": "06-victory.png",
+      "sha256": "0981552aadcf0b28387d9682783a1bc5646026edec725911f20c8007d041fd99"
+    },
+    {
+      "file": "07-mobile-title.png",
+      "sha256": "41736f62ad6202c9630b80e588f76b2f28ea3ea4028c09eab358dbeaaa08a4a6"
+    },
+    {
+      "file": "08-mobile-duel.png",
+      "sha256": "58770311594ce5e28f3b58dde52de0de447d7792688518278ab9c7b01ec96f1a"
+    },
+    {
+      "file": "09-mobile-director.png",
+      "sha256": "42a7c4b0a9a470e80d58a10684a4bb942c746b6eacb99343cd42f577de3576c1"
+    },
+    {
+      "file": "10-mobile-landscape.png",
+      "sha256": "b0af5e2d7bd2581841337a14f9431b3c3b79b18e39dceccd77882350c4c698f9"
+    },
+    {
+      "file": "pause-frozen.png",
+      "sha256": "356314180f8c547dfaaa103e5f64f807389943f34028eae2dd17ce557dc85e3a"
+    },
+    {
+      "file": "pause-frozen-repeat.png",
+      "sha256": "356314180f8c547dfaaa103e5f64f807389943f34028eae2dd17ce557dc85e3a"
+    },
+    {
+      "file": "pause-visible.png",
+      "sha256": "356314180f8c547dfaaa103e5f64f807389943f34028eae2dd17ce557dc85e3a"
+    },
+    {
+      "file": "pause-resized.png",
+      "sha256": "f5d099d67bc8b59c40c149aabff84bdebead14cc17c9e29a007b55c040b229e1"
+    },
+    {
+      "file": "pause-retry-frozen.png",
+      "sha256": "35c431fa38e60ddc9cc751a7fc836badd7f3ec02f8f1fdb6bdc9a57c686223a8"
+    }
+  ]
+}

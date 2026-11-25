@@ -1,0 +1,300 @@
+{
+  "kind": "native-offline-contact-comparison",
+  "scope": "200ms isolated production tone and scrape signals. Simulated combat events, seeded noise, no listening or hardware evaluation.",
+  "fixture": {
+    "driverSha256": "ccd47f9bfd57a4946f5670837c7ea3547de2058b7d17afe5f66dd5f7297241bb",
+    "entrySha256": "6dfef68f2020f6c46a6196d672c5ddc29bbf31ee6266973d52498038a57a9802"
+  },
+  "builds": [
+    {
+      "label": "baseline",
+      "sourceCommit": "62b6788f778ea880287afe734006d4c794e3c133",
+      "sourceTree": "3bd6497f97c0b74b5d51c4cbb8820b0511ebb9d8",
+      "audioSha256": "606f8abfb7f4984dc2525a5588aaadfb22e641297c77f6a0e80ec33dc1bc3542",
+      "bundleSha256": "655d6104c6d0dcb3c6bee93b2025d86c72b4c395f8f8c55c5d986cfdc7a686ba",
+      "sampleRate": 48000,
+      "frames": 9600,
+      "cases": [
+        {
+          "cue": "block",
+          "atUnlock": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "afterEvents": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "tone": {
+            "lastAboveThresholdMs": 170.02083333333334,
+            "rms105To135ms": 0.0005087004502675398
+          },
+          "scrape": {
+            "lastAboveThresholdMs": 132,
+            "rms105To135ms": 0.00003040448411133137
+          },
+          "earlyToneHz": 322.22397243868903,
+          "pcm": {
+            "file": "baseline-block.f32le.gz",
+            "layout": "tone first, then scrape; mono 32-bit floats",
+            "toneSha256": "4c104c0e0a5ec642fd8d3434e1b76ca61e483b26ebf79eee6e660d8eb0e66ca4",
+            "scrapeSha256": "31dcf33dfff697c4767420c4042c39003c0f02993c8070f0fdd7bc29514ffc23",
+            "gzipSha256": "41d5def77d631c6a27dfbd930b22cc38592718b074c21e8ac4c0d1a52b4f9e9f"
+          }
+        },
+        {
+          "cue": "boss-hit",
+          "atUnlock": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "afterEvents": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "tone": {
+            "lastAboveThresholdMs": 170.02083333333334,
+            "rms105To135ms": 0.0005087004502675398
+          },
+          "scrape": {
+            "lastAboveThresholdMs": 132,
+            "rms105To135ms": 0.00003040448411133137
+          },
+          "earlyToneHz": 322.22397243868903,
+          "pcm": {
+            "file": "baseline-boss-hit.f32le.gz",
+            "layout": "tone first, then scrape; mono 32-bit floats",
+            "toneSha256": "4c104c0e0a5ec642fd8d3434e1b76ca61e483b26ebf79eee6e660d8eb0e66ca4",
+            "scrapeSha256": "31dcf33dfff697c4767420c4042c39003c0f02993c8070f0fdd7bc29514ffc23",
+            "gzipSha256": "41d5def77d631c6a27dfbd930b22cc38592718b074c21e8ac4c0d1a52b4f9e9f"
+          }
+        },
+        {
+          "cue": "protected",
+          "atUnlock": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "afterEvents": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "tone": {
+            "lastAboveThresholdMs": 200,
+            "rms105To135ms": 0.24516520039707904
+          },
+          "scrape": {
+            "lastAboveThresholdMs": 92,
+            "rms105To135ms": 0
+          },
+          "earlyToneHz": null,
+          "pcm": {
+            "file": "baseline-protected.f32le.gz",
+            "layout": "tone first, then scrape; mono 32-bit floats",
+            "toneSha256": "e63c6e550df75bad56028b7fb754471751b1f3cd083ae607b8e900932a476c57",
+            "scrapeSha256": "4f3fecac2e978d68e2280e6e88b0653fea44f156fbfa77e6136dbfa6e4290336",
+            "gzipSha256": "bc5e0c0b444d27a7cbf3ff404ae4604bce76324f7ccc6306c6cf275d21c5c131"
+          }
+        },
+        {
+          "cue": "protected-contact",
+          "atUnlock": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "afterEvents": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "tone": {
+            "lastAboveThresholdMs": 200,
+            "rms105To135ms": 0.2451651999535873
+          },
+          "scrape": {
+            "lastAboveThresholdMs": 92,
+            "rms105To135ms": 0
+          },
+          "earlyToneHz": null,
+          "pcm": {
+            "file": "baseline-protected-contact.f32le.gz",
+            "layout": "tone first, then scrape; mono 32-bit floats",
+            "toneSha256": "440bb57c6d135f61375eac91be51320dda556735cfc98cf9cf3d0e9db8f512f4",
+            "scrapeSha256": "4f3fecac2e978d68e2280e6e88b0653fea44f156fbfa77e6136dbfa6e4290336",
+            "gzipSha256": "8e9e288ae9f1e16cd4f244991a28693a6e1057cd6f82e32b73177a14ed984b6f"
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "sourceCommit": "084d432147f4cbfa0b21860493bdeb0ed2569a4f",
+      "sourceTree": "a72cbd1a72d7318dff123e7a99b585ae0ffaa78b",
+      "audioSha256": "5ff8907d0351c6f9534d7f722704962f92bc6f04cf95dddb25b62cce5cd30aab",
+      "bundleSha256": "2ed0c30946f52b7a9ff74f6c6d0c9f6bf79f8696f8f53731156d9e4620af6d90",
+      "sampleRate": 48000,
+      "frames": 9600,
+      "cases": [
+        {
+          "cue": "block",
+          "atUnlock": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "afterEvents": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "tone": {
+            "lastAboveThresholdMs": 170.02083333333334,
+            "rms105To135ms": 0.0005087004502675398
+          },
+          "scrape": {
+            "lastAboveThresholdMs": 132,
+            "rms105To135ms": 0.00003040448411133137
+          },
+          "earlyToneHz": 322.22397243868903,
+          "pcm": {
+            "file": "candidate-block.f32le.gz",
+            "layout": "tone first, then scrape; mono 32-bit floats",
+            "toneSha256": "4c104c0e0a5ec642fd8d3434e1b76ca61e483b26ebf79eee6e660d8eb0e66ca4",
+            "scrapeSha256": "31dcf33dfff697c4767420c4042c39003c0f02993c8070f0fdd7bc29514ffc23",
+            "gzipSha256": "41d5def77d631c6a27dfbd930b22cc38592718b074c21e8ac4c0d1a52b4f9e9f"
+          }
+        },
+        {
+          "cue": "boss-hit",
+          "atUnlock": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "afterEvents": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "tone": {
+            "lastAboveThresholdMs": 95,
+            "rms105To135ms": 0
+          },
+          "scrape": {
+            "lastAboveThresholdMs": 57,
+            "rms105To135ms": 0
+          },
+          "earlyToneHz": 178.9330422178664,
+          "pcm": {
+            "file": "candidate-boss-hit.f32le.gz",
+            "layout": "tone first, then scrape; mono 32-bit floats",
+            "toneSha256": "60904f7e206813eddeea5fdea132d948ae7ccb4de6dfc5f348b8bb7f1b2598ed",
+            "scrapeSha256": "a9437eedc50914b97395bc3837956d5aaf58a5c3f91b96bb1babc05a1a30673c",
+            "gzipSha256": "0039ac68d0269f169594ed89c8f3ba44a33086979dd657d3b3a0986116d48382"
+          }
+        },
+        {
+          "cue": "protected",
+          "atUnlock": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "afterEvents": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "tone": {
+            "lastAboveThresholdMs": 200,
+            "rms105To135ms": 0.2451652001350035
+          },
+          "scrape": {
+            "lastAboveThresholdMs": 92,
+            "rms105To135ms": 0
+          },
+          "earlyToneHz": null,
+          "pcm": {
+            "file": "candidate-protected.f32le.gz",
+            "layout": "tone first, then scrape; mono 32-bit floats",
+            "toneSha256": "1024c13f1bedea6182b684c553a1a40127648dbb11b6fd7c2ed1d4f6c41cedc6",
+            "scrapeSha256": "4f3fecac2e978d68e2280e6e88b0653fea44f156fbfa77e6136dbfa6e4290336",
+            "gzipSha256": "cb38480a6fab95cadba2364910fc5a33c027196642868974d3f890fc1b1a76ae"
+          }
+        },
+        {
+          "cue": "protected-contact",
+          "atUnlock": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "afterEvents": {
+            "createOscillator": 16,
+            "createBufferSource": 3,
+            "createGain": 20,
+            "createBiquadFilter": 3,
+            "createDynamicsCompressor": 1
+          },
+          "tone": {
+            "lastAboveThresholdMs": 200,
+            "rms105To135ms": 0.24516519979718734
+          },
+          "scrape": {
+            "lastAboveThresholdMs": 92,
+            "rms105To135ms": 0
+          },
+          "earlyToneHz": null,
+          "pcm": {
+            "file": "candidate-protected-contact.f32le.gz",
+            "layout": "tone first, then scrape; mono 32-bit floats",
+            "toneSha256": "a11dd5b74ae214c893a28607df3bf272aedca669e8cbd6cd5aadf312ad1f044c",
+            "scrapeSha256": "4f3fecac2e978d68e2280e6e88b0653fea44f156fbfa77e6136dbfa6e4290336",
+            "gzipSha256": "749e025878951fad45bf278a87c79c8e3144497c2ae8d6ad4110bb7db59e7f9a"
+          }
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "status": "failed",
+  "browser": "153.0.8010.0",
+  "failure": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'e63c6e550df75bad56028b7fb754471751b1f3cd083ae607b8e900932a476c57'\n- '440bb57c6d135f61375eac91be51320dda556735cfc98cf9cf3d0e9db8f512f4'\n"
+}

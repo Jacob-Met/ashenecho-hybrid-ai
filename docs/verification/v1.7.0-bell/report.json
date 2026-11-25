@@ -1,0 +1,265 @@
+{
+  "scope": "Matched real 60Hz hazard-.7 duel states on one reused 704×396 SwiftShader context. Game input holds block. Each shot force-refreshes shadows; warning/release each submit all three stream slots. QA reads the uploaded rim transform and actual view-projection matrix; no application data or GL availability override.",
+  "refs": {
+    "A": "62b6788f778ea880287afe734006d4c794e3c133",
+    "B": "0d5b18c785ffaea864f28cc66e282697c4f0e5fd"
+  },
+  "source": {
+    "A": {
+      "tree": "3bd6497f97c0b74b5d51c4cbb8820b0511ebb9d8",
+      "bundleSHA256": "4dd1c9bd6105f5ed53060022dd34b421569cb9cffaf1d3c3161ae99b71d67e93"
+    },
+    "B": {
+      "tree": "1a22a80dbbf61d16ed1e920c75bf9976b8914e21",
+      "bundleSHA256": "ea0ca566fdb6e021fdbae665a854bcc506626ebcc5bb2b36797c05246366feab"
+    }
+  },
+  "shots": [
+    {
+      "arm": "A",
+      "stage": "quiet",
+      "time": 0.41666666666666663,
+      "phase": "quiet",
+      "remaining": 4.083333333333335,
+      "radius": 0,
+      "hp": 100,
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0,
+        "submissionLimit": 2,
+        "pendingQueries": 1,
+        "deferredFrames": 0
+      },
+      "rimWorld": null,
+      "origin": [
+        425.60544298313806,
+        142.27024399872656
+      ],
+      "rim": [
+        425.60544298313806,
+        142.27024399872656
+      ],
+      "shift": 0,
+      "changed": 0,
+      "max": 0,
+      "bounds": null,
+      "glError": 0,
+      "lost": false,
+      "file": "A-quiet.png",
+      "rawSHA256": "c720cd68611d06444cb96da79c3aa471901713ce16572e0f2653b2ac32cb2602"
+    },
+    {
+      "arm": "A",
+      "stage": "warning",
+      "time": 4.666666666666655,
+      "phase": "warning",
+      "remaining": 1.0000000000000004,
+      "radius": 0.55,
+      "hp": 100,
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0,
+        "submissionLimit": 2,
+        "pendingQueries": 2,
+        "deferredFrames": 61
+      },
+      "rimWorld": null,
+      "origin": [
+        425.60544298313806,
+        142.27024399872656
+      ],
+      "rim": [
+        425.60544298313806,
+        142.27024399872656
+      ],
+      "shift": 0,
+      "changed": 0,
+      "max": 0,
+      "bounds": null,
+      "glError": 0,
+      "lost": false,
+      "file": "A-warning.png",
+      "rawSHA256": "a26ed2170ccd223cf282a32e40cecbc99c1aa505537dd249cda8831542c454e6"
+    },
+    {
+      "arm": "A",
+      "stage": "release",
+      "time": 5.666666666666652,
+      "phase": "wave",
+      "remaining": 3,
+      "radius": 0,
+      "hp": 100,
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0,
+        "submissionLimit": 2,
+        "pendingQueries": 2,
+        "deferredFrames": 98
+      },
+      "rimWorld": null,
+      "origin": [
+        425.60544298313806,
+        142.27024399872656
+      ],
+      "rim": [
+        425.60544298313806,
+        142.27024399872656
+      ],
+      "shift": 0,
+      "changed": 0,
+      "max": 0,
+      "bounds": null,
+      "glError": 0,
+      "lost": false,
+      "file": "A-release.png",
+      "rawSHA256": "63fcf4e82603f281ef1edb2af619b3e23cfdcf151464ee4da381fd0303f8dd94"
+    },
+    {
+      "arm": "B",
+      "stage": "quiet",
+      "time": 0.41666666666666663,
+      "phase": "quiet",
+      "remaining": 4.083333333333335,
+      "radius": 0,
+      "hp": 100,
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0,
+        "submissionLimit": 2,
+        "pendingQueries": 1,
+        "deferredFrames": 0
+      },
+      "rimWorld": null,
+      "origin": [
+        425.60544298313806,
+        142.27024399872656
+      ],
+      "rim": [
+        425.60544298313806,
+        142.27024399872656
+      ],
+      "shift": 0,
+      "changed": 0,
+      "max": 0,
+      "bounds": null,
+      "glError": 0,
+      "lost": false,
+      "file": "B-quiet.png",
+      "rawSHA256": "c720cd68611d06444cb96da79c3aa471901713ce16572e0f2653b2ac32cb2602"
+    },
+    {
+      "arm": "B",
+      "stage": "warning",
+      "time": 4.666666666666655,
+      "phase": "warning",
+      "remaining": 1.0000000000000004,
+      "radius": 0.55,
+      "hp": 100,
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0,
+        "submissionLimit": 2,
+        "pendingQueries": 2,
+        "deferredFrames": 42
+      },
+      "rimWorld": [
+        0.19331417977809906,
+        2.8746612071990967,
+        -6.449999809265137
+      ],
+      "origin": [
+        425.60544298313806,
+        142.27024399872656
+      ],
+      "rim": [
+        431.08741628361577,
+        141.50279146549718
+      ],
+      "shift": 5.481973300477705,
+      "changed": 722,
+      "max": 155,
+      "bounds": [
+        413,
+        118,
+        500,
+        240
+      ],
+      "glError": 0,
+      "lost": false,
+      "file": "B-warning.png",
+      "rawSHA256": "f59afa50c4c4acb61d10470a0517c487fb581a593990a926045683069e74b2be"
+    },
+    {
+      "arm": "B",
+      "stage": "release",
+      "time": 5.666666666666652,
+      "phase": "wave",
+      "remaining": 3,
+      "radius": 0,
+      "hp": 100,
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 123019,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0,
+        "submissionLimit": 2,
+        "pendingQueries": 2,
+        "deferredFrames": 92
+      },
+      "rimWorld": [
+        0,
+        2.8499999046325684,
+        -6.449999809265137
+      ],
+      "origin": [
+        425.60544298313806,
+        142.27024399872656
+      ],
+      "rim": [
+        425.60544136655085,
+        142.27024667530307
+      ],
+      "shift": -0.000001616587212538434,
+      "changed": 0,
+      "max": 0,
+      "bounds": null,
+      "glError": 0,
+      "lost": false,
+      "file": "B-release.png",
+      "rawSHA256": "63fcf4e82603f281ef1edb2af619b3e23cfdcf151464ee4da381fd0303f8dd94"
+    }
+  ],
+  "errors": [],
+  "status": "passed",
+  "binary": "/workspace/ashenecho/tmp/chromium",
+  "flags": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--disable-dev-shm-usage",
+    "--disk-cache-size=1048576"
+  ],
+  "version": "158.0.8127.0"
+}
