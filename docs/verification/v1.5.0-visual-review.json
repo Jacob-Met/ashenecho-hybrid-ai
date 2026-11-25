@@ -1,0 +1,19 @@
+{
+  "sourceCommit": "19c4a073f074eca06262289c4216f4371730e1ee",
+  "sourceTree": "4d528176ee04d21d951667e6f8e835ba301e4512",
+  "candidate": 1,
+  "artApproved": true,
+  "blockers": [],
+  "fullGameCaptures": 10,
+  "pauseOriginals": 5,
+  "touchOriginals": 3,
+  "feedbackOriginals": 2,
+  "reviewedAt": "2026-11-25T05:14:01.786Z",
+  "notes": [
+    "All ten final game originals and five pause originals inspected individually. Both fighters, the courtyard and the mobile landscape scene remain visible.",
+    "The larger touch action targets retain the existing composition. The new early-parry lore fits on two lines after victory.",
+    "The Deflected cue is readable; the final capture named deflection does not itself prove that its short-lived spark burst was captured. Separate source-pinned feedback originals demonstrate the retained burst and its removal.",
+    "Three focused touch originals and two focused feedback originals were approved under their own source identities.",
+    "Software resolution and missed CPU/submission-interval targets remain explicit limitations."
+  ]
+}

@@ -1,0 +1,1269 @@
+{
+  "kind": "focused-touch-layout",
+  "releaseEligible": false,
+  "status": "passed",
+  "errors": [],
+  "results": [
+    {
+      "width": 320,
+      "height": 568,
+      "stage": "passed",
+      "pre": {
+        "width": 320,
+        "height": 568,
+        "items": [
+          {
+            "selector": "#stick",
+            "left": 22,
+            "right": 104,
+            "top": 415.5,
+            "bottom": 497.5,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "[data-act=\"dodge\"]",
+            "left": 188.5,
+            "right": 240.75,
+            "top": 410,
+            "bottom": 454,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"parry\"]",
+            "left": 245.75,
+            "right": 298,
+            "top": 410,
+            "bottom": 454,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"attack\"]",
+            "left": 188.5,
+            "right": 240.75,
+            "top": 459,
+            "bottom": 503,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"deathblow\"]",
+            "left": 245.75,
+            "right": 298,
+            "top": 459,
+            "bottom": 503,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "#pause",
+            "left": 181.03125,
+            "right": 225.03125,
+            "top": 19.875,
+            "bottom": 63.875,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "hud": [
+          {
+            "selector": ".player-name",
+            "text": "The Wanderer",
+            "left": 22,
+            "right": 119.546875,
+            "top": 351,
+            "bottom": 362
+          },
+          {
+            "selector": ".boss-name",
+            "text": "The Bell Warden",
+            "left": 22,
+            "right": 144.1875,
+            "top": 17.03125,
+            "bottom": 37.03125
+          },
+          {
+            "selector": "meter boss-hp",
+            "left": 20.99639129638672,
+            "right": 179.80049896240234,
+            "top": 46.03125,
+            "bottom": 53.03125
+          },
+          {
+            "selector": "meter boss-posture",
+            "left": 21.426509857177734,
+            "right": 135.46410751342773,
+            "top": 57.03125,
+            "bottom": 61.03125
+          },
+          {
+            "selector": "meter player-hp",
+            "left": 20.99639129638672,
+            "right": 158.00362396240234,
+            "top": 368,
+            "bottom": 375
+          },
+          {
+            "selector": "meter player-posture",
+            "left": 21.426509857177734,
+            "right": 138.66723251342773,
+            "top": 379,
+            "bottom": 383
+          }
+        ]
+      },
+      "finishDisabled": true,
+      "parries": 1,
+      "afterParry": {
+        "width": 320,
+        "height": 568,
+        "items": [
+          {
+            "selector": "#stick",
+            "left": 22,
+            "right": 104,
+            "top": 415.5,
+            "bottom": 497.5,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "[data-act=\"dodge\"]",
+            "left": 188.5,
+            "right": 240.75,
+            "top": 410,
+            "bottom": 454,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"parry\"]",
+            "left": 245.75,
+            "right": 298,
+            "top": 410,
+            "bottom": 454,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"attack\"]",
+            "left": 188.5,
+            "right": 240.75,
+            "top": 459,
+            "bottom": 503,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"deathblow\"]",
+            "left": 245.75,
+            "right": 298,
+            "top": 459,
+            "bottom": 503,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "#pause",
+            "left": 181.03125,
+            "right": 225.03125,
+            "top": 19.875,
+            "bottom": 63.875,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "hud": [
+          {
+            "selector": ".player-name",
+            "text": "The Wanderer",
+            "left": 22,
+            "right": 119.546875,
+            "top": 351,
+            "bottom": 362
+          },
+          {
+            "selector": ".boss-name",
+            "text": "The Bell Warden",
+            "left": 22,
+            "right": 144.1875,
+            "top": 17.03125,
+            "bottom": 37.03125
+          },
+          {
+            "selector": ".deflection-cue",
+            "text": "Deflected",
+            "left": 22,
+            "right": 95.5,
+            "top": 388,
+            "bottom": 399
+          },
+          {
+            "selector": "#callout",
+            "text": "Hear the still bell",
+            "left": 96.75,
+            "right": 223.234375,
+            "top": 317,
+            "bottom": 337
+          },
+          {
+            "selector": "meter boss-hp",
+            "left": 20.99639129638672,
+            "right": 179.80049896240234,
+            "top": 46.03125,
+            "bottom": 53.03125
+          },
+          {
+            "selector": "meter boss-posture",
+            "left": 21.426509857177734,
+            "right": 135.46410751342773,
+            "top": 57.03125,
+            "bottom": 61.03125
+          },
+          {
+            "selector": "meter player-hp",
+            "left": 20.99639129638672,
+            "right": 158.00362396240234,
+            "top": 368,
+            "bottom": 375
+          },
+          {
+            "selector": "meter player-posture",
+            "left": 21.426509857177734,
+            "right": 138.66723251342773,
+            "top": 379,
+            "bottom": 383
+          }
+        ]
+      },
+      "callout": {
+        "width": 320,
+        "height": 568,
+        "items": [
+          {
+            "selector": "#stick",
+            "left": 22,
+            "right": 104,
+            "top": 415.5,
+            "bottom": 497.5,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "[data-act=\"dodge\"]",
+            "left": 188.5,
+            "right": 240.75,
+            "top": 410,
+            "bottom": 454,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"parry\"]",
+            "left": 245.75,
+            "right": 298,
+            "top": 410,
+            "bottom": 454,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"attack\"]",
+            "left": 188.5,
+            "right": 240.75,
+            "top": 459,
+            "bottom": 503,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"deathblow\"]",
+            "left": 245.75,
+            "right": 298,
+            "top": 459,
+            "bottom": 503,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "#pause",
+            "left": 181.03125,
+            "right": 225.03125,
+            "top": 19.875,
+            "bottom": 63.875,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "hud": [
+          {
+            "selector": ".player-name",
+            "text": "The Wanderer",
+            "left": 22,
+            "right": 119.546875,
+            "top": 351,
+            "bottom": 362
+          },
+          {
+            "selector": ".boss-name",
+            "text": "The Bell Warden",
+            "left": 22,
+            "right": 144.1875,
+            "top": 17.03125,
+            "bottom": 37.03125
+          },
+          {
+            "selector": ".deflection-cue",
+            "text": "Deflected",
+            "left": 22,
+            "right": 95.5,
+            "top": 388,
+            "bottom": 399
+          },
+          {
+            "selector": "#callout",
+            "text": "Hear the still bell",
+            "left": 96.75,
+            "right": 223.234375,
+            "top": 317,
+            "bottom": 337
+          },
+          {
+            "selector": "meter boss-hp",
+            "left": 20.99639129638672,
+            "right": 179.80049896240234,
+            "top": 46.03125,
+            "bottom": 53.03125
+          },
+          {
+            "selector": "meter boss-posture",
+            "left": 21.426509857177734,
+            "right": 135.46410751342773,
+            "top": 57.03125,
+            "bottom": 61.03125
+          },
+          {
+            "selector": "meter player-hp",
+            "left": 20.99639129638672,
+            "right": 158.00362396240234,
+            "top": 368,
+            "bottom": 375
+          },
+          {
+            "selector": "meter player-posture",
+            "left": 21.426509857177734,
+            "right": 138.66723251342773,
+            "top": 379,
+            "bottom": 383
+          }
+        ]
+      },
+      "glErrors": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "stage": "passed",
+      "pre": {
+        "width": 390,
+        "height": 844,
+        "items": [
+          {
+            "selector": "#stick",
+            "left": 22,
+            "right": 104,
+            "top": 672.109375,
+            "bottom": 754.109375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "[data-act=\"dodge\"]",
+            "left": 258.5,
+            "right": 310.75,
+            "top": 666.609375,
+            "bottom": 710.609375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"parry\"]",
+            "left": 315.75,
+            "right": 368,
+            "top": 666.609375,
+            "bottom": 710.609375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"attack\"]",
+            "left": 258.5,
+            "right": 310.75,
+            "top": 715.609375,
+            "bottom": 759.609375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"deathblow\"]",
+            "left": 315.75,
+            "right": 368,
+            "top": 715.609375,
+            "bottom": 759.609375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "#pause",
+            "left": 251.03125,
+            "right": 295.03125,
+            "top": 29.53125,
+            "bottom": 73.53125,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "hud": [
+          {
+            "selector": ".player-name",
+            "text": "The Wanderer",
+            "left": 22,
+            "right": 119.546875,
+            "top": 607.609375,
+            "bottom": 618.609375
+          },
+          {
+            "selector": ".boss-name",
+            "text": "The Bell Warden",
+            "left": 22,
+            "right": 144.1875,
+            "top": 25.3125,
+            "bottom": 45.3125
+          },
+          {
+            "selector": "meter boss-hp",
+            "left": 20.99639129638672,
+            "right": 214.09737396240234,
+            "top": 54.3125,
+            "bottom": 61.3125
+          },
+          {
+            "selector": "meter boss-posture",
+            "left": 21.426509857177734,
+            "right": 160.15160751342773,
+            "top": 65.3125,
+            "bottom": 69.3125
+          },
+          {
+            "selector": "meter player-hp",
+            "left": 20.99639129638672,
+            "right": 158.00362396240234,
+            "top": 624.609375,
+            "bottom": 631.609375
+          },
+          {
+            "selector": "meter player-posture",
+            "left": 21.426509857177734,
+            "right": 138.66723251342773,
+            "top": 635.609375,
+            "bottom": 639.609375
+          }
+        ]
+      },
+      "finishDisabled": true,
+      "parries": 1,
+      "afterParry": {
+        "width": 390,
+        "height": 844,
+        "items": [
+          {
+            "selector": "#stick",
+            "left": 22,
+            "right": 104,
+            "top": 672.109375,
+            "bottom": 754.109375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "[data-act=\"dodge\"]",
+            "left": 258.5,
+            "right": 310.75,
+            "top": 666.609375,
+            "bottom": 710.609375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"parry\"]",
+            "left": 315.75,
+            "right": 368,
+            "top": 666.609375,
+            "bottom": 710.609375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"attack\"]",
+            "left": 258.5,
+            "right": 310.75,
+            "top": 715.609375,
+            "bottom": 759.609375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"deathblow\"]",
+            "left": 315.75,
+            "right": 368,
+            "top": 715.609375,
+            "bottom": 759.609375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "#pause",
+            "left": 251.03125,
+            "right": 295.03125,
+            "top": 29.53125,
+            "bottom": 73.53125,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "hud": [
+          {
+            "selector": ".player-name",
+            "text": "The Wanderer",
+            "left": 22,
+            "right": 119.546875,
+            "top": 607.609375,
+            "bottom": 618.609375
+          },
+          {
+            "selector": ".boss-name",
+            "text": "The Bell Warden",
+            "left": 22,
+            "right": 144.1875,
+            "top": 25.3125,
+            "bottom": 45.3125
+          },
+          {
+            "selector": ".deflection-cue",
+            "text": "Deflected",
+            "left": 22,
+            "right": 95.5,
+            "top": 644.609375,
+            "bottom": 655.609375
+          },
+          {
+            "selector": "#callout",
+            "text": "Hear the still bell",
+            "left": 131.75,
+            "right": 258.234375,
+            "top": 645.765625,
+            "bottom": 665.765625
+          },
+          {
+            "selector": "meter boss-hp",
+            "left": 20.99639129638672,
+            "right": 214.09737396240234,
+            "top": 54.3125,
+            "bottom": 61.3125
+          },
+          {
+            "selector": "meter boss-posture",
+            "left": 21.426509857177734,
+            "right": 160.15160751342773,
+            "top": 65.3125,
+            "bottom": 69.3125
+          },
+          {
+            "selector": "meter player-hp",
+            "left": 20.99639129638672,
+            "right": 158.00362396240234,
+            "top": 624.609375,
+            "bottom": 631.609375
+          },
+          {
+            "selector": "meter player-posture",
+            "left": 21.426509857177734,
+            "right": 138.66723251342773,
+            "top": 635.609375,
+            "bottom": 639.609375
+          }
+        ]
+      },
+      "callout": {
+        "width": 390,
+        "height": 844,
+        "items": [
+          {
+            "selector": "#stick",
+            "left": 22,
+            "right": 104,
+            "top": 672.109375,
+            "bottom": 754.109375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "[data-act=\"dodge\"]",
+            "left": 258.5,
+            "right": 310.75,
+            "top": 666.609375,
+            "bottom": 710.609375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"parry\"]",
+            "left": 315.75,
+            "right": 368,
+            "top": 666.609375,
+            "bottom": 710.609375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"attack\"]",
+            "left": 258.5,
+            "right": 310.75,
+            "top": 715.609375,
+            "bottom": 759.609375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"deathblow\"]",
+            "left": 315.75,
+            "right": 368,
+            "top": 715.609375,
+            "bottom": 759.609375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "#pause",
+            "left": 251.03125,
+            "right": 295.03125,
+            "top": 29.53125,
+            "bottom": 73.53125,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "hud": [
+          {
+            "selector": ".player-name",
+            "text": "The Wanderer",
+            "left": 22,
+            "right": 119.546875,
+            "top": 607.609375,
+            "bottom": 618.609375
+          },
+          {
+            "selector": ".boss-name",
+            "text": "The Bell Warden",
+            "left": 22,
+            "right": 144.1875,
+            "top": 25.3125,
+            "bottom": 45.3125
+          },
+          {
+            "selector": ".deflection-cue",
+            "text": "Deflected",
+            "left": 22,
+            "right": 95.5,
+            "top": 644.609375,
+            "bottom": 655.609375
+          },
+          {
+            "selector": "#callout",
+            "text": "Hear the still bell",
+            "left": 131.75,
+            "right": 258.234375,
+            "top": 645.765625,
+            "bottom": 665.765625
+          },
+          {
+            "selector": "meter boss-hp",
+            "left": 20.99639129638672,
+            "right": 214.09737396240234,
+            "top": 54.3125,
+            "bottom": 61.3125
+          },
+          {
+            "selector": "meter boss-posture",
+            "left": 21.426509857177734,
+            "right": 160.15160751342773,
+            "top": 65.3125,
+            "bottom": 69.3125
+          },
+          {
+            "selector": "meter player-hp",
+            "left": 20.99639129638672,
+            "right": 158.00362396240234,
+            "top": 624.609375,
+            "bottom": 631.609375
+          },
+          {
+            "selector": "meter player-posture",
+            "left": 21.426509857177734,
+            "right": 138.66723251342773,
+            "top": 635.609375,
+            "bottom": 639.609375
+          }
+        ]
+      },
+      "glErrors": 0
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "stage": "passed",
+      "pre": {
+        "width": 844,
+        "height": 390,
+        "items": [
+          {
+            "selector": "#stick",
+            "left": 33.75,
+            "right": 115.75,
+            "top": 259.609375,
+            "bottom": 341.609375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "[data-act=\"dodge\"]",
+            "left": 700.75,
+            "right": 753,
+            "top": 254.109375,
+            "bottom": 298.109375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"parry\"]",
+            "left": 758,
+            "right": 810.25,
+            "top": 254.109375,
+            "bottom": 298.109375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"attack\"]",
+            "left": 700.75,
+            "right": 753,
+            "top": 303.109375,
+            "bottom": 347.109375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"deathblow\"]",
+            "left": 758,
+            "right": 810.25,
+            "top": 303.109375,
+            "bottom": 347.109375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "#pause",
+            "left": 621.84375,
+            "right": 665.84375,
+            "top": 15,
+            "bottom": 59,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "hud": [
+          {
+            "selector": ".player-name",
+            "text": "The Wanderer",
+            "left": 33.75,
+            "right": 131.296875,
+            "top": 205.90625,
+            "bottom": 216.90625
+          },
+          {
+            "selector": ".boss-name",
+            "text": "The Bell Warden",
+            "left": 360.8984375,
+            "right": 483.0859375,
+            "top": 19,
+            "bottom": 39
+          },
+          {
+            "selector": "meter boss-hp",
+            "left": 264.86358642578125,
+            "right": 579.1364135742188,
+            "top": 48,
+            "bottom": 55
+          },
+          {
+            "selector": "meter boss-posture",
+            "left": 309.012451171875,
+            "right": 534.987548828125,
+            "top": 59,
+            "bottom": 63
+          },
+          {
+            "selector": "meter player-hp",
+            "left": 32.74639129638672,
+            "right": 169.78487396240234,
+            "top": 222.90625,
+            "bottom": 229.90625
+          },
+          {
+            "selector": "meter player-posture",
+            "left": 33.176509857177734,
+            "right": 150.44848251342773,
+            "top": 233.90625,
+            "bottom": 237.90625
+          }
+        ]
+      },
+      "finishDisabled": true,
+      "parries": 1,
+      "afterParry": {
+        "width": 844,
+        "height": 390,
+        "items": [
+          {
+            "selector": "#stick",
+            "left": 33.75,
+            "right": 115.75,
+            "top": 259.609375,
+            "bottom": 341.609375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "[data-act=\"dodge\"]",
+            "left": 700.75,
+            "right": 753,
+            "top": 254.109375,
+            "bottom": 298.109375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"parry\"]",
+            "left": 758,
+            "right": 810.25,
+            "top": 254.109375,
+            "bottom": 298.109375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"attack\"]",
+            "left": 700.75,
+            "right": 753,
+            "top": 303.109375,
+            "bottom": 347.109375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"deathblow\"]",
+            "left": 758,
+            "right": 810.25,
+            "top": 303.109375,
+            "bottom": 347.109375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "#pause",
+            "left": 621.84375,
+            "right": 665.84375,
+            "top": 15,
+            "bottom": 59,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "hud": [
+          {
+            "selector": ".player-name",
+            "text": "The Wanderer",
+            "left": 33.75,
+            "right": 131.296875,
+            "top": 205.90625,
+            "bottom": 216.90625
+          },
+          {
+            "selector": ".boss-name",
+            "text": "The Bell Warden",
+            "left": 360.8984375,
+            "right": 483.0859375,
+            "top": 19,
+            "bottom": 39
+          },
+          {
+            "selector": ".deflection-cue",
+            "text": "Deflected",
+            "left": 33.75,
+            "right": 107.25,
+            "top": 242.90625,
+            "bottom": 253.90625
+          },
+          {
+            "selector": "#callout",
+            "text": "Hear the still bell",
+            "left": 353.8125,
+            "right": 490.1875,
+            "top": 286.109375,
+            "bottom": 307.109375
+          },
+          {
+            "selector": "meter boss-hp",
+            "left": 264.86358642578125,
+            "right": 579.1364135742188,
+            "top": 48,
+            "bottom": 55
+          },
+          {
+            "selector": "meter boss-posture",
+            "left": 309.012451171875,
+            "right": 534.987548828125,
+            "top": 59,
+            "bottom": 63
+          },
+          {
+            "selector": "meter player-hp",
+            "left": 32.74639129638672,
+            "right": 169.78487396240234,
+            "top": 222.90625,
+            "bottom": 229.90625
+          },
+          {
+            "selector": "meter player-posture",
+            "left": 33.176509857177734,
+            "right": 150.44848251342773,
+            "top": 233.90625,
+            "bottom": 237.90625
+          }
+        ]
+      },
+      "callout": {
+        "width": 844,
+        "height": 390,
+        "items": [
+          {
+            "selector": "#stick",
+            "left": 33.75,
+            "right": 115.75,
+            "top": 259.609375,
+            "bottom": 341.609375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "[data-act=\"dodge\"]",
+            "left": 700.75,
+            "right": 753,
+            "top": 254.109375,
+            "bottom": 298.109375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"parry\"]",
+            "left": 758,
+            "right": 810.25,
+            "top": 254.109375,
+            "bottom": 298.109375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"attack\"]",
+            "left": 700.75,
+            "right": 753,
+            "top": 303.109375,
+            "bottom": 347.109375,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "selector": "[data-act=\"deathblow\"]",
+            "left": 758,
+            "right": 810.25,
+            "top": 303.109375,
+            "bottom": 347.109375,
+            "overflowX": 0,
+            "insetHits": []
+          },
+          {
+            "selector": "#pause",
+            "left": 621.84375,
+            "right": 665.84375,
+            "top": 15,
+            "bottom": 59,
+            "overflowX": 0,
+            "insetHits": [
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "hud": [
+          {
+            "selector": ".player-name",
+            "text": "The Wanderer",
+            "left": 33.75,
+            "right": 131.296875,
+            "top": 205.90625,
+            "bottom": 216.90625
+          },
+          {
+            "selector": ".boss-name",
+            "text": "The Bell Warden",
+            "left": 360.8984375,
+            "right": 483.0859375,
+            "top": 19,
+            "bottom": 39
+          },
+          {
+            "selector": ".deflection-cue",
+            "text": "Deflected",
+            "left": 33.75,
+            "right": 107.25,
+            "top": 242.90625,
+            "bottom": 253.90625
+          },
+          {
+            "selector": "#callout",
+            "text": "Hear the still bell",
+            "left": 353.8125,
+            "right": 490.1875,
+            "top": 286.109375,
+            "bottom": 307.109375
+          },
+          {
+            "selector": "meter boss-hp",
+            "left": 264.86358642578125,
+            "right": 579.1364135742188,
+            "top": 48,
+            "bottom": 55
+          },
+          {
+            "selector": "meter boss-posture",
+            "left": 309.012451171875,
+            "right": 534.987548828125,
+            "top": 59,
+            "bottom": 63
+          },
+          {
+            "selector": "meter player-hp",
+            "left": 32.74639129638672,
+            "right": 169.78487396240234,
+            "top": 222.90625,
+            "bottom": 229.90625
+          },
+          {
+            "selector": "meter player-posture",
+            "left": 33.176509857177734,
+            "right": 150.44848251342773,
+            "top": 233.90625,
+            "bottom": 237.90625
+          }
+        ]
+      },
+      "glErrors": 0
+    }
+  ],
+  "browser": "158.0.8127.0",
+  "build": {
+    "version": "1.4.0",
+    "sourceCommit": "5645cf38859a0efd9d5955681b0d917b13e58d46",
+    "sourceTree": "3d83289d20ebd2653719105bf91f109d2d31fa6c",
+    "sourceDirty": false
+  }
+}

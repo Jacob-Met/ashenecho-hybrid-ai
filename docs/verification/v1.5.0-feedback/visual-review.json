@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "dd6423f7c0c01f6d1da40dc58567c67b2a18ef62",
+  "sourceTree": "ea4f9405915176d30828379ecb66454a55ace4d4",
+  "accepted": true,
+  "originalCaptures": 2,
+  "blockers": [],
+  "reviewedAt": "2026-11-25T05:09:42.668Z",
+  "notes": [
+    "Inspected the retained-contact and following-dry originals. Compact warm sparks appear between the fighters, then clear with the courtyard and poses otherwise unchanged.",
+    "The QA fixture freezes camera and simulation after a real parry flash decays. It checks visual output and query admission; it is not a frame-rate benchmark."
+  ]
+}

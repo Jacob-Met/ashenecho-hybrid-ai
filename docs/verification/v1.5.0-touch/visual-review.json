@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "5645cf38859a0efd9d5955681b0d917b13e58d46",
+  "sourceTree": "3d83289d20ebd2653719105bf91f109d2d31fa6c",
+  "accepted": true,
+  "originalCaptures": 3,
+  "blockers": [],
+  "reviewedAt": "2026-11-25T05:09:42.667Z",
+  "notes": [
+    "Inspected the 320×568, 390×844 and 844×390 originals. Combat buttons and Pause have clear labels and visible separation.",
+    "The narrow portrait callout clears the player name, meters and touch grid. The landscape Deflected cue clears the joystick.",
+    "This focused fixture retains its own source identity, separately from the forthcoming integrated release gate."
+  ]
+}

@@ -2,11 +2,11 @@
 
 **Steel remembers. So does your enemy.** A rain-swept temple duel, built with TypeScript, raw WebGL 2 and procedural Web Audio. Parry the gatekeeper, break his posture, land a deathblow. A local tactician responds to immediate habits; an optional cloud director changes the next encounter.
 
-![AshenEcho rain temple duel](docs/verification/v1.4.0/02-courtyard.webp)
+![AshenEcho rain temple duel](docs/verification/v1.5.0/02-courtyard.webp)
 
 ## Play the development build
 
-[Download the prebuilt web ZIP](artifacts/AshenEcho-web.zip). Extract it and run `START.cmd` on Windows or `sh START.sh` on macOS/Linux, then open http://localhost:4173. Bun is needed to serve the files; no dependency installation is required. Read the [v1.4.0 development release notes](RELEASE.md) for the verified source, measurements and remaining gates.
+[Download the prebuilt web ZIP](artifacts/AshenEcho-web.zip). Extract it and run `START.cmd` on Windows or `sh START.sh` on macOS/Linux, then open http://localhost:4173. Bun is needed to serve the files; no dependency installation is required. Read the [v1.5.0 development release notes](RELEASE.md) for the verified source, measurements and remaining gates.
 
 ## Run from source
 
@@ -60,12 +60,10 @@ The original SPEC.md and Apache-2.0 LICENSE are retained. No external images, fo
 
 ## Development build evidence
 
-Version 1.4 adds a two-handed guard-break windup, a visible feint release, a **Deflected** cue after a successful parry, and a frame-interval p95 row in the Director. Simplified lantern ribs save 6,912 triangles in each matched main or shadow pass. Software-render submissions defer when two final-composite queries remain pending, while simulation and actor animation continue. Canvas resizing waits for an admitted draw so the old buffer remains visible during the transition. Browser contexts can recover from failed replacement between duels. The iOS shell includes bounded courtyard recovery after page termination. [Release notes](RELEASE.md) · [Craft comparisons](docs/verification/v1.4.0-craft/)
+Version 1.5 lets the local Broken Cadence doctrine distinguish early parries from last-moment ones when the completed duel supplies enough consistent evidence. It can increase delayed feints or favor shorter-windup thrusts. The software renderer can hold the latest unseen parry contact until its next admitted combat frame. Combat controls have at least 44 × 44 CSS-pixel hit targets in the tested mobile layouts. [Release notes](RELEASE.md)
 
-Clean source `417499d2c3a1187bf49b9464db9d4a8b7982d61c` passed strict TypeScript and 86 Bun tests with 1,471 assertions. Chromium 158.0.8127.0 completed online and actual browser-offline duels, cached Airplane reload, touch and layout checks, with zero application console/WebGL errors. Both modes used a local retry doctrine and recorded zero cloud calls. Ten game originals and five pause originals were reviewed for this source. The earlier lantern and grip comparisons retain their own source references. [Combat receipt](docs/verification/v1.4.0.json) · [Full-game captures](docs/verification/v1.4.0/)
+Clean source `19c4a073f074eca06262289c4216f4371730e1ee` passed strict TypeScript and 91 Bun tests with 2,317 assertions. Chromium 158.0.8127.0 completed online and actual browser-offline duels, cached Airplane reload, and touch and layout checks. Ten final game originals and five final pause originals passed visual review. The separate touch and parry-feedback fixtures retain their own source identities. Both playthroughs used a local retry doctrine and recorded zero cloud calls. [Combat receipt](docs/verification/v1.5.0.json) · [Game captures](docs/verification/v1.5.0/)
 
-On SwiftShader, main-thread work p95 was **13.6 ms online and 44.2 ms offline**. The p95 interval between active callbacks that submitted a frame was **650.0 ms and 816.6 ms** respectively. Both modes missed the below-4-ms CPU p95 target. Both modes missed the below-16.6-ms frame-interval p95 target. CPU totals include deferred callbacks. Retry-to-state-reset took 0.4 ms online and 0.5 ms offline. These results establish neither a throughput improvement nor physical hardware performance. [Measurements and earlier failures](RELEASE.md)
+On SwiftShader, main-thread CPU p95 was **34.6 ms online and 31.3 ms offline**. The p95 interval between active callbacks that submitted a frame was **816.5 ms and 866.7 ms**, respectively. Both modes missed the below-4-ms CPU p95 target. Both modes missed the below-16.6-ms frame-interval p95 target. CPU totals include deferred callback work. Retry-to-combat reset took 0.4 ms online and 0.4 ms offline. Physical hardware performance and actual device-model latency remain unverified. [Measurements and limitations](RELEASE.md)
 
-The pause fixture checked retained pixels, resize and recovery. Real same-origin history traversal opened a new document. The receipt records the browser’s available restoration diagnostic. The extracted archive matched the built files and three receipts, launched, and entered combat. [Pause receipt](docs/verification/v1.4.0-pause.json) · [Lifecycle receipt](docs/verification/v1.4.0-lifecycle.json) · [Package receipt](docs/verification/v1.4.0-package.json)
-
-Native CI received no runner and executed no Swift. Physical-device model latency, native execution and live Firebase inference remain unverified. `bun run package` creates the ZIP and checksum. `bun run verify:package` checks a fresh extraction. [Firebase setup](FIREBASE_SETUP.md) · [iOS setup](ios/README.md)
+The extracted archive matched built files and the combat, lifecycle and pause receipts, then entered combat. Real same-origin history traversal opened a new document. The receipt records the browser’s available restoration diagnostic. Native compilation and live Firebase inference require separate validation. [Package receipt](docs/verification/v1.5.0-package.json) · [Lifecycle receipt](docs/verification/v1.5.0-lifecycle.json) · [Previous v1.4 release](https://github.com/Jacob-Met/ashenecho-hybrid-ai/blob/3a301f8b2544c9d82c1593a32124143383138e99/RELEASE.md)

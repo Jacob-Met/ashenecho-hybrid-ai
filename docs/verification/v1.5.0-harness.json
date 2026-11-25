@@ -1,0 +1,7 @@
+{
+  "appSource": "19c4a073f074eca06262289c4216f4371730e1ee",
+  "harnessCommit": "19c4a073f074eca06262289c4216f4371730e1ee",
+  "sha256": "beaf072b00415f5bcf219347684ed21c15184132551416c5d94dcf6f3f773cce",
+  "captureValidatorSha256": "4014da1a4fde4e302571334b83625aa9bef8d36d498afee279a68188cd28531b",
+  "change": "Touch hit targets and HUD clearance at three viewport sizes; existing scene-pixel, offline, combat and lifecycle gates retained"
+}

@@ -1,0 +1,144 @@
+{
+  "ref": "dd6423f7c0c01f6d1da40dc58567c67b2a18ef62",
+  "tree": "ea4f9405915176d30828379ecb66454a55ace4d4",
+  "bundleSHA256": "4dd1c9bd6105f5ed53060022dd34b421569cb9cffaf1d3c3161ae99b71d67e93",
+  "scope": "Real combat/parry and unmodified WebGL2 scene. No HUD. Two startup submissions then fixed 60Hz game steps in one JavaScript task, without changing query availability. Stop game and renderer clock at the expired flash; record two admitted composites. Synchronous pixel reads are QA-only. No timing or FPS measurement.",
+  "errors": [],
+  "status": "passed",
+  "binary": "/workspace/ashenecho/tmp/chromium",
+  "flags": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--disable-dev-shm-usage",
+    "--disk-cache-size=1048576"
+  ],
+  "browser": "158.0.8127.0",
+  "result": {
+    "before": {
+      "steps": 87,
+      "time": 1.4499999999999997,
+      "parries": 0,
+      "submitted": 2,
+      "stats": {
+        "drawCalls": 15,
+        "triangles": 75719,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0,
+        "submissionLimit": 2,
+        "pendingQueries": 2,
+        "deferredFrames": 0
+      }
+    },
+    "event": {
+      "steps": 94,
+      "time": 1.566666666666666,
+      "parries": 1,
+      "flash": 1,
+      "accepted": false,
+      "contactX": 0,
+      "contactZ": 0.283
+    },
+    "expired": {
+      "steps": 118,
+      "after": 24,
+      "time": 1.9666666666666646,
+      "flash": 0,
+      "shake": 0,
+      "trace": {
+        "run": 1,
+        "duration": 1.9666666666666646,
+        "outcome": "death",
+        "attacks": 0,
+        "parries": 1,
+        "parryAttempts": 1,
+        "dodges": 0,
+        "blocks": 0,
+        "hitsTaken": 0,
+        "damageDealt": 0,
+        "dodgeLeft": 0,
+        "dodgeRight": 0,
+        "greedyChains": 0,
+        "parryHistogram": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "submitted": 2,
+      "stats": {
+        "drawCalls": 15,
+        "triangles": 75719,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0,
+        "submissionLimit": 2,
+        "pendingQueries": 2,
+        "deferredFrames": 31
+      }
+    },
+    "frames": [
+      {
+        "submitted": 3,
+        "flash": 0,
+        "time": 1.9666666666666646,
+        "stats": {
+          "drawCalls": 15,
+          "triangles": 75839,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 704,
+          "height": 396,
+          "errorCount": 0,
+          "submissionLimit": 2,
+          "pendingQueries": 2,
+          "deferredFrames": 94
+        }
+      },
+      {
+        "submitted": 4,
+        "flash": 0,
+        "time": 1.9666666666666646,
+        "stats": {
+          "drawCalls": 15,
+          "triangles": 75383,
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "width": 704,
+          "height": 396,
+          "errorCount": 0,
+          "submissionLimit": 2,
+          "pendingQueries": 1,
+          "deferredFrames": 94
+        }
+      }
+    ],
+    "difference": {
+      "changed": 6987,
+      "max": 236,
+      "energy": 95546,
+      "minX": 278,
+      "minY": 147,
+      "maxX": 378,
+      "maxY": 248
+    },
+    "glError": 0,
+    "lost": false,
+    "pendingAfterDispose": 0
+  },
+  "files": [
+    {
+      "file": "01-retained-contact.png",
+      "bytes": 506203,
+      "sha256": "370c1372c7aa065a1604abcfa3ddd597c8e50646eb6786ee856ad0fffe963e5c"
+    },
+    {
+      "file": "02-following-dry.png",
+      "bytes": 503661,
+      "sha256": "2c9da247d131e6492029291fc775156e9767fc86b61c0cf57f8be774c5a8d3e7"
+    }
+  ]
+}
