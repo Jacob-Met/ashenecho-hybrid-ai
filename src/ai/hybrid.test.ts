@@ -231,3 +231,29 @@ test('idle raw context survives a park while an interrupted raw transcript is di
   ai.tick(state);state.time=1;ai.tick(state);ai.setSuspended(true);ai.setSuspended(false);complete('punish');await Bun.sleep(0);
   expect(seen).toHaveLength(0);expect(ai.telemetry.modelReady).toBe(false);expect(destroys).toBe(1);expect(creates).toBe(1);ai.dispose();
 });
+
+test('a destroyed raw owner cannot block its replacement or release the replacement’s active slot',async()=>{
+  let created=0;
+  const calls:number[]=[], destroyed:number[]=[], finish:Array<(text:string)=>void>=[];
+  const provider={availability:async()=>'available',create:async()=>{
+    const id=++created;
+    return {destroy:()=>{destroyed.push(id);},prompt:()=>{calls.push(id);return new Promise<string>(r=>{finish.push(r);});}};
+  }};
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{LanguageModel:provider}});
+  const ai=createHybridAI(()=>{}), state=arena();
+  try {
+    await ai.prepare();ai.tick(state);state.time=1;ai.tick(state);
+    await Bun.sleep(145);expect(ai.telemetry.deviceStatus).toContain('deadline missed');
+    ai.setSuspended(true);ai.setSuspended(false);expect(destroyed).toEqual([1]);
+    state.phase='dead';await ai.endRun(state.trace);await ai.prepare();
+    state.run++;state.phase='combat';state.time=0;ai.tick(state);state.time=.2;state.trace.greedyChains++;ai.tick(state);
+    expect(calls).toEqual([1,2]);
+    const before={...ai.telemetry};finish[0]('punish');await Bun.sleep(0);expect(ai.telemetry).toEqual(before);
+    await Bun.sleep(145);expect(ai.telemetry.deviceStatus).toContain('deadline missed');
+    state.time=2;state.trace.blocks+=2;ai.tick(state);
+    expect(calls).toEqual([1,2]);expect(ai.telemetry.lastRequestLatencyMs).toBeNull();
+    finish[1]('wait');await Bun.sleep(0);state.time=4;state.trace.greedyChains++;ai.tick(state);
+    expect(calls).toEqual([1,2,2]);finish[2]('punish');await Bun.sleep(0);
+    expect(ai.telemetry.deviceBackend).toBe('browser-model');
+  } finally {ai.dispose();}
+});

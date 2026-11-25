@@ -10,3 +10,13 @@ The project pins the Firebase Apple SDK to **12.13.0**. In this release the `Fir
 [Firebase iOS inference modes](https://firebase.google.com/docs/ai-logic/hybrid/ios/configuration-options) · [Firebase Apple SDK release notes](https://firebase.google.com/support/release-notes/ios) · [Apple session prewarming](https://developer.apple.com/documentation/foundationmodels/languagemodelsession/prewarm(promptprefix:))
 
 Each native preparation owns a token carried through prime, tactic and cleanup messages. Cancellation releases that owner immediately; delayed cleanup cannot reset a newer preparation. Navigation commit and content-process termination invalidate ownership. The automated bridge regression executes the injected JavaScript with delayed acknowledgments; it does not compile or execute Swift.
+
+## Unsigned compile check
+
+After building the web bundle, an Xcode 26+ Mac can compile the checked-in target without signing:
+
+```sh
+xcodebuild -project ios/AshenEcho.xcodeproj -target AshenEcho -configuration Debug -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+```
+
+The manual "Compile iOS bridge" GitHub Actions workflow performs that build and retains its result bundle. It does not launch the app or invoke inference. The first private-branch attempt failed before a runner was allocated and executed no build steps; it supplies no Swift compilation evidence. Device model availability, native timing and hardware performance still require an actual supported device.

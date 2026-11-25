@@ -22,14 +22,17 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI & {telemetry:
   const recentRuns = loadHistory();
   let device:Device | undefined, deviceLifetime:AbortController | undefined, preparation:AbortController | undefined, inference:AbortController | undefined, cloud:AbortController | undefined;
   let suspended=false, suspensionEpoch=0;
-  let modelBusy = false, disposed = false, inCombat = false, currentRun = -1, resetObservation = false;
+  // A deadline can close result acceptance before the provider's promise settles.
+  // Keep that slot until settlement or explicit destruction of its owning device.
+  let settling:AbortController|undefined;
+  let disposed = false, inCombat = false, currentRun = -1, resetObservation = false;
   const observer = new CombatObserver();
   const status = () => suspended ? 'Director paused' : telemetry.airplane ? 'Airplane · local director' : offline() ? 'Offline · local director' : configured ? (inCombat ? 'Cloud director · between duels only' : 'Cloud director ready') : 'Local director · no Firebase config';
   const cancelCloud = () => {if (cloud) {cloud.abort(); cloud = undefined; telemetry.cloudStatus = status();}};
   const cancelInference = () => {inference?.abort(); inference = undefined;};
   function releaseDevice() {
     deviceLifetime?.abort(); deviceLifetime = undefined;
-    device?.dispose(); device = undefined; telemetry.modelReady = false;
+    device?.dispose(); device = undefined; settling = undefined; telemetry.modelReady = false;
   }
   function tick(state:GameState) {
     if (disposed || suspended || state.phase !== 'combat') return;
@@ -58,9 +61,9 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI & {telemetry:
     }
     const waiting = device?.fallbackStatus?.();
     if (waiting) telemetry.deviceStatus = waiting;
-    if (!sample.active || !device || modelBusy || waiting) {apply(sample.kind,'heuristic',admitted,null); return;}
+    if (!sample.active || !device || settling || waiting) {apply(sample.kind,'heuristic',admitted,null); return;}
     const active = device;
-    const controller = new AbortController(); inference = controller; modelBusy = true;
+    const controller = new AbortController(); inference = controller; settling = controller;
     const prompt=tacticPrompt(sample.attacks,sample.parries,sample.blocks,sample.dodges,sample.greedyChains,sample.kind);
     const started=performance.now();
     const timeout = setTimeout(() => {if (inference === controller) {
@@ -85,7 +88,11 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI & {telemetry:
       telemetry.lastError = errorText(e);
       releaseDevice(); telemetry.deviceStatus = 'Local heuristic · enable device to retry';
       apply(sample.kind,'heuristic',started,requestMs);
-    }).finally(()=>{modelBusy = false; clearTimeout(timeout); if (inference === controller) inference = undefined;});
+    }).finally(()=>{
+      clearTimeout(timeout);
+      if (settling === controller) settling = undefined;
+      if (inference === controller) inference = undefined;
+    });
   }
   async function prepare() {
     if (disposed || suspended || device || preparation) return;
@@ -139,7 +146,7 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI & {telemetry:
     if (enabled) {
       suspensionEpoch++; resetObservation=true;
       preparation?.abort(); preparation=undefined;
-      const hadActivePrompt=modelBusy;
+      const hadActivePrompt=settling!==undefined;
       cancelCloud(); cancelInference();
       if (device?.park && !device.park(hadActivePrompt)) releaseDevice();
     }

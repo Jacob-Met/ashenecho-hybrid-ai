@@ -202,3 +202,54 @@ test('ambient taiko cannot steal a full bank of parry and terminal notes',async(
     } finally {audio.dispose();}
   });
 });
+
+test('a parry takes over a gliding deathblow voice without resetting its pitch during release',async()=>{
+  await withAudio(false,async contexts=>{
+    const audio=createAudio();
+    try {
+      await audio.unlock();
+      const ctx=contexts[0];
+      audio.event('deathblow',0,0,1);
+      audio.event('parry',0,0,1);
+      audio.event('parry',0,0,1);
+      const drum=ctx.connectedSources().find(s=>s.frequency.values[0]?.value===198)!;
+      const [onset,endpoint]=drum.frequency.values;
+      ctx.currentTime=.08;
+      // A real AudioParam.value reflects the current point of its exponential ramp.
+      const fraction=(ctx.currentTime-onset.at)/(endpoint.at-onset.at);
+      const soundingPitch=onset.value*Math.pow(endpoint.value/onset.value,fraction);
+      drum.frequency.value=soundingPitch;
+      const scrape=ctx.connectedSources().find(s=>s.loop&&s.target?.frequency.values.some(point=>point.value===5600&&point.at===0))!.target!.frequency;
+      const [filterStart,filterEnd]=scrape.values;
+      const cutoff=filterStart.value*Math.pow(filterEnd.value/filterStart.value,ctx.currentTime/filterEnd.at);
+      scrape.value=cutoff;
+      audio.event('parry',0,0,1);
+      const scheduled=drum.frequency.values;
+      const outgoing=scheduled.filter(point=>point.at<=ctx.currentTime).at(-1)!;
+      const incoming=scheduled.find(point=>point.at>ctx.currentTime)!;
+      expect(outgoing.value).toBeCloseTo(soundingPitch,6);
+      expect(incoming.at).toBeCloseTo(ctx.currentTime+.004,8);
+      expect(incoming.value).toBe(1286);
+      expect(scrape.values.filter(point=>point.at<=ctx.currentTime).at(-1)?.value).toBeCloseTo(cutoff,6);
+    } finally {audio.dispose();}
+  });
+});
+
+test('a muted delayed victory bell has no attack left after immediate unmute and retry',async()=>{
+  await withAudio(false,async contexts=>{
+    const audio=createAudio();
+    try {
+      await audio.unlock();
+      const ctx=contexts[0];
+      audio.event('victory',0,0,1);
+      const bell=ctx.connectedSources().find(s=>s.frequency.values[0]?.value===440)!;
+      const outlet=bell.target!;
+      expect(outlet.gain.values.some(point=>point.at>=.25&&point.value>0)).toBe(true);
+      ctx.currentTime=.04;audio.setMuted(true);audio.setMuted(false);
+      audio.event('start',0,0,1);
+      expect(outlet.gain.values.some(point=>point.at>=.25&&point.value>0)).toBe(false);
+      expect(outlet.reaches(ctx.destination)).toBe(false);
+      expect(ctx.connectedSources().length).toBe(4);
+    } finally {audio.dispose();}
+  });
+});

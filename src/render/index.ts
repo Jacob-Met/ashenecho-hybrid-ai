@@ -147,7 +147,7 @@ precision highp float;void main(){}`);
   let elapsed=0,frame=0;
   let eyeX=NaN,eyeY=NaN,eyeZ=NaN,targetX=NaN,targetY=NaN,targetZ=NaN;
   let playerX=NaN,playerZ=NaN,bossX=NaN,bossZ=NaN,lastWeather=NaN,hadBell=false;
-  function render(st:GameState,dt:number){
+  function render(st:GameState,dt:number,forceShadow=false){
     elapsed+=Math.min(.1,dt);frame++;streamIndex=frame%3;
     const aspect=canvas.width/canvas.height,title=st.phase==='title',mobile=aspect<.95;
     const mx=(st.boss.x+st.player.x)*.5,mz=(st.boss.z+st.player.z)*.5;
@@ -169,7 +169,7 @@ precision highp float;void main(){}`);
     for(let i=0;i<batches.length;i++){const b=batches[i]!;if(b.count<=b.fixed)continue;gpu.bindBuffer(gpu.ARRAY_BUFFER,b.streams[streamIndex]!);gpu.bufferSubData(gpu.ARRAY_BUFFER,b.fixed*64,b.data,b.fixed*16,(b.count-b.fixed)*16);}
     stats.drawCalls=0;stats.triangles=0;
     gpu.enable(gpu.DEPTH_TEST);
-    if(frame%shadowPeriod===1){
+    if(forceShadow||frame%shadowPeriod===1){
       gpu.bindFramebuffer(gpu.FRAMEBUFFER,fb);gpu.viewport(0,0,shadowSize,shadowSize);gpu.clear(gpu.DEPTH_BUFFER_BIT);
       gpu.useProgram(depth);draw(true);
     }

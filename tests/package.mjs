@@ -16,6 +16,12 @@ assert.equal(lifecycle.synthetic.status,'passed');
 assert.equal(lifecycle.navigation.status,'completed');
 assert.deepEqual(lifecycle.errors,[]);
 for(const k of ['version','sourceCommit','sourceTree','sourceDirty'])assert.equal(source[k],lifecycle.build[k]);
+const paused=await Bun.file(stage+'/pause-presentation.json').json();
+assert.equal(paused.status,'passed');assert.deepEqual(paused.errors,[]);
+for(const k of ['version','sourceCommit','sourceTree','sourceDirty'])assert.equal(source[k],paused.build[k]);
+for(const receipt of ['verification.json','lifecycle-verification.json','pause-presentation.json']){
+  assert.equal(Buffer.compare(Buffer.from(await Bun.file(stage+'/'+receipt).arrayBuffer()),Buffer.from(await Bun.file(app+'/media/'+receipt).arrayBuffer())),0,'Archive receipt mismatch '+receipt);
+}
 assert.equal(bundledReport.functionalStatus,'passed');
 for(const k of ['version','sourceCommit','sourceTree'])assert.equal(source[k],bundledReport.build[k]);
 async function compare(dir,relative=''){
@@ -46,7 +52,7 @@ try {
   assert.deepEqual(await page.evaluate(()=>fetch('/build.json').then(r=>r.json())),source);
   await page.getByRole('button',{name:'Enter the courtyard'}).click();
   await page.waitForFunction(()=>window.__ASHENECHO__.snapshot().phase==='combat');
-  const result={status:'passed',build:source,archiveBytes:Bun.file(app+'/artifacts/AshenEcho-web.zip').size,allDistBytesMatched:true,lifecycleReceiptMatched:true,dependencyInstallRequired:false,launcher:'sh START.sh',browser:await browser.version(),ready:true,enteredCombat:true,errors};
+  const result={status:'passed',build:source,archiveBytes:Bun.file(app+'/artifacts/AshenEcho-web.zip').size,allDistBytesMatched:true,combatReceiptMatched:true,lifecycleReceiptMatched:true,pauseReceiptMatched:true,dependencyInstallRequired:false,launcher:'sh START.sh',browser:await browser.version(),ready:true,enteredCombat:true,errors};
   assert.equal(errors.length,0);
   await Bun.write(app+'/media/package-verification.json',JSON.stringify(result,null,2)+'\n');
   console.log(JSON.stringify(result,null,2));

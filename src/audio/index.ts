@@ -16,6 +16,20 @@ interface Voice {
   batch:number;
 }
 
+function holdAtCurrentValue(param:AudioParam,now:number) {
+  if(typeof param.cancelAndHoldAtTime==='function'){param.cancelAndHoldAtTime(now);return;}
+  const current=param.value;
+  param.cancelScheduledValues(now);
+  param.setValueAtTime(current,now);
+}
+
+function resetFrequency(param:AudioParam,now:number,readyAt:number) {
+  // Dropping a future ramp endpoint also removes its in-progress glide.
+  // Keep the outgoing pitch during the fade before scheduling the new attack.
+  if(readyAt>now)holdAtCurrentValue(param,now);
+  else param.cancelScheduledValues(now);
+}
+
 function createVoice(ctx:AudioContext):Voice {
   const outlet=ctx.createGain();
   outlet.gain.value=0;
@@ -110,9 +124,7 @@ export function createAudio(): GameAudio {
     const gain=candidate.outlet.gain;
     if(candidate.connected&&candidate.end>now) {
       // Fade a stolen voice before reattacking to avoid a waveform discontinuity.
-      const level=gain.value;
-      if(typeof gain.cancelAndHoldAtTime==='function')gain.cancelAndHoldAtTime(now);
-      else {gain.cancelScheduledValues(now);gain.setValueAtTime(level,now);}
+      holdAtCurrentValue(gain,now);
       candidate.readyAt=now+0.004;
       gain.linearRampToValueAtTime(0,candidate.readyAt);
     } else {
@@ -148,7 +160,7 @@ export function createAudio(): GameAudio {
     if(!voice)return;
     const at=voice.readyAt+delay,osc=voice.source,env=voice.outlet.gain;
     if(osc.type!==type)osc.type=type;
-    osc.frequency.cancelScheduledValues(now);
+    resetFrequency(osc.frequency,now,voice.readyAt);
     osc.frequency.setValueAtTime(freq,at);
     osc.frequency.exponentialRampToValueAtTime(endFreq,at+span*0.8);
     env.setValueAtTime(0.0001,at);
@@ -162,7 +174,7 @@ export function createAudio(): GameAudio {
     const now=graph.ctx.currentTime,voice=acquire(graph.scrapes,graph.master,now);
     if(!voice)return;
     const at=voice.readyAt,f=voice.filter.frequency,env=voice.outlet.gain;
-    f.cancelScheduledValues(now);
+    resetFrequency(f,now,voice.readyAt);
     f.setValueAtTime(freq,at);
     f.exponentialRampToValueAtTime(Math.max(80,freq*0.35),at+span);
     env.setValueAtTime(strength,at);

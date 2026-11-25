@@ -12,6 +12,8 @@ interface Observation {
   active:boolean;
 }
 const historySeconds = 1.6;
+// A chained feinted sweep includes active, recovery, the combo gap, and windup.
+const blockPairSeconds = 2.2;
 const minDecisionGap = 1.25;
 const repeatGap = 2.5;
 const heartbeatSeconds = 4;
@@ -65,7 +67,7 @@ export class CombatObserver {
       const blocks = trace.blocks - this.blocks;
       const dodges = trace.dodges - this.dodges;
       const greedy = trace.greedyChains - this.greedy;
-      const blockPair = blocks > 0 && (blocks >= 2 || time - this.lastBlock <= historySeconds);
+      const blockPair = blocks > 0 && (blocks >= 2 || time - this.lastBlock <= blockPairSeconds);
       const thirdAttack = attacks > 0 && (attacks >= 3 || (attacks === 2 && time - this.lastAttack <= historySeconds) || time - this.priorAttack <= historySeconds);
       const parryPair = parries > 0 && (parries >= 2 || time - this.lastParry <= historySeconds);
       const dodgePair = dodges > 0 && (dodges >= 2 || time - this.lastDodge <= historySeconds);

@@ -32,10 +32,16 @@ let count=0;
 let totalCpu=0;
 let totalFrame=0;
 let frameCount=0;
+let windowSamples=0;
+let lastPresented=0;
+let reportedTriangles=0;
 let lastReport=0;
 let frameHandle=0;
 let contextLost=false;
 let contextRestorePending=false;
+let presentationDirty=true;
+let presentationPaused=false;
+let presentedDoctrine=game.state.doctrine;
 
 function unlockAudio(){const epoch=lifecycleEpoch;void audio.unlock().catch(()=>{if(epoch===lifecycleEpoch&&!runtimeSuspended&&!muted&&!disposed)ui.notice('Tap sound to enable audio.');});}
 function syncActivity(){
@@ -50,8 +56,8 @@ function syncActivity(){
  }
  if(!suspended&&!muted)void audio.resumeIfUnlocked();
 }
-function start(){if(parked||disposed||contextLost)return;paused=false;syncActivity();unlockAudio();game.start();ai.tick(game.state);}
-function retry(){if(parked||disposed||contextLost)return;paused=false;syncActivity();unlockAudio();game.retry();ai.tick(game.state);}
+function start(){if(parked||disposed||contextLost)return;paused=false;syncActivity();unlockAudio();game.start();presentationDirty=true;ai.tick(game.state);}
+function retry(){if(parked||disposed||contextLost)return;paused=false;syncActivity();unlockAudio();game.retry();presentationDirty=true;ai.tick(game.state);}
 function setAirplane(enabled:boolean){ai.setAirplane(enabled);ui.notice(enabled?'Airplane mode · the duel stays local.':'Online mode · cloud requires project setup.');}
 function toggleAudio(){muted=!muted;syncActivity();if(!muted&&!paused&&!document.hidden)unlockAudio();ui.notice(muted?'Sound muted.':'Sound on.');}
 const ui=createUI(root,{
@@ -76,14 +82,18 @@ function percentile(source:Float64Array):number{return percentile95(source,count
 function report(now:number){
  const elapsed=now-lastReport;
  perf.fps=elapsed>0?frameCount*1000/elapsed:0;
- perf.frameMs=frameCount?totalFrame/frameCount:0;
- perf.cpuMs=frameCount?totalCpu/frameCount:0;
- perf.cpuP95=percentile(cpuSamples);
- cpuStages.simulationP95=percentile(simSamples);cpuStages.renderP95=percentile(renderSamples);cpuStages.uiAudioP95=percentile(uiSamples);
- perf.frameP95=percentile(frameSamples);
- perf.samples=count;
- perf.drawCalls=renderer.stats.drawCalls;
- totalCpu=0;totalFrame=0;frameCount=0;lastReport=now;
+ // Paused callbacks do not replace the last active rendering measurements.
+ if(windowSamples){
+  perf.frameMs=totalFrame/windowSamples;
+  perf.cpuMs=totalCpu/windowSamples;
+  perf.cpuP95=percentile(cpuSamples);
+  cpuStages.simulationP95=percentile(simSamples);cpuStages.renderP95=percentile(renderSamples);cpuStages.uiAudioP95=percentile(uiSamples);
+  perf.frameP95=percentile(frameSamples);
+  perf.samples=count;
+ }
+ perf.drawCalls=frameCount?renderer.stats.drawCalls:0;
+ reportedTriangles=frameCount?renderer.stats.triangles:0;
+ totalCpu=0;totalFrame=0;frameCount=0;windowSamples=0;lastReport=now;
 }
 function finishRun(){
  if(game.state.run===completeRun)return;
@@ -118,16 +128,31 @@ function frame(now:number){
   if(game.state.phase==='dead'||game.state.phase==='victory')finishRun();
  }
  const afterSim=performance.now();
- renderer.render(game.state,active?dt:0);
+ // Present a frozen scene once, then retain its composited pixels until invalidated.
+ const frozen=!active,doctrineChanged=presentedDoctrine!==game.state.doctrine;
+ const didPresent=active||presentationDirty||!presentationPaused||doctrineChanged;
+ if(didPresent){
+  renderer.render(game.state,active?dt:0,frozen);
+  presentationDirty=false;
+  presentedDoctrine=game.state.doctrine;
+ }
+ presentationPaused=frozen;
  const afterRender=performance.now();
- uiClock+=dt;
- if(uiClock>=.1){uiClock=0;ui.update(game.state,ai.telemetry,perf);audio.update(game.state);}
+ uiClock+=elapsed/1000;
+ if(uiClock>=.1||doctrineChanged){uiClock=0;ui.update(game.state,ai.telemetry,perf);audio.update(game.state);}
  const afterUI=performance.now();
  if(now-lastReport>=1000)report(now);
  const cpu=performance.now()-begin;
- simSamples[ring]=afterSim-begin;renderSamples[ring]=afterRender-afterSim;uiSamples[ring]=afterUI-afterRender;
- frameSamples[ring]=elapsed;cpuSamples[ring]=cpu;ring=(ring+1)%600;count=Math.min(600,count+1);
- totalCpu+=cpu;totalFrame+=elapsed;frameCount++;
+ if(didPresent)frameCount++;
+ if(active&&didPresent){
+  if(lastPresented){
+   const interval=now-lastPresented;
+   simSamples[ring]=afterSim-begin;renderSamples[ring]=afterRender-afterSim;uiSamples[ring]=afterUI-afterRender;
+   frameSamples[ring]=interval;cpuSamples[ring]=cpu;ring=(ring+1)%600;count=Math.min(600,count+1);
+   totalCpu+=cpu;totalFrame+=interval;windowSamples++;
+  }
+  lastPresented=now;
+ }else lastPresented=0;
  scheduleFrame();
 }
 function clearInput(){
@@ -136,11 +161,11 @@ function clearInput(){
 }
 function resetTiming(){
  last=performance.now();accumulator=0;uiClock=0;
- lastReport=last;totalCpu=0;totalFrame=0;frameCount=0;
+ lastReport=last;totalCpu=0;totalFrame=0;frameCount=0;windowSamples=0;lastPresented=0;
 }
 function stopFrame(){cancelAnimationFrame(frameHandle);frameHandle=0;}
 function scheduleFrame(){if(!frameHandle&&!parked&&!disposed&&!contextLost&&!document.hidden)frameHandle=requestAnimationFrame(frame);}
-function resize(){if(!disposed&&!contextLost)renderer.resize();}
+function resize(){if(!disposed&&!contextLost){renderer.resize();presentationDirty=true;}}
 function reloadRestoredContext(){if(contextRestorePending&&!parked&&!document.hidden&&!disposed){location.reload();return true;}return false;}
 function resumeSound(event:Event){if(event.isTrusted&&!runtimeSuspended&&!muted)void audio.resumeIfUnlocked();}
 window.addEventListener('resize',resize,{passive:true});
@@ -150,7 +175,7 @@ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contex
 canvas.addEventListener('webglcontextrestored',()=>{if(!disposed){contextRestorePending=true;reloadRestoredContext();}});
 document.addEventListener('visibilitychange',()=>{
  if(disposed||reloadRestoredContext())return;
- if(document.hidden){clearInput();stopFrame();}
+ if(document.hidden){clearInput();stopFrame();}else presentationDirty=true;
  resetTiming();syncActivity();scheduleFrame();
 });
 window.addEventListener('pagehide',event=>{
@@ -177,7 +202,7 @@ const testSurface={
   get stagger(){return game.state.boss.stagger},
  }),
  snapshot:()=>structuredClone(game.state),
- performance:()=>({...perf,cpuStages:{...cpuStages},errors:renderer.stats.errorCount,triangles:renderer.stats.triangles,width:renderer.stats.width,height:renderer.stats.height}),
+ performance:()=>({...perf,sampleScope:'consecutive active renderer submissions; frozen redraws excluded',cpuStages:{...cpuStages},errors:renderer.stats.errorCount,triangles:reportedTriangles,width:renderer.stats.width,height:renderer.stats.height}),
  telemetry:()=>({...ai.telemetry}),
  input:(action:keyof GameInput,value:boolean|number=true)=>{
   if(action==='moveX'||action==='moveZ')ui.input[action]=Math.max(-1,Math.min(1,Number(value)));

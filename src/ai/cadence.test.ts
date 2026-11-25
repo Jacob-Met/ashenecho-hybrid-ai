@@ -96,3 +96,53 @@ test('park discards a queued habit while preserving the current duel',()=>{
   expect(seen.map(t=>t.kind)).toEqual(['punish']);
   game.state.time=2.6; ai.tick(game.state);expect(seen.map(t=>t.kind)).toEqual(['punish','wait']);ai.dispose();
 });
+
+for (const [run,secondBlockStep] of [[1,180],[2,192],[3,203]] as const) {
+  test(`held guard dispatches on the second blocked strike in duel ${run}`,()=>{
+    const game=createGame(), keys=input();keys.block=true;
+    const blocks:number[]=[], counters:number[]=[];
+    let step=0;
+    const ai=createHybridAI(t=>{game.applyTactic(t);if(t.kind==='break-guard')counters.push(step);});
+    try {
+      game.start();for(let i=1;i<run;i++)game.retry();ai.tick(game.state);
+      for(step=1;step<=secondBlockStep;step++) {
+        game.step(1/60,keys);
+        if(game.state.trace.blocks>blocks.length)blocks.push(step);
+        ai.tick(game.state);
+      }
+      expect(blocks).toEqual([94,secondBlockStep]);
+      expect(counters).toEqual([secondBlockStep]);
+    } finally {ai.dispose();}
+  });
+}
+
+test('guarding isolated strikes across a missed boss hit does not trigger a block pair',()=>{
+  const game=createGame(), keys=input(), counters:Tactic[]=[];
+  const ai=createHybridAI(t=>{game.applyTactic(t);if(t.kind==='break-guard')counters.push(t);});
+  try {
+    game.start();ai.tick(game.state);
+    for(let step=1;step<=320&&game.state.trace.blocks<2;step++) {
+      keys.block=game.state.trace.blocks===0 || game.state.trace.hitsTaken>0;
+      game.step(1/60,keys);ai.tick(game.state);
+    }
+    expect(game.state.trace.blocks).toBe(2);expect(game.state.trace.hitsTaken).toBe(1);
+    expect(counters).toEqual([]);
+  } finally {ai.dispose();}
+});
+
+test('repeated attack presses dispatch punish on the first accepted greedy chain',()=>{
+  const game=createGame(), keys=input(), attacks:number[]=[], counters:number[]=[];
+  let step=0;
+  const ai=createHybridAI(t=>{game.applyTactic(t);if(t.kind==='punish')counters.push(step);});
+  try {
+    game.start();ai.tick(game.state);
+    for(step=1;step<=50;step++) {
+      keys.attack=(step-1)%8===0;
+      game.step(1/60,keys);
+      if(game.state.trace.attacks>attacks.length)attacks.push(step);
+      ai.tick(game.state);
+    }
+    expect(attacks).toEqual([1,25,49]);expect(game.state.trace.greedyChains).toBe(1);
+    expect(counters).toEqual([49]);
+  } finally {ai.dispose();}
+});

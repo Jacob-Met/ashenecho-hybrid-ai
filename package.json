@@ -9,7 +9,7 @@
     "dev": "bun scripts/serve.ts",
     "start": "bun scripts/serve.ts",
     "typecheck": "tsc --noEmit",
-    "verify": "bun tests/verify.mjs && bun tests/lifecycle.mjs",
+    "verify": "bun tests/pause-presentation.mjs && bun tests/verify.mjs && bun tests/lifecycle.mjs",
     "package": "bun scripts/package.ts",
     "verify:package": "bun tests/package.mjs"
   },
