@@ -1,0 +1,34 @@
+{
+  "kind": "verification-checkpoint",
+  "status": "inProgress",
+  "releaseEligible": false,
+  "runId": "3b04f798-c4c9-4733-88a4-127bacaa4a06",
+  "startedAt": "2026-11-25T01:21:50.285Z",
+  "updatedAt": "2026-11-25T01:22:07.438Z",
+  "stage": "captured 02-courtyard",
+  "mode": "online",
+  "browserVersion": "158.0.8127.0",
+  "builds": {
+    "online": {
+      "sourceCommit": "7fa2ddf34975afaca468e950a30cc77fc77ec1ba",
+      "sourceTree": "983abe477602d626e7d875f0d8e66c1267925e03",
+      "version": "1.3.0",
+      "sourceDirty": false
+    }
+  },
+  "completedCaptures": [
+    {
+      "name": "01-title",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "02-courtyard",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "completedModes": [],
+  "mobile": {},
+  "errors": []
+}

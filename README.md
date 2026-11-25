@@ -2,11 +2,11 @@
 
 **Steel remembers. So does your enemy.** A rain-swept temple duel, built with TypeScript, raw WebGL 2 and procedural Web Audio. Parry the gatekeeper, break his posture, land a deathblow. A local tactician responds to immediate habits; an optional cloud director changes the next encounter.
 
-![AshenEcho rain temple duel](docs/verification/v1.2.0/02-courtyard.webp)
+![AshenEcho rain temple duel](docs/verification/v1.3.0/02-courtyard.webp)
 
 ## Play the development build
 
-[Download the prebuilt web ZIP](artifacts/AshenEcho-web.zip). Extract it and run `START.cmd` on Windows or `sh START.sh` on macOS/Linux, then open http://localhost:4173. Bun is needed to serve the files; no dependency installation is required. Read the [v1.2.0 development release notes](RELEASE.md) for the verified source, measurements and remaining gates.
+[Download the prebuilt web ZIP](artifacts/AshenEcho-web.zip). Extract it and run `START.cmd` on Windows or `sh START.sh` on macOS/Linux, then open http://localhost:4173. Bun is needed to serve the files; no dependency installation is required. Read the [v1.3.0 development release notes](RELEASE.md) for the verified source, measurements and remaining gates.
 
 ## Run from source
 
@@ -16,7 +16,7 @@ bun run build
 bun run dev
 ```
 
-Open http://localhost:4173. The game runs without Firebase credentials or a device model. The telemetry drawer names the actual backend. Service worker caching makes a previously opened build available offline.
+Open http://localhost:4173. The game runs without Firebase credentials or a device model. The telemetry drawer identifies the source of the last applied tactic. Service worker caching makes a previously opened build available offline.
 
 ## Controls
 
@@ -60,10 +60,12 @@ The original SPEC.md and Apache-2.0 LICENSE are retained. No external images, fo
 
 ## Development build evidence
 
-The source-pinned v1.2.0 gate completed online and actual browser-offline parry, death, adaptive retry, posture break and deathblow. Airplane mode survived a cached reload with connectivity disabled. Movement, pause/resume, touch, live trace readouts and portrait/landscape bounds passed with zero console/WebGL errors. TypeScript reported zero errors; all 48 Bun tests passed. The [full report](docs/verification/v1.2.0.json) records source, renderer and timings. All ten full-game screenshots and targeted craft captures were visually reviewed.
+The source-pinned v1.3.0 gate completed online and actual browser-offline parry, death, adaptive retry, posture break and deathblow. Airplane mode survived a cached reload with connectivity disabled. Movement, pause/resume, touch, live trace readouts and portrait/landscape bounds passed with zero console/WebGL errors. TypeScript reported zero errors; all 67 Bun tests / 980 assertions passed. The [full report](docs/verification/v1.3.0.json) records source, renderer and timings. All ten full-game screenshots, frozen-presentation images and targeted craft captures were visually reviewed.
 
-Chromium 158 used SwiftShader with a 704×396 internal desktop framebuffer and native-resolution HTML/CSS UI. Main-thread frame-work p95 was 3.1 ms online and 13.8 ms offline. Offline CPU and both frame-time targets missed. Physical hardware performance and model latency remain unmeasured. Historical [v1.0](docs/verification/v1.0.0.json) and [v1.1](docs/verification/v1.1.0.json) evidence remain separate.
+This wave adds physical defeat poses, stronger roof silhouettes, per-step habit observation, bounded audio voices, safe replacement of busy model sessions and frozen-frame presentation. The Director shows total applied-decision time, observation wait and model request time separately. Empty request time is not reported as model inference.
 
-The [lifecycle gate](docs/verification/v1.2.0-lifecycle.json) separates synthetic checks from actual history-cache eligibility. Synthetic parking/restoration passed; actual history traversal did not use the cache and Chromium reported a masked reason. The [package check](docs/verification/v1.2.0-package.json) matched extracted bytes and both receipts, ran the launcher and entered combat without errors. Packaging rejects stale evidence and builds from uncommitted source.
+Chromium 158 used SwiftShader with a 704×396 internal desktop framebuffer and native-resolution HTML/CSS UI. Main-thread frame-work p95 was 7.9 ms online and 22.2 ms offline. Both main-thread p95 checks missed the below-4-ms target. Both browser interval p95 checks missed the below-16.6-ms target. Metrics now sample consecutive active renderer submissions, excluding frozen redraws and first-resume intervals; earlier versions use a different scope. Physical hardware performance and model latency remain unmeasured. Historical [v1.0](docs/verification/v1.0.0.json), [v1.1](docs/verification/v1.1.0.json) and [v1.2](docs/verification/v1.2.0.json) evidence remain separate.
 
-`bun run package` creates the ZIP and checksum; `bun run verify:package` checks its fresh extraction. Browser CI is available by manual dispatch; the first GitHub-hosted attempt failed before runner allocation and executed no steps. `CHROMIUM_PATH` selects another supported executable. Open Xcode separately for native development. [Release notes](RELEASE.md) describe current behavior, the rejected sky optimization and remaining gates.
+The [lifecycle gate](docs/verification/v1.3.0-lifecycle.json) separates synthetic checks from actual history-cache eligibility. Actual same-origin history traversal did not restore the document from the browser cache. The receipt retains Chromium’s reported reason; the separate synthetic checks do not establish actual cache restoration. The [frozen-presentation gate](docs/verification/v1.3.0-pause.json) verifies retained pixels, no redundant draws, resize, retry and recovery. Its visibility check is synthetic and its instrumented timings are not a benchmark. The [package check](docs/verification/v1.3.0-package.json) matched extracted bytes and all three receipts, ran the launcher and entered combat without errors.
+
+`bun run package` creates the ZIP and checksum; `bun run verify:package` checks its fresh extraction. Packaging rejects stale evidence and builds from uncommitted source. Browser and native CI are available by manual dispatch. Hosted attempts failed before runner allocation and executed no build steps; native compilation is still unverified. `CHROMIUM_PATH` selects another supported executable. [Release notes](RELEASE.md) retain failed attempts and remaining gates.

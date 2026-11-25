@@ -1,0 +1,108 @@
+{
+  "ref": "dfb489ef7477c694d206e732a9bb8869f69d6011",
+  "sourceFiles": [
+    "src/game/index.ts",
+    "src/game/pulse.ts",
+    "src/render/index.ts",
+    "src/render/mesh.ts",
+    "src/render/paving.ts",
+    "src/render/rain.ts",
+    "src/render/scene.ts",
+    "src/render/shaders.ts",
+    "src/render/weapon.ts"
+  ],
+  "bundleSHA256": "2985b2b5917beb8c0ec44155df1319832cf2724f4197e10cf1021118dccbf616",
+  "browser": "158.0.8127.0",
+  "flags": [
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--autoplay-policy=no-user-gesture-required",
+    "--disable-dev-shm-usage",
+    "--disk-cache-size=1048576"
+  ],
+  "fixture": "Integrated game + renderer only. Actual player inputs reach death/victory. No UI. Pose clock 200/600ms from the terminal transition, and first render after retry.",
+  "errors": [],
+  "captures": [
+    {
+      "label": "warden-200ms",
+      "path": "src/render/.qa/outcome/warden-200ms.png",
+      "sha256": "1096f81377fe8a57d4f99cd4497efadc558de2cd129b68186b5422e873c2a4e9",
+      "phase": "victory",
+      "run": 1,
+      "poseMs": 200,
+      "stats": {
+        "drawCalls": 15,
+        "triangles": 82751,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "label": "warden-600ms",
+      "path": "src/render/.qa/outcome/warden-600ms.png",
+      "sha256": "44f59525c248d54caa74f702625ae7ade2e189088b8dcaccc9fc8b852e9d85bf",
+      "phase": "victory",
+      "run": 1,
+      "poseMs": 600,
+      "stats": {
+        "drawCalls": 15,
+        "triangles": 82295,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "label": "wanderer-200ms",
+      "path": "src/render/.qa/outcome/wanderer-200ms.png",
+      "sha256": "27e1e9f2c576ec7f692a7d3ab9aaf1b1d5a6dba7ba9f50ff63e88478b52bb878",
+      "phase": "dead",
+      "run": 1,
+      "poseMs": 200,
+      "stats": {
+        "drawCalls": 15,
+        "triangles": 82295,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "label": "wanderer-600ms",
+      "path": "src/render/.qa/outcome/wanderer-600ms.png",
+      "sha256": "66f81b81110c59dbb0b548a8818719f26a37c7ab2d772556a2a0b6ee9548f196",
+      "phase": "dead",
+      "run": 1,
+      "poseMs": 600,
+      "stats": {
+        "drawCalls": 15,
+        "triangles": 82295,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "label": "retry-standing",
+      "path": "src/render/.qa/outcome/retry-standing.png",
+      "sha256": "b7b6e34bdad2a1da804ccea4d5c7d264270b864b34fddd1658bb553a6c71034c",
+      "phase": "combat",
+      "run": 2,
+      "poseMs": 0,
+      "stats": {
+        "drawCalls": 15,
+        "triangles": 82295,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "build": {
+    "sourceCommit": "7fa2ddf34975afaca468e950a30cc77fc77ec1ba",
+    "sourceTree": "983abe477602d626e7d875f0d8e66c1267925e03",
+    "version": "1.3.0",
+    "sourceDirty": false
+  },
+  "method": "DEBUG=pw:browser native stderr, separate from application console and WebGL error checks",
+  "messages": [
+    "2026-11-25T01:34:38.606Z pw:browser [pid=44][err] [1124/173438.604068:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T01:34:38.689Z pw:browser [pid=44][err] [1124/173438.680714:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T01:35:12.132Z pw:browser [pid=44][err] [1124/173512.051361:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=10",
+    "2026-11-25T01:35:48.710Z pw:browser [pid=44][err] [1124/173548.690313:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=20",
+    "2026-11-25T01:36:23.707Z pw:browser [pid=44][err] [1124/173623.666270:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=30",
+    "2026-11-25T01:36:34.040Z pw:browser [pid=44][err] [1124/173634.007439:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=40",
+    "2026-11-25T01:36:53.386Z pw:browser [pid=44][err] [1124/173653.328964:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=50",
+    "2026-11-25T01:37:05.404Z pw:browser [pid=44][err] [1124/173705.393547:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=60",
+    "2026-11-25T01:37:10.743Z pw:browser [pid=44][err] [1124/173710.735573:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=70",
+    "2026-11-25T01:37:55.299Z pw:browser [pid=44][err] [1124/173755.293590:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=80",
+    "2026-11-25T01:38:04.000Z pw:browser [pid=44][err] [1124/173803.862354:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=90",
+    "2026-11-25T01:38:31.512Z pw:browser [pid=44][err] [1124/173831.444432:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=100",
+    "2026-11-25T01:38:31.515Z pw:browser [pid=44][err] [1124/173831.452020:WARNING:../services/audio/sync_reader.cc:178] (log cap reached, suppressing further logs)",
+    "2026-11-25T01:39:01.525Z pw:browser [pid=44][err] [1124/173901.523586:ERROR:../gpu/command_buffer/service/shared_image/shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.",
+    "2026-11-25T01:40:00.333Z pw:browser [pid=44][err] [1124/174000.260106:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=10",
+    "2026-11-25T01:40:31.662Z pw:browser [pid=44][err] [1124/174031.632499:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=20",
+    "2026-11-25T01:40:34.122Z pw:browser [pid=44][err] [1124/174034.118966:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=30",
+    "2026-11-25T01:40:42.318Z pw:browser [pid=44][err] [1124/174042.306521:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=40",
+    "2026-11-25T01:40:45.787Z pw:browser [pid=44][err] [1124/174045.762710:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=50",
+    "2026-11-25T01:41:05.380Z pw:browser [pid=44][err] [1124/174105.347561:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=60",
+    "2026-11-25T01:41:49.118Z pw:browser [pid=44][err] [1124/174149.092183:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=70",
+    "2026-11-25T01:41:50.069Z pw:browser [pid=44][err] [1124/174150.065644:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=80",
+    "2026-11-25T01:41:50.362Z pw:browser [pid=44][err] [1124/174150.362018:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=90",
+    "2026-11-25T01:41:50.908Z pw:browser [pid=44][err] [1124/174150.887003:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=100",
+    "2026-11-25T01:41:50.911Z pw:browser [pid=44][err] [1124/174150.887929:WARNING:../services/audio/sync_reader.cc:178] (log cap reached, suppressing further logs)",
+    "2026-11-25T01:42:59.162Z pw:browser [pid=44][err] [1124/174259.157931:ERROR:../gpu/command_buffer/service/shared_image/shared_image_manager.cc:260] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.",
+    "2026-11-25T01:43:34.263Z pw:browser [pid=44][err] [1124/174334.136703:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=10",
+    "2026-11-25T01:44:03.838Z pw:browser [pid=44][err] [1124/174403.779601:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=20",
+    "2026-11-25T01:44:12.319Z pw:browser [pid=44][err] [1124/174412.316200:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=30",
+    "2026-11-25T01:44:14.576Z pw:browser [pid=44][err] [1124/174414.564521:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=40",
+    "2026-11-25T01:44:14.817Z pw:browser [pid=44][err] [1124/174414.799045:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=50",
+    "2026-11-25T01:44:17.266Z pw:browser [pid=44][err] [1124/174417.264201:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=60",
+    "2026-11-25T01:44:18.570Z pw:browser [pid=44][err] [1124/174418.540707:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=70",
+    "2026-11-25T01:44:19.294Z pw:browser [pid=44][err] [1124/174419.256294:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=80",
+    "2026-11-25T01:44:19.520Z pw:browser [pid=44][err] [1124/174419.508203:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=90",
+    "2026-11-25T01:44:21.374Z pw:browser [pid=44][err] [1124/174421.374114:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=100",
+    "2026-11-25T01:44:21.374Z pw:browser [pid=44][err] [1124/174421.374840:WARNING:../services/audio/sync_reader.cc:178] (log cap reached, suppressing further logs)",
+    "2026-11-25T01:46:16.290Z pw:browser [pid=720][err] [1124/174616.288860:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T01:46:16.328Z pw:browser [pid=720][err] [1124/174616.327266:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T01:46:17.406Z pw:browser [pid=720][err] [1124/174617.403453:WARNING:../services/audio/sync_reader.cc:154] ASR: No room in socket buffer.: Broken pipe (32)",
+    "2026-11-25T01:46:55.660Z pw:browser [pid=720][err] [1124/174655.645891:WARNING:../services/audio/sync_reader.cc:175] SyncReader::Read timed out, audio glitch count=10",
+    "2026-11-25T01:46:57.593Z pw:browser [pid=720][err] [1124/174657.592951:WARNING:../services/audio/sync_reader.cc:154] ASR: No room in socket buffer.: Broken pipe (32)"
+  ],
+  "initialProbeExceptions": [
+    "2026-11-25T01:46:16.410Z pw:browser [pid=720][err] [1124/174616.410253:INFO:CONSOLE:23] \"Uncaught TypeError: crypto.randomUUID is not a function\", source:  (23)",
+    "2026-11-25T01:46:40.167Z pw:browser [pid=720][err] [1124/174640.166192:INFO:CONSOLE:23] \"Uncaught TypeError: crypto.randomUUID is not a function\", source:  (23)"
+  ],
+  "correctedLifecycleMessages": [
+    "2026-11-25T01:50:27.890Z pw:browser [pid=20][err] [1124/175027.889785:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)",
+    "2026-11-25T01:50:27.942Z pw:browser [pid=20][err] [1124/175027.941173:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.",
+    "2026-11-25T01:50:30.942Z pw:browser [pid=20][err] [1124/175030.940154:WARNING:../services/audio/sync_reader.cc:154] ASR: No room in socket buffer.: Broken pipe (32)",
+    "2026-11-25T01:50:53.573Z pw:browser [pid=20][err] [1124/175053.572348:WARNING:../services/audio/sync_reader.cc:154] ASR: No room in socket buffer.: Broken pipe (32)"
+  ]
+}

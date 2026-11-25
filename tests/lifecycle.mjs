@@ -43,7 +43,9 @@ function installProbe() {
     events.push({type,persisted:event.persisted,trusted:event.isTrusted});
   });
   window.__ASHEN_LIFECYCLE_PROBE__={
-    documentId:crypto.randomUUID(),events,get pending(){return pending.size;},get requests(){return requests;},
+    // Only compared within this history traversal, including non-secure documents.
+    documentId:performance.timeOrigin.toString(36)+'-'+Math.random().toString(36).slice(2),
+    events,get pending(){return pending.size;},get requests(){return requests;},
     frames(count){return new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(new Error('Animation sampling timed out')),20_000);
       function next(){if(--count>0)request(next);else{clearTimeout(timer);resolve();}}
@@ -172,7 +174,6 @@ async function runScenario(key,scenario) {
   const context=await browser.newContext({viewport:{width:640,height:360},deviceScaleFactor:1});
   let timer;
   try {
-    await context.addInitScript(installProbe);
     const page=await context.newPage(),fault=Promise.withResolvers();
     page.setDefaultTimeout(stepTimeout);page.setDefaultNavigationTimeout(stepTimeout);
     page.on('pageerror',error=>fault.reject(new Error('Uncaught browser error: '+error.message)));
@@ -180,7 +181,9 @@ async function runScenario(key,scenario) {
       if(message.type()==='error')fault.reject(new Error('Browser console error: '+message.text()));
     });
     const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(key+' exceeded 150 s')),150_000);});
-    report[key]=await Promise.race([scenario(page),fault.promise,deadline]);
+    // Register injection only after this page is listening, including about:blank.
+    const run=page.addInitScript(installProbe).then(()=>scenario(page));
+    report[key]=await Promise.race([fault.promise,deadline,run]);
     console.log(key,report[key].status,key==='navigation'?'persisted='+report[key].restored:'');
   } catch(error) {
     const message=String(error?.message||error);

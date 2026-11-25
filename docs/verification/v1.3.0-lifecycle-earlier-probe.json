@@ -1,0 +1,55 @@
+{
+  "build": {
+    "sourceCommit": "7fa2ddf34975afaca468e950a30cc77fc77ec1ba",
+    "sourceTree": "983abe477602d626e7d875f0d8e66c1267925e03",
+    "sourceDirty": false,
+    "version": "1.3.0"
+  },
+  "browserVersion": "158.0.8127.0",
+  "executablePath": "/workspace/ashenecho/tmp/chromium",
+  "synthetic": {
+    "status": "passed",
+    "method": "Synthetic PageTransitionEvent",
+    "run": 1,
+    "parkedTime": 0.3833333333333333,
+    "resumedTime": 0.44999999999999996,
+    "duplicate": {
+      "unchangedTime": true,
+      "newRequests": 0,
+      "pending": 1
+    },
+    "manualPausePreserved": true,
+    "heldMovementReleased": true,
+    "terminalDisposal": true
+  },
+  "navigation": {
+    "status": "completed",
+    "method": "Real same-origin history traversal",
+    "restored": false,
+    "sameDocument": false,
+    "reasonNote": "Browser supplied notRestoredReasons.",
+    "documentId": "2292ab3e-5e37-49e8-9ddb-dc6f4b9c2406",
+    "events": [
+      {
+        "type": "pageshow",
+        "persisted": false,
+        "trusted": true
+      }
+    ],
+    "navigationType": "back_forward",
+    "reasonsAvailable": true,
+    "notRestoredReasons": {
+      "src": null,
+      "id": null,
+      "url": "http://127.0.0.1:40699/",
+      "name": null,
+      "reasons": [
+        {
+          "reason": "masked"
+        }
+      ],
+      "children": []
+    }
+  },
+  "errors": []
+}

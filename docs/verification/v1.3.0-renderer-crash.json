@@ -1,0 +1,44 @@
+{
+  "status": "failed",
+  "functionalStatus": "failed",
+  "performanceTargets": {
+    "cpuP95Below4ms": null,
+    "frameP95Below16_6ms": null
+  },
+  "build": {
+    "sourceCommit": "7fa2ddf34975afaca468e950a30cc77fc77ec1ba",
+    "sourceTree": "983abe477602d626e7d875f0d8e66c1267925e03",
+    "version": "1.3.0",
+    "sourceDirty": false
+  },
+  "builds": {
+    "online": {
+      "sourceCommit": "7fa2ddf34975afaca468e950a30cc77fc77ec1ba",
+      "sourceTree": "983abe477602d626e7d875f0d8e66c1267925e03",
+      "version": "1.3.0",
+      "sourceDirty": false
+    }
+  },
+  "failure": "evaluate: Target crashed ",
+  "stage": "attempting timed deflection",
+  "mode": "online",
+  "url": "http://127.0.0.1:4187",
+  "browserVersion": "158.0.8127.0",
+  "executablePath": "/workspace/ashenecho/tmp/chromium",
+  "captures": [
+    {
+      "name": "01-title",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "name": "02-courtyard",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "modes": [],
+  "mobile": {},
+  "errors": [],
+  "requestedRenderer": "ANGLE SwiftShader (software)"
+}

@@ -1,0 +1,92 @@
+{
+  "browser": "158.0.8127.0",
+  "refs": [
+    "6a7c3942d40dc891ea8836f895d76ba6ed948749",
+    "12c04718bcfea1867b77a52e5803af963b35fa98"
+  ],
+  "errors": [],
+  "roofMesh": {
+    "before": {
+      "vertices": 636,
+      "indices": 732,
+      "triangles": 244
+    },
+    "after": {
+      "vertices": 636,
+      "indices": 732,
+      "triangles": 244
+    }
+  },
+  "fixture": "Untouched title game state, title camera at elapsed 0, zero dt, HUD omitted. First draw includes shadow refresh.",
+  "higherResolution": "Test-only cap lifted from 704 to 1280 for appearance, same SwiftShader renderer. No performance claim.",
+  "captures": [
+    {
+      "ref": "6a7c3942d40dc891ea8836f895d76ba6ed948749",
+      "path": "src/render/.qa/roof/before-704-title.png",
+      "sha256": "41cf24ac1b935c8f97970f23971fb301fa4164f79b3cdc7c4aa98e36463f04bc",
+      "weather": 0.6,
+      "phase": "title",
+      "run": 0,
+      "time": 0,
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 136843,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "ref": "6a7c3942d40dc891ea8836f895d76ba6ed948749",
+      "path": "src/render/.qa/roof/before-1280-title.png",
+      "sha256": "41b56c32f934f94d86e39c8509f4a28a6af6a45c8e75b9d8ceec01603a39f606",
+      "weather": 0.6,
+      "phase": "title",
+      "run": 0,
+      "time": 0,
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 136843,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 1280,
+        "height": 720,
+        "errorCount": 0
+      }
+    },
+    {
+      "ref": "12c04718bcfea1867b77a52e5803af963b35fa98",
+      "path": "src/render/.qa/roof/after-704-title.png",
+      "sha256": "5d2c228ad2e17942c14901e52a5eb4d0a502a070541891d3143607079e95c8bc",
+      "weather": 0.6,
+      "phase": "title",
+      "run": 0,
+      "time": 0,
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 136843,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 704,
+        "height": 396,
+        "errorCount": 0
+      }
+    },
+    {
+      "ref": "12c04718bcfea1867b77a52e5803af963b35fa98",
+      "path": "src/render/.qa/roof/after-1280-title.png",
+      "sha256": "162fdd70ee15d28e62174e9eea11c2ebc9e9d1254ae65a2be8fb6ff96eae0326",
+      "weather": 0.6,
+      "phase": "title",
+      "run": 0,
+      "time": 0,
+      "stats": {
+        "drawCalls": 24,
+        "triangles": 136843,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "width": 1280,
+        "height": 720,
+        "errorCount": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "status": "failed",
+  "functionalStatus": "failed",
+  "performanceTargets": {
+    "cpuP95Below4ms": null,
+    "frameP95Below16_6ms": null
+  },
+  "build": {
+    "sourceCommit": "de1b3bf12ed7e66317dc6203704e550ba3280892",
+    "sourceTree": "b84df431135243e42ba03dd92ed8297161c60d93",
+    "version": "1.3.0",
+    "sourceDirty": false
+  },
+  "builds": {
+    "online": {
+      "sourceCommit": "de1b3bf12ed7e66317dc6203704e550ba3280892",
+      "sourceTree": "b84df431135243e42ba03dd92ed8297161c60d93",
+      "version": "1.3.0",
+      "sourceDirty": false
+    }
+  },
+  "failure": "screenshot: Protocol error (Page.captureScreenshot): Unable to capture screenshot\n",
+  "stage": "verified online build 1.3.0 de1b3bf12ed7",
+  "mode": "online",
+  "url": "http://127.0.0.1:4187",
+  "browserVersion": "158.0.8127.0",
+  "executablePath": "/workspace/ashenecho/tmp/chromium",
+  "captures": [],
+  "modes": [],
+  "mobile": {},
+  "errors": [],
+  "requestedRenderer": "ANGLE SwiftShader (software)"
+}

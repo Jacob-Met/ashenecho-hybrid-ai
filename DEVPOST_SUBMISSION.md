@@ -7,7 +7,7 @@ AshenEcho is a rain-swept temple duel about learning another fighter. Read the g
 
 ## Implemented paths and remaining demonstration
 
-The code integrates Firebase AI Logic through its installed SDK, keeps network inference outside the combat clock, and includes a native Swift bridge. A cold browser remains playable with deterministic local adaptation. The telemetry drawer names the backend actually running and records measured latency.
+The code integrates Firebase AI Logic through its installed SDK, keeps network inference outside the combat clock, and includes a native Swift bridge. A cold browser remains playable with deterministic local adaptation. The telemetry drawer identifies the source of the last applied tactic and separates total decision time from model request duration.
 
 A device-model fallback is not model inference. Software-rendered Chromium is not a physical 60 FPS demonstration. Before submitting, record on-device model latency and airplane-mode operation on a supported physical device, and demonstrate a real cloud doctrine mutation with a configured Firebase project. Native compilation and signing require Xcode and an Apple development environment.
 
@@ -17,11 +17,11 @@ A device-model fallback is not model inference. Software-rendered Chromium is no
 
 **0:15–0:35 · Combat.** Show one failed parry, then a perfect parry with steel impact, hitstop, and posture damage. Dodge a sweep, punish recovery, reveal the deathblow opening.
 
-**0:35–0:55 · Immediate adaptation.** Deliberately repeat a habit. Show the boss response and four-word callout. Briefly open the telemetry drawer; show the actual backend, total applied-decision time, observation wait and model request time. Only call this model inference when the model backend is confirmed active.
+**0:35–0:55 · Immediate adaptation.** Deliberately repeat a habit. Show the boss response and four-word callout. Briefly open the telemetry drawer; show the actual backend, total applied-decision time, observation wait and model request time. Only call this model inference when the Tactician row confirms that the last applied decision came from the model; readiness alone is insufficient.
 
 **0:55–1:15 · Airplane mode.** Turn off connectivity on the physical device. Continue the duel. Keep the frame counter and tactic backend visible for a short interval. State whether the demonstration uses a downloaded model or local rules.
 
-**1:15–1:40 · Cloud nemesis.** Restore connectivity and disable in-game Airplane mode before the finishing blow, then complete the run. Show the structured trace from the debug snapshot or authenticated Firestore record and the real Firebase AI Logic result. The next encounter changes doctrine, attack distribution, and atmosphere. The cloud never decides an active combat frame.
+**1:15–1:40 · Cloud nemesis.** Restore connectivity and disable in-game Airplane mode before the finishing blow, then complete the run. Show the structured trace from the debug snapshot or authenticated Firestore record and the real Firebase AI Logic result. Remain on the ended duel until the validated cloud doctrine arrives, then retry to show changed doctrine, attack distribution, and atmosphere. An immediate retry deliberately uses the local doctrine and discards any late cloud result. The cloud never decides an active combat frame.
 
 **1:40–1:55 · Native and web.** Cut between the iOS wrapper and browser build. Show touch controls, then the narrow phone HUD. Avoid implying native proof from desktop browser emulation.
 
@@ -40,4 +40,6 @@ Bun, TypeScript, raw WebGL 2, procedural Web Audio, native CSS, Firebase AI Logi
 
 ## Current development evidence
 
-The v1.2.0 source passes 48 Bun tests and real-input online/offline browser playthroughs, with ten reviewed game captures and separate lifecycle and package receipts. The scene includes doctrine-driven crosswind, committed blade trails, smoother paving joints and earned end-screen echoes. These are implementation and software-browser proofs. Hardware 60 FPS, live on-device latency, configured cloud inference and physical iOS execution remain demonstration gates. The recorded software CPU and frame-time misses must not be described as a 60 FPS result. See [release evidence](RELEASE.md).
+The v1.3.0 source passes 67 Bun tests / 980 assertions and real-input online/offline browser playthroughs, with ten reviewed game captures and separate lifecycle, frozen-presentation and package receipts. The scene includes doctrine-driven crosswind, committed blade trails, distinct defeat poses, stronger eaves and earned end-screen echoes. Habit observations run at the fixed simulation step; timing rows separate observation wait and model request duration. The bounded audio bank avoids creating nodes for each impact.
+
+These are implementation and software-browser proofs. The native CI attempt failed before runner allocation and compiled no Swift. Hardware 60 FPS, live on-device latency, configured cloud inference and physical iOS execution remain demonstration gates. Recorded software timing misses must not be described as a 60 FPS result. See [release evidence](RELEASE.md).

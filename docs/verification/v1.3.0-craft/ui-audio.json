@@ -1,0 +1,268 @@
+{
+  "kind": "Director DOM fixture using synthetic timing values; real native Web Audio API graph, no audio audition or performance measurement",
+  "source": "3e10f235de344e04c3cca4db4285596865370cc2",
+  "browserVersion": "158.0.8127.0",
+  "status": "passed",
+  "drawers": [
+    {
+      "name": "desktop",
+      "filename": "drawer-desktop.png",
+      "initial": [
+        "—",
+        "—",
+        "—"
+      ],
+      "local": [
+        "21.2 ms",
+        "20.6 ms",
+        "—"
+      ],
+      "observed": {
+        "left": 76.796875,
+        "right": 426.796875,
+        "top": 421.296875,
+        "bottom": 999.125,
+        "scrollHeight": 575,
+        "visibleHeight": 575,
+        "fitsWidth": true,
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "rows": [
+          {
+            "label": "Last decision",
+            "value": "179.3 ms",
+            "tip": "From observation to applied decision.",
+            "y": 519.234375,
+            "bottom": 535.171875,
+            "gap": 186.453125
+          },
+          {
+            "label": "Observation wait",
+            "value": "52.1 ms",
+            "tip": "Time from observation to model dispatch or local processing.",
+            "y": 546.171875,
+            "bottom": 562.109375,
+            "gap": 174.078125
+          },
+          {
+            "label": "Request elapsed",
+            "value": "126.8 ms",
+            "tip": "From model dispatch to validated response, failure, or deadline.",
+            "y": 573.109375,
+            "bottom": 589.046875,
+            "gap": 167.328125
+          }
+        ]
+      },
+      "bottomControl": {
+        "scrollTop": 0,
+        "inside": true,
+        "hit": true
+      }
+    },
+    {
+      "name": "portrait",
+      "filename": "drawer-portrait.png",
+      "initial": [
+        "—",
+        "—",
+        "—"
+      ],
+      "local": [
+        "21.2 ms",
+        "20.6 ms",
+        "—"
+      ],
+      "observed": {
+        "left": 22,
+        "right": 372,
+        "top": 205.796875,
+        "bottom": 771.625,
+        "scrollHeight": 563,
+        "visibleHeight": 563,
+        "fitsWidth": true,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "rows": [
+          {
+            "label": "Last decision",
+            "value": "179.3 ms",
+            "tip": "From observation to applied decision.",
+            "y": 297.734375,
+            "bottom": 313.671875,
+            "gap": 198.453125
+          },
+          {
+            "label": "Observation wait",
+            "value": "52.1 ms",
+            "tip": "Time from observation to model dispatch or local processing.",
+            "y": 324.671875,
+            "bottom": 340.609375,
+            "gap": 186.078125
+          },
+          {
+            "label": "Request elapsed",
+            "value": "126.8 ms",
+            "tip": "From model dispatch to validated response, failure, or deadline.",
+            "y": 351.609375,
+            "bottom": 367.546875,
+            "gap": 179.328125
+          }
+        ]
+      },
+      "bottomControl": {
+        "scrollTop": 0,
+        "inside": true,
+        "hit": true
+      }
+    },
+    {
+      "name": "landscape",
+      "filename": "drawer-landscape.png",
+      "initial": [
+        "—",
+        "—",
+        "—"
+      ],
+      "local": [
+        "21.2 ms",
+        "20.6 ms",
+        "—"
+      ],
+      "observed": {
+        "left": 33.75,
+        "right": 383.75,
+        "top": 67.8125,
+        "bottom": 333,
+        "scrollHeight": 575,
+        "visibleHeight": 262,
+        "fitsWidth": true,
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "rows": [
+          {
+            "label": "Last decision",
+            "value": "179.3 ms",
+            "tip": "From observation to applied decision.",
+            "y": 165.75,
+            "bottom": 181.6875,
+            "gap": 186.453125
+          },
+          {
+            "label": "Observation wait",
+            "value": "52.1 ms",
+            "tip": "Time from observation to model dispatch or local processing.",
+            "y": 192.6875,
+            "bottom": 208.625,
+            "gap": 174.078125
+          },
+          {
+            "label": "Request elapsed",
+            "value": "126.8 ms",
+            "tip": "From model dispatch to validated response, failure, or deadline.",
+            "y": 219.625,
+            "bottom": 235.5625,
+            "gap": 167.328125
+          }
+        ]
+      },
+      "bottomControl": {
+        "scrollTop": 291,
+        "inside": true,
+        "hit": true
+      }
+    }
+  ],
+  "audio": {
+    "nativeApi": true,
+    "events": 120,
+    "cold": {
+      "nodeCount": 0,
+      "sourceCount": 0,
+      "routedSources": 0,
+      "ctxState": null,
+      "automated": 0,
+      "resumes": 0,
+      "contextCount": 0
+    },
+    "warm": {
+      "nodeCount": 27,
+      "sourceCount": 11,
+      "routedSources": 1,
+      "ctxState": "running",
+      "automated": 0,
+      "resumes": 0,
+      "contextCount": 1
+    },
+    "burst": {
+      "nodeCount": 27,
+      "sourceCount": 11,
+      "routedSources": 11,
+      "ctxState": "running",
+      "automated": 1176,
+      "resumes": 0,
+      "contextCount": 1
+    },
+    "retry": {
+      "nodeCount": 27,
+      "sourceCount": 11,
+      "routedSources": 4,
+      "ctxState": "running",
+      "automated": 1227,
+      "resumes": 0,
+      "contextCount": 1
+    },
+    "muted": {
+      "nodeCount": 27,
+      "sourceCount": 11,
+      "routedSources": 1,
+      "ctxState": "running",
+      "automated": 1231,
+      "resumes": 0,
+      "contextCount": 1
+    },
+    "mutedEvents": {
+      "nodeCount": 27,
+      "sourceCount": 11,
+      "routedSources": 1,
+      "ctxState": "running",
+      "automated": 1231,
+      "resumes": 0,
+      "contextCount": 1
+    },
+    "mutedSuspend": {
+      "nodeCount": 27,
+      "sourceCount": 11,
+      "routedSources": 1,
+      "ctxState": "suspended",
+      "automated": 1231,
+      "resumes": 0,
+      "contextCount": 1
+    },
+    "resumed": {
+      "nodeCount": 27,
+      "sourceCount": 11,
+      "routedSources": 1,
+      "ctxState": "running",
+      "automated": 1232,
+      "resumes": 1,
+      "contextCount": 1
+    },
+    "disposed": {
+      "nodeCount": 27,
+      "sourceCount": 11,
+      "routedSources": 0,
+      "ctxState": "closed",
+      "automated": 1232,
+      "resumes": 1,
+      "contextCount": 1
+    }
+  },
+  "errors": []
+}

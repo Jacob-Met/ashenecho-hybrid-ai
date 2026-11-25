@@ -1,0 +1,22 @@
+{
+  "sha": "e5ddf801120b24bee09f662175c24bc313f9b96d",
+  "tree": "f8bd0246cb8cba48ae245acca9d9b8fb5b4dab70",
+  "parent": "de1b3bf12ed7e66317dc6203704e550ba3280892",
+  "branch": "work/native-v1.3",
+  "runId": 45518774876,
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 138884983101,
+      "name": "ios",
+      "status": "completed",
+      "conclusion": "failure",
+      "runnerId": 0,
+      "runnerName": "",
+      "steps": [],
+      "checkRunUrl": "https://api.github.com/repos/Jacob-Met/ashenecho-hybrid-ai/check-runs/138884983101",
+      "startedAt": "2026-11-25T00:31:50Z",
+      "completedAt": "2026-11-25T00:31:52Z"
+    }
+  ]
+}

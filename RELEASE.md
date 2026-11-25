@@ -1,6 +1,6 @@
-# AshenEcho v1.2.0 — development release
+# AshenEcho v1.3.0 — development release
 
-Sharper steel, changing rain, and a duel that survives page suspension. This wave improves combat clarity and the handoff between encounters while retaining explicit local fallbacks.
+The duel now ends in a visible physical defeat, and a paused courtyard stops issuing redundant GPU work. Immediate tactics observe accepted actions on their actual simulation step. Steel and taiko cues reuse a bounded voice bank.
 
 ## Play
 
@@ -10,38 +10,46 @@ WASD/arrows move, J strikes, K deflects (hold to guard), Space dodges, E finishe
 
 ## Changes
 
-- Brief trails follow committed blade arcs. Bell warnings and deathblow prompts retain priority over incidental dialogue without changing combat timing.
-- Doctrine weather changes crosswind and rain density. Paving joints retain their dimensions with smoother pixel coverage and wet surface detail.
-- Retry receives a local doctrine immediately. Older cloud results cannot replace a newer earned encounter, affect live combat, or cross a suspended-page lifetime.
-- The Director repaints immediately with the actual doctrine and current trace. End screens show earned lore below a fixed retry action, with long landscape text reachable by keyboard or touch. Hidden or parked pages release held controls.
-- Persisted pagehide parks the runtime, preserves manual pause and restores one frame chain. Already-enabled audio can recover without another graph. AI suspension cancels pending work; native owner tokens prevent old cleanup from resetting a replacement session.
-- Browser model histories are bounded, and first-time model preparation stays outside combat. Native unused sessions have a bounded lifetime. These paths remain capability-dependent.
-- Verification retains atomic, nonrelease progress checkpoints. Packaging requires matching clean-source combat and lifecycle receipts; `bun run verify:package` checks the extracted launcher.
+- The defeated Warden drops to one knee with his blade near the paving; the fallen Wanderer settles on his side. Poses settle within 0.6 seconds of animation time. Retry clears gait history and restores the same 114 fighter/weapon transforms as a fresh start. Roof tips and fascia have a stronger silhouette without extra mesh vertices or triangles.
+- The observer runs immediately after each fixed simulation step, including catch-up steps. It recognizes real accepted rolls, greedy attacks and held guard. Two successful blocks up to 2.2 simulation seconds apart qualify as a guard habit, so the Warden’s longer recoveries do not hide it. Recognized pending evidence still expires after 1.6 simulation seconds. Decision throttles remain separate from observation.
+- Releasing a model session releases its owned request slot. A stale, uncancelable request can no longer keep a replacement device session busy or clear that replacement’s slot on late settlement.
+- The Director separates total applied-decision time, observation wait and model request time. Request elapsed shows a dash when no model request was sent. A timed-out request retains its elapsed time and labels the applied tactic heuristic. The Tactician row identifies the source of the last applied decision; model readiness alone does not prove inference. The 120 ms request deadline is an acceptance cutoff after dispatch, not proof of end-to-end habit-response latency.
+- Audio creates eight oscillator voices and two filtered noise voices at unlock, then reuses them. Protected parry and terminal cues have priority over ambient taiko. Voice stealing preserves outgoing frequency through its short release; retry clears scheduled victory envelopes. These checks establish scheduling and resource behavior, not an audio quality or power benchmark.
+- A paused courtyard receives one fresh pose and shadow frame, then retains its composited pixels. Start, retry, resize and visibility restoration invalidate that presentation. UI readouts continue their 10 Hz wall-clock refresh. Performance rings exclude isolated frozen redraws and the first resumed presentation.
+- Packaging now requires three matching clean-source receipts: combat, lifecycle and frozen presentation. The extracted archive check compares each receipt byte-for-byte as well as every built file.
 
 ## Recorded evidence
 
-Source [cdbd765f249f](https://github.com/Jacob-Met/ashenecho-hybrid-ai/commit/cdbd765f249fa1393ec475164e5e61f6f5bd02c3), tree `4b91db89abf9a66132e765bee5a244717f61f9f4`, was built without uncommitted changes. TypeScript reported zero errors. **48 Bun tests / 878 assertions** passed. Online and actual browser-offline runs completed timed parry, death, doctrine mutation, retry, posture break and deathblow. Movement, pause/resume, touch and portrait/landscape bounds passed.
+Source [7fa2ddf34975](https://github.com/Jacob-Met/ashenecho-hybrid-ai/commit/7fa2ddf34975afaca468e950a30cc77fc77ec1ba), tree `983abe477602d626e7d875f0d8e66c1267925e03`, was built without uncommitted changes. TypeScript reported zero errors. **67 Bun tests / 980 assertions** passed. Online and actual browser-offline runs completed timed parry, death, doctrine mutation, retry, posture break and deathblow. Movement, pause/resume, touch and portrait/landscape bounds passed.
 
 | Measurement | Online | Airplane + browser offline |
 |---|---:|---:|
 | Functional playthrough | Passed | Passed |
 | Console / WebGL errors | 0 | 0 |
-| Main-thread frame work, p95 | 3.1 ms | 13.8 ms |
-| Browser frame interval, p95 | 2833.3 ms | 1833.2 ms |
-| Retry handler to combat reset | 2.3 ms | 0.7 ms |
+| Main-thread frame work, p95 | 7.9 ms | 22.2 ms |
+| Browser frame interval, p95 | 1683.3 ms | 1633.3 ms |
+| Retry handler to combat reset | 1.2 ms | 4.1 ms |
 
-The main-thread measure includes simulation, renderer submission, UI/audio and profiler work, including synchronous waits and scheduling delay. The below-4-ms target passed online and missed offline. Both software frame-time targets missed. Retry measures synchronous state reset, not the next painted frame. Chromium 158 used ANGLE Vulkan SwiftShader; high shared host load and executor stalls were observed. These results do not establish physical hardware performance.
+The main-thread measure includes simulation, renderer submission, UI/audio and profiler work, including synchronous waits and scheduling delay. Its current scope is consecutive active renderer submissions; frozen redraws and first-resume intervals are excluded. This scope differs from earlier versions. FPS counts renderer submissions, not physical display scans. Both main-thread p95 checks missed the below-4-ms target. Both browser interval p95 checks missed the below-16.6-ms target. Retry measures synchronous state reset, not the next painted frame. Chromium 158 used ANGLE SwiftShader software rendering. Shared executor stalls were observed; no physical hardware performance claim follows from this run.
 
-The lifecycle gate passed synthetic parking, restoration, held-input release, manual pause, single-frame-chain and final disposal checks with zero errors. Actual history traversal did not use the browser cache; Chromium returned a masked reason. Synthetic success is not proof of an actual cached restoration.
+[Browser-process diagnostics](docs/verification/v1.3.0-browser-diagnostics.json) separately recorded audio read timeouts and a shared-image mailbox error between modes. Their cause was not established. Those native-process messages are distinct from the application console and WebGL counts above. Audio scheduling tests and silent headless playback do not establish glitch-free audible output.
 
-A controlled ABBA experiment rejected the static sky-cache blit. Across 72 measured frames per variant, frame interval p95 worsened from 466.7 to 583.3 ms despite identical pixels and lower renderer-submission p95. Both cached blocks had worse mean cadence than either original block. The first attempt crashed before returning a sample block; its cause remains unproven. The final source uses the original sky shader. See the [raw comparison](docs/verification/v1.2.0-sky-benchmark.json) and [rejected candidate report](docs/verification/v1.2.0-rejected-sky-cache.json); these are separate from final release measurements.
+The separate [paused-presentation fixture](docs/verification/v1.3.0-pause.json) passed pixel retention, zero redundant draws, resize, retry-then-pause, resume and unchanged timing-ring checks. The frozen repeat had exactly the same decoded pixel hash. Visibility restoration used **Synthetic visibilitychange; headless tabs both visible**. Instrumentation counts WebGL calls and reads screenshots; its timing is not a performance benchmark. [Four representative captures](docs/verification/v1.3.0-pause/) accompany the receipt; the fifth repeat image is pixel-identical.
 
-The ZIP is **132,720 bytes**. Fresh extraction matched all dist bytes and both receipts, launched through `sh START.sh`, and entered combat without errors. See [checksum](artifacts/SHA256SUMS), [combat receipt](docs/verification/v1.2.0.json), [lifecycle receipt](docs/verification/v1.2.0-lifecycle.json), [package receipt](docs/verification/v1.2.0-package.json), [ten screenshots](docs/verification/v1.2.0/), and [targeted craft checks](docs/verification/v1.2.0-craft/).
+The [lifecycle gate](docs/verification/v1.3.0-lifecycle.json) passed synthetic parking, restoration, held-input release, manual pause, single-frame-chain and final disposal checks with zero errors. Actual same-origin history traversal did not restore the document from the browser cache. The receipt retains Chromium’s reported reason; the separate synthetic checks do not establish actual cache restoration.
 
-## Remaining gates
+The first lifecycle harness initialized its probe before fault listeners and used a UUID API unavailable in the initial blank document. Native diagnostics exposed that missed test-fixture exception. The corrected harness attaches listeners first and uses a document identifier without a secure-context requirement. Only this affected gate was rerun, against the unchanged built game. The final receipt records the exact harness SHA-256 `b5c150fbd9054744a0735e6cd225d1d5f44b66bd7aadfb313e9784379999a4b3`; the [earlier lifecycle receipt](docs/verification/v1.3.0-lifecycle-earlier-probe.json) is superseded. The test correction is included in this release and does not change the built application.
 
-Hardware 60 FPS, actual device-model latency, a configured live Firebase project, Xcode compilation, signing and physical iOS execution remain unverified. Default play labels local rules and the local director explicitly. The 120 ms value is an acceptance cutoff after a submitted observation, not demonstrated end-to-end habit-response latency. Native bridge tests verify JavaScript ordering, not Swift execution.
+Earlier unsuccessful v1.3 attempts remain separate: the [first capture failure](docs/verification/v1.3.0-first-capture-failure.json), [older candidate’s offline timeout](docs/verification/v1.3.0-earlier-offline-timeout.json), and [revised candidate’s Chromium crash](docs/verification/v1.3.0-renderer-crash.json). A later execution lost its handle and left only an [incomplete checkpoint](docs/verification/v1.3.0-interrupted-checkpoint.json); no terminal test result was recovered. None is counted as passing evidence. The crash cause was not established. The final run used a durable external log and heartbeat. Increasing the functional waiting deadline did not change the reported 4 ms CPU or 16.6 ms frame-interval targets.
+
+The ZIP is **136,472 bytes**. Fresh extraction matched all built bytes and all three receipts, launched through `sh START.sh`, and entered combat without errors. See [checksum](artifacts/SHA256SUMS), [combat receipt](docs/verification/v1.3.0.json), [package receipt](docs/verification/v1.3.0-package.json), [ten full-game screenshots](docs/verification/v1.3.0/), and [targeted craft checks](docs/verification/v1.3.0-craft/).
+
+## Native compilation and remaining gates
+
+A private GitHub Actions attempt requested an unsigned iOS build. It failed before runner allocation, with runner ID 0 and no executed steps. It did not compile Swift; the underlying reason was unavailable. The [attempt receipt](docs/verification/v1.3.0-native-compile-attempt.json) retains the run and job identifiers. A manual-only native workflow and the exact checked-in target command are available for a working macOS runner.
+
+Hardware 60 FPS, actual device-model latency, a configured live Firebase project, Xcode compilation, signing and physical iOS execution remain unverified. Default play labels local rules and the local director explicitly. Native bridge tests verify JavaScript ordering, not Swift execution. The controlled UI timing fixtures contain synthetic values and are separate from actual combat measurements.
 
 Source and evidence are published to private main. Version tags remain local: CLI pushes lack GitHub credentials, and the connector exposes no tag-creation operation. No public deployment or competition submission has been made.
 
-See [Firebase setup](FIREBASE_SETUP.md), [native setup](ios/README.md), and the [v1.1 release](https://github.com/Jacob-Met/ashenecho-hybrid-ai/blob/399770a29cf6bf869a4f6b8260f69fd7f902b359/RELEASE.md).
+See [Firebase setup](FIREBASE_SETUP.md), [native setup](ios/README.md), and the [v1.2 release](https://github.com/Jacob-Met/ashenecho-hybrid-ai/blob/bf629de64acd7e2f10b0bcd56327b3a4de739379/RELEASE.md).
