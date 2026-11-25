@@ -19,3 +19,27 @@ export function percentile95(source:Float64Array,count:number,scratch:Float64Arr
   }
   return scratch[rank];
 }
+
+/** Work between actual presentations, including callbacks that defer GPU submission. */
+export class PresentationTiming {
+  interval=0;cpu=0;simulation=0;render=0;uiAudio=0;
+  private last=-1;
+  private pendingCPU=0;private pendingSimulation=0;private pendingRender=0;private pendingUIAudio=0;
+  reset(){
+    this.last=-1;
+    this.pendingCPU=0;this.pendingSimulation=0;this.pendingRender=0;this.pendingUIAudio=0;
+  }
+  record(now:number,active:boolean,submitted:boolean,cpu:number,simulation:number,render:number,uiAudio:number):boolean {
+    if(!active){this.reset();return false;}
+    this.pendingCPU+=cpu;this.pendingSimulation+=simulation;this.pendingRender+=render;this.pendingUIAudio+=uiAudio;
+    if(!submitted)return false;
+    const sampled=this.last>=0;
+    if(sampled){
+      this.interval=now-this.last;this.cpu=this.pendingCPU;this.simulation=this.pendingSimulation;
+      this.render=this.pendingRender;this.uiAudio=this.pendingUIAudio;
+    }
+    this.last=now;
+    this.pendingCPU=0;this.pendingSimulation=0;this.pendingRender=0;this.pendingUIAudio=0;
+    return sampled;
+  }
+}

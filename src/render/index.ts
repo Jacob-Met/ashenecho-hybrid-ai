@@ -17,7 +17,7 @@ function view(out:Float32Array, ex:number,ey:number,ez:number,tx:number,ty:numbe
   out[2]=c*zx;out[6]=c*zy;out[10]=c*zz;out[14]=d-c*(zx*ex+zy*ey+zz*ez);
   out[3]=ortho?0:-zx;out[7]=ortho?0:-zy;out[11]=ortho?0:-zz;out[15]=ortho?1:zx*ex+zy*ey+zz*ez;
 }
-export function createRenderer(canvas:HTMLCanvasElement):Renderer {
+export function createRenderer(canvas:HTMLCanvasElement) {
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
   if(!gl) throw new Error('WebGL 2 is required to enter the courtyard.');
   const gpu=gl;
@@ -44,12 +44,24 @@ precision highp float;void main(){}`);
   const debug=gl.getExtension('WEBGL_debug_renderer_info');
   const renderer=String(debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
   const software=/swiftshader|llvmpipe/i.test(renderer);
+  const queries:WebGLQuery[]=[];
+  if(software){
+    for(let i=0;i<2;i++){
+      const query=gl.createQuery();
+      if(!query){
+        for(const handle of queries)gl.deleteQuery(handle);
+        throw new Error("Unable to allocate software renderer submission queries");
+      }
+      queries.push(query);
+    }
+  }
+  let queryHead=0,shadowRequested=false;
   const shadowSize=software?384:768, shadowPeriod=software?6:3;
   gl.useProgram(scene);gl.uniformMatrix4fv(light,false,lightMat);gl.uniform1f(gl.getUniformLocation(scene,"shadowTexel"),1/shadowSize);
   gl.useProgram(glowProgram);gl.uniform1i(gl.getUniformLocation(glowProgram,"sceneTex"),1);
   gl.useProgram(composite);gl.uniform1i(gl.getUniformLocation(composite,"sceneTex"),1);gl.uniform1i(gl.getUniformLocation(composite,"glowTex"),2);
   gl.useProgram(depth);gl.uniformMatrix4fv(depthVP,false,lightMat);
-  const stats={drawCalls:0,triangles:0,renderer,width:0,height:0,errorCount:0};
+  const stats={drawCalls:0,triangles:0,renderer,width:0,height:0,errorCount:0,submissionLimit:queries.length,pendingQueries:0,deferredFrames:0};
   function batch(shape:S){
     const geom=geometry(shape),mesh=gpu.createBuffer()!,index=gpu.createBuffer()!;
     const data=new Float32Array(16*2048);
@@ -148,7 +160,23 @@ precision highp float;void main(){}`);
   let eyeX=NaN,eyeY=NaN,eyeZ=NaN,targetX=NaN,targetY=NaN,targetZ=NaN;
   let playerX=NaN,playerZ=NaN,bossX=NaN,bossZ=NaN,lastWeather=NaN,hadBell=false;
   function render(st:GameState,dt:number,forceShadow=false){
-    elapsed+=Math.min(.1,dt);frame++;streamIndex=frame%3;
+    const delta=Math.min(.1,Math.max(0,dt));
+    elapsed+=delta;
+    if(forceShadow)shadowRequested=true;
+    // Poll only the oldest final-composite marker. Driver command order makes
+    // later markers ineligible for reuse while the oldest is still pending.
+    if(software){
+      while(stats.pendingQueries && gpu.getQueryParameter(queries[queryHead]!,gpu.QUERY_RESULT_AVAILABLE)){
+        queryHead=(queryHead+1)%2;
+        stats.pendingQueries--;
+      }
+      if(stats.pendingQueries===2){
+        drawActors(st,delta,false);
+        stats.deferredFrames++;
+        return false;
+      }
+    }
+    frame++;streamIndex=frame%3;
     const aspect=canvas.width/canvas.height,title=st.phase==='title',mobile=aspect<.95;
     const mx=(st.boss.x+st.player.x)*.5,mz=(st.boss.z+st.player.z)*.5;
     const orbit=title?Math.sin(elapsed*.10)*.62:0;
@@ -161,7 +189,7 @@ precision highp float;void main(){}`);
       cameraDirty=true;eyeX=ex;eyeY=ey;eyeZ=ez;targetX=tx;targetY=ty;targetZ=tz;
     }
     for(let i=0;i<batches.length;i++){const b=batches[i]!;b.count=b.fixed;}
-    drawActors(st,Math.min(.1,Math.max(0,dt)));
+    drawActors(st,delta);
     if(st.flash>.01)for(let i=0;i<38;i++){
       const r=(1-st.flash)*2+.1,theta=i*2.4,ex2=Math.sin(theta)*r,ez2=Math.cos(theta)*r;
       place(S.Drop,st.player.x*.55+st.boss.x*.45+ex2,1.68+Math.sin(i*4.353)*r,st.player.z*.55+st.boss.z*.45+ez2,.02,.12*st.flash+.02,.02,0xffba65,3,theta,0,i*2);
@@ -169,7 +197,8 @@ precision highp float;void main(){}`);
     for(let i=0;i<batches.length;i++){const b=batches[i]!;if(b.count<=b.fixed)continue;gpu.bindBuffer(gpu.ARRAY_BUFFER,b.streams[streamIndex]!);gpu.bufferSubData(gpu.ARRAY_BUFFER,b.fixed*64,b.data,b.fixed*16,(b.count-b.fixed)*16);}
     stats.drawCalls=0;stats.triangles=0;
     gpu.enable(gpu.DEPTH_TEST);
-    if(forceShadow||frame%shadowPeriod===1){
+    if(shadowRequested||frame%shadowPeriod===1){
+      shadowRequested=false;
       gpu.bindFramebuffer(gpu.FRAMEBUFFER,fb);gpu.viewport(0,0,shadowSize,shadowSize);gpu.clear(gpu.DEPTH_BUFFER_BIT);
       gpu.useProgram(depth);draw(true);
     }
@@ -197,10 +226,16 @@ precision highp float;void main(){}`);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,bloom.buffer);gpu.viewport(0,0,bloom.width,bloom.height);
     gpu.useProgram(glowProgram);gpu.drawArrays(gpu.TRIANGLES,0,3);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,null);gpu.viewport(0,0,canvas.width,canvas.height);gpu.useProgram(composite);
-    gpu.drawArrays(gpu.TRIANGLES,0,3);stats.drawCalls+=2;stats.triangles+=3;
+    if(software)gpu.beginQuery(gpu.ANY_SAMPLES_PASSED_CONSERVATIVE,queries[(queryHead+stats.pendingQueries)%2]!);
+    gpu.drawArrays(gpu.TRIANGLES,0,3);
+    if(software){gpu.endQuery(gpu.ANY_SAMPLES_PASSED_CONSERVATIVE);stats.pendingQueries++;}
+    stats.drawCalls+=2;stats.triangles+=3;
     if(frame===1 || frame%180===0)if(gpu.getError()!==gpu.NO_ERROR)stats.errorCount++;
+    return true;
   }
   return {stats,render,resize,dispose(){
+    for(const query of queries)gpu.deleteQuery(query);
+    stats.pendingQueries=0;
     for(const b of batches){
       for(const stream of b.streams)gpu.deleteBuffer(stream);
       for(const vao of b.vaos)gpu.deleteVertexArray(vao);
@@ -208,5 +243,5 @@ precision highp float;void main(){}`);
     }
     for(const rt of [image,bloom]){gpu.deleteFramebuffer(rt.buffer);gpu.deleteTexture(rt.tex);gpu.deleteRenderbuffer(rt.z);}
     gpu.deleteProgram(glowProgram);gpu.deleteProgram(composite);gpu.deleteTexture(shadow);gpu.deleteFramebuffer(fb);gpu.deleteProgram(scene);gpu.deleteProgram(depth);gpu.deleteProgram(sky);
-  }};
+  }} satisfies Renderer;
 }

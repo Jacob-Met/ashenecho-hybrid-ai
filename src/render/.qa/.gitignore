@@ -2,3 +2,5 @@ lantern-results/
 parry-cost/
 ball-cull/
 cap-cull/
+queue-depth/
+composite-query/

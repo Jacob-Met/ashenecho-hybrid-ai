@@ -46,3 +46,18 @@ test('a retry after both fighters move restores every fresh-start part transform
   frame();
   expect(placements).toEqual(fresh);
 });
+
+test('deferred poses retain gait and fall progression without emitting hidden geometry',()=>{
+  const game=createGame();game.start();
+  const every:Parameters<Place>[]=[],admitted:Parameters<Place>[]=[];
+  const full=actors((...part)=>every.push(part)),sparse=actors((...part)=>admitted.push(part));
+  for(let tick=0;tick<48;tick++){
+    const show=tick%5===4||tick===47;
+    if(tick===24){game.state.phase='dead';game.state.player.action='fallen';}
+    if(tick<24){game.state.player.x+=.03;game.state.boss.z-=.02;}
+    every.length=admitted.length=0;
+    full(game.state,1/60);sparse(game.state,1/60,show);
+    if(show)expect(admitted).toEqual(every);
+    else expect(admitted).toHaveLength(0);
+  }
+});

@@ -29,23 +29,28 @@ function installProbe(){
   }
   const visibility=[];
   document.addEventListener('visibilitychange',event=>visibility.push({hidden:document.hidden,trusted:event.isTrusted}));
-  window.__ASHEN_PAUSE_PROBE__={totals,visibility,frames(n){
+  window.__ASHEN_PAUSE_PROBE__={totals,visibility,frames(n,afterSerial){
     return new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(new Error('Animation callback probe timed out')),20_000);
-      function done(){if(--n>0)requestAnimationFrame(done);else{clearTimeout(timer);resolve();}}
+      function done(){
+        const a=window.__ASHENECHO__;
+        const presented=afterSerial===null||(a.presentations>afterSerial&&a.presentationPending===false);
+        if(--n<=0&&presented){clearTimeout(timer);resolve();}
+        else requestAnimationFrame(done);
+      }
       requestAnimationFrame(done);
     });
   }};
 }
-async function frames(page,requestedFrames,stage,before) {
-  const wait={stage,requestedFrames,startedAt:new Date().toISOString(),status:'sampling',before:null};
+async function frames(page,requestedFrames,stage,afterSerial=null,before) {
+  const wait={stage,requestedFrames,afterSerial,startedAt:new Date().toISOString(),status:'sampling',before:null};
   report.frameWaits.push(wait);
   try {
     const s=before??await sample(page);
-    wait.before={phase:s.phase,paused:s.paused,hidden:s.hidden,time:s.time,draws:s.draws};
+    wait.before={phase:s.phase,paused:s.paused,hidden:s.hidden,time:s.time,draws:s.draws,presentations:s.presentations,presentationPending:s.presentationPending};
     wait.status='waiting';
     console.log(wait.startedAt,stage,'awaiting',requestedFrames,'animation callbacks',wait.before);
-    await page.evaluate(n=>window.__ASHEN_PAUSE_PROBE__.frames(n),requestedFrames);
+    await page.evaluate(([n,serial])=>window.__ASHEN_PAUSE_PROBE__.frames(n,serial),[requestedFrames,afterSerial]);
     wait.status='completed';
   } catch(error) {
     wait.status='failed';
@@ -57,6 +62,7 @@ async function sample(page){
   return page.evaluate(()=>{
     const a=window.__ASHENECHO__,s=a.snapshot(),p=window.__ASHEN_PAUSE_PROBE__,perf=a.performance();
     return {run:s.run,time:s.time,x:s.player.x,phase:s.phase,paused:a.paused,hidden:document.hidden,
+      presentations:a.presentations,presentationPending:a.presentationPending,
       draws:Object.values(p.totals).reduce((sum,n)=>sum+n,0),methods:{...p.totals},
       width:perf.width,height:perf.height,glErrors:perf.errors,
       perf:{fps:perf.fps,drawCalls:perf.drawCalls,triangles:perf.triangles,samples:perf.samples,cpuP95:perf.cpuP95,frameP95:perf.frameP95,sampleScope:perf.sampleScope}};
@@ -91,8 +97,11 @@ async function capture(page,name){
 }
 async function stable(page,name){
   const before=await sample(page);
-  await frames(page,4,'stability: '+name,before);
+  assert.equal(before.presentationPending,false,name+' still awaits a redraw');
+  await frames(page,4,'stability: '+name,null,before);
   const after=await sample(page);
+  assert.equal(after.presentations,before.presentations,name+' submitted a new frozen frame');
+  assert.equal(after.presentationPending,false);
   assert.equal(after.paused,true);assert.equal(after.draws,before.draws,name+' submitted draws while frozen');
   assert.equal(after.time,before.time);assert.equal(after.run,before.run);assert.equal(after.glErrors,0);
   for(const key of ['samples','cpuP95','frameP95'])assert.equal(after.perf[key],before.perf[key],name+' changed '+key+' without a presentation');
@@ -117,7 +126,9 @@ async function run(){
   await page.waitForFunction(()=>{const p=window.__ASHENECHO__.performance();return p.samples>0&&p.fps>0&&p.drawCalls>0;},null,{polling:100});
   await page.keyboard.down('d');await frames(page,4,'held movement');await page.keyboard.up('d');
   const active=await sample(page);assert.ok(active.draws>0&&active.x>0);
-  await page.keyboard.press('Escape');await page.locator('#resume').waitFor({state:'visible'});await frames(page,2,'initial pause');
+  assert.ok(Number.isSafeInteger(active.presentations)&&active.presentations>0,'Missing submission serial');
+  assert.equal(typeof active.presentationPending,'boolean');
+  await page.keyboard.press('Escape');await page.locator('#resume').waitFor({state:'visible'});await frames(page,2,'initial pause',active.presentations);
   const first=await capture(page,'frozen');
   const frozen=await stable(page,'frozen');
   await page.waitForFunction(()=>{const p=window.__ASHENECHO__.performance();return p.fps===0&&p.drawCalls===0;},null,{polling:100,timeout:15_000});
@@ -139,7 +150,7 @@ async function run(){
   await page.bringToFront();
   if(!nativeHidden)await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
   await page.waitForFunction(()=>!document.hidden,null,{polling:50});
-  await frames(page,3,'return to visibility');
+  await frames(page,3,'return to visibility',hidden.presentations);
   await away.close();
   const visible=await stable(page,'visible-return');
   assert.equal(visible.run,hidden.run);assert.equal(visible.time,hidden.time);
@@ -152,7 +163,9 @@ async function run(){
   await page.setViewportSize({width:844,height:390});
   await page.waitForFunction(prior=>{
     const p=window.__ASHENECHO__.performance(),totals=window.__ASHEN_PAUSE_PROBE__.totals;
-    return (p.width!==prior.width||p.height!==prior.height)&&Object.values(totals).reduce((a,b)=>a+b,0)>prior.draws;
+    const a=window.__ASHENECHO__;
+    return (p.width!==prior.width||p.height!==prior.height)&&Object.values(totals).reduce((a,b)=>a+b,0)>prior.draws&&
+      a.presentations>prior.presentations&&a.presentationPending===false;
   },originalSize,{polling:80});
   const resized=await stable(page,'paused-resize');
   assert.equal(resized.time,visible.time);assert.equal(resized.run,visible.run);
@@ -161,19 +174,19 @@ async function run(){
   // All three actual actions run in one JS task. No active frame can paint the new run first.
   const edge=await page.evaluate(()=>{
     const a=window.__ASHENECHO__,p=window.__ASHEN_PAUSE_PROBE__;
-    const oldRun=a.snapshot().run,draws=Object.values(p.totals).reduce((x,y)=>x+y,0);
+    const oldRun=a.snapshot().run,presentations=a.presentations,draws=Object.values(p.totals).reduce((x,y)=>x+y,0);
     document.getElementById('resume').click();
     a.retry();
     document.getElementById('pause').click();
-    return {oldRun,newRun:a.snapshot().run,paused:a.paused,draws};
+    return {oldRun,newRun:a.snapshot().run,paused:a.paused,draws,presentations};
   });
   assert.ok(edge.newRun>edge.oldRun&&edge.paused);
-  await frames(page,3,'retry then pause');
+  await frames(page,3,'retry then pause',edge.presentations);
   const retried=await stable(page,'retry-then-pause');
   assert.equal(retried.run,edge.newRun);assert.equal(retried.time,0);assert.equal(retried.x,0);
   assert.ok(retried.draws>edge.draws,'Reset duel was never drawn before resting in pause');
   await capture(page,'retry-frozen');
-  await page.locator('#resume').click();await frames(page,4,'resumed combat');
+  await page.locator('#resume').click();await frames(page,4,'resumed combat',retried.presentations);
   await page.waitForFunction(lastSamples=>{
     const p=window.__ASHENECHO__.performance();
     // The rolling sample count stops growing at the 600-entry ring capacity.

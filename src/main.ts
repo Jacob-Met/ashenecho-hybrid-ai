@@ -3,7 +3,7 @@ import {createRenderer} from './render';
 import {createHybridAI} from './ai';
 import {createUI} from './ui';
 import {createAudio} from './audio';
-import {percentile95} from './metrics';
+import {percentile95,PresentationTiming} from './metrics';
 import {prepareNextDuel} from './next-duel';
 import './ui/style.css';
 import type {GameInput,PerformanceStats,GameEvent} from './types';
@@ -33,7 +33,8 @@ let totalCpu=0;
 let totalFrame=0;
 let frameCount=0;
 let windowSamples=0;
-let lastPresented=0;
+const presentationTiming=new PresentationTiming();
+let presentations=0;
 let reportedTriangles=0;
 let lastReport=0;
 let frameHandle=0;
@@ -42,6 +43,7 @@ let contextRestorePending=false;
 let presentationDirty=true;
 let presentationPaused=false;
 let presentedDoctrine=game.state.doctrine;
+let uiDoctrine=game.state.doctrine;
 
 function unlockAudio(){const epoch=lifecycleEpoch;void audio.unlock().catch(()=>{if(epoch===lifecycleEpoch&&!runtimeSuspended&&!muted&&!disposed)ui.notice('Tap sound to enable audio.');});}
 function syncActivity(){
@@ -130,29 +132,26 @@ function frame(now:number){
  const afterSim=performance.now();
  // Present a frozen scene once, then retain its composited pixels until invalidated.
  const frozen=!active,doctrineChanged=presentedDoctrine!==game.state.doctrine;
- const didPresent=active||presentationDirty||!presentationPaused||doctrineChanged;
- if(didPresent){
-  renderer.render(game.state,active?dt:0,frozen);
-  presentationDirty=false;
-  presentedDoctrine=game.state.doctrine;
+ const needsPresentation=active||presentationDirty||!presentationPaused||doctrineChanged;
+ let didPresent=false;
+ if(needsPresentation){
+  didPresent=renderer.render(game.state,active?dt:0,frozen);
+  presentationDirty=!didPresent;
+  if(didPresent){presentedDoctrine=game.state.doctrine;presentations++;}
  }
  presentationPaused=frozen;
  const afterRender=performance.now();
  uiClock+=elapsed/1000;
- if(uiClock>=.1||doctrineChanged){uiClock=0;ui.update(game.state,ai.telemetry,perf);audio.update(game.state);}
+ if(uiClock>=.1||uiDoctrine!==game.state.doctrine){uiClock=0;uiDoctrine=game.state.doctrine;ui.update(game.state,ai.telemetry,perf);audio.update(game.state);}
  const afterUI=performance.now();
  if(now-lastReport>=1000)report(now);
  const cpu=performance.now()-begin;
  if(didPresent)frameCount++;
- if(active&&didPresent){
-  if(lastPresented){
-   const interval=now-lastPresented;
-   simSamples[ring]=afterSim-begin;renderSamples[ring]=afterRender-afterSim;uiSamples[ring]=afterUI-afterRender;
-   frameSamples[ring]=interval;cpuSamples[ring]=cpu;ring=(ring+1)%600;count=Math.min(600,count+1);
-   totalCpu+=cpu;totalFrame+=interval;windowSamples++;
-  }
-  lastPresented=now;
- }else lastPresented=0;
+ if(presentationTiming.record(now,active,didPresent,cpu,afterSim-begin,afterRender-afterSim,afterUI-afterRender)){
+  simSamples[ring]=presentationTiming.simulation;renderSamples[ring]=presentationTiming.render;uiSamples[ring]=presentationTiming.uiAudio;
+  frameSamples[ring]=presentationTiming.interval;cpuSamples[ring]=presentationTiming.cpu;ring=(ring+1)%600;count=Math.min(600,count+1);
+  totalCpu+=presentationTiming.cpu;totalFrame+=presentationTiming.interval;windowSamples++;
+ }
  scheduleFrame();
 }
 function clearInput(){
@@ -161,7 +160,7 @@ function clearInput(){
 }
 function resetTiming(){
  last=performance.now();accumulator=0;uiClock=0;
- lastReport=last;totalCpu=0;totalFrame=0;frameCount=0;windowSamples=0;lastPresented=0;
+ lastReport=last;totalCpu=0;totalFrame=0;frameCount=0;windowSamples=0;presentationTiming.reset();
 }
 function stopFrame(){cancelAnimationFrame(frameHandle);frameHandle=0;}
 function scheduleFrame(){if(!frameHandle&&!parked&&!disposed&&!contextLost&&!document.hidden)frameHandle=requestAnimationFrame(frame);}
@@ -202,7 +201,8 @@ const testSurface={
   get stagger(){return game.state.boss.stagger},
  }),
  snapshot:()=>structuredClone(game.state),
- performance:()=>({...perf,sampleScope:'consecutive active renderer submissions; frozen redraws excluded',cpuStages:{...cpuStages},errors:renderer.stats.errorCount,triangles:reportedTriangles,width:renderer.stats.width,height:renderer.stats.height}),
+ performance:()=>({...perf,sampleScope:'consecutive active renderer submissions; CPU includes deferred callbacks; frozen redraws excluded',cpuStages:{...cpuStages},errors:renderer.stats.errorCount,triangles:reportedTriangles,width:renderer.stats.width,height:renderer.stats.height,
+  gpuQueue:{limit:renderer.stats.submissionLimit??0,pendingQueries:renderer.stats.pendingQueries??0,deferredFrames:renderer.stats.deferredFrames??0}}),
  telemetry:()=>({...ai.telemetry}),
  input:(action:keyof GameInput,value:boolean|number=true)=>{
   if(action==='moveX'||action==='moveZ')ui.input[action]=Math.max(-1,Math.min(1,Number(value)));
@@ -213,6 +213,8 @@ const testSurface={
  get paused(){return paused},
  get parked(){return parked},
  get suspended(){return runtimeSuspended},
+ get presentations(){return presentations},
+ get presentationPending(){return presentationDirty||presentationPaused!==paused||presentedDoctrine!==game.state.doctrine},
 };
 Object.defineProperty(window,'__ASHENECHO__',{value:Object.freeze(testSurface),writable:false});
 void ai.initialize().catch(()=>ui.notice('Offline tactics ready.')).finally(()=>{if(!disposed)initialized=true;});

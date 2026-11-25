@@ -16,7 +16,9 @@ const fields = [
   ['queue','Observation wait','Time from observation to model dispatch or local processing.'],
   ['request','Request elapsed','From model dispatch to validated response, failure, or deadline.'],
   ['tactics','Tactical decisions'],['cloud','Cloud director'],['calls','Cloud calls'],
-  ['doctrine','Doctrine'],['cpu','Frame CPU · p95'],['interval','Frame interval · p95'],
+  ['doctrine','Doctrine'],
+  ['cpu','Frame CPU · p95','JavaScript work accumulated between consecutive active scene submissions, including work from deferred callbacks.'],
+  ['interval','Frame interval · p95','Elapsed time between consecutive active scene submissions.'],
 ];
 function elapsed(value:number|null|undefined) {
   return typeof value==='number'&&Number.isFinite(value)&&value>=0?value.toFixed(1)+' ms':'—';

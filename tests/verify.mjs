@@ -100,15 +100,17 @@ async function terminalScreenshot(page,name,phase) {
   milestone('waiting for settled '+phase+' pose');
   await page.evaluate(expected=>new Promise((resolve,reject)=>{
     const api=window.__ASHENECHO__;
-    let previous=null,animationSeconds=0;
+    let previous=null,animationSeconds=0,settledSerial=null;
+    if(!Number.isSafeInteger(api.presentations)){reject(new Error('Missing presentation serial'));return;}
     function sample(now) {
       if(api.cue.phase!==expected||api.suspended||document.hidden) {
         reject(new Error('Interrupted '+expected+' pose capture'));return;
       }
-      // Main advances presentation by at most 66.7 ms per submitted frame.
+      // The animation clock advances by at most 66.7 ms per active callback, even when a draw is skipped.
       if(previous!==null)animationSeconds+=Math.min(.0667,Math.max(0,now-previous)/1000);
       previous=now;
-      if(animationSeconds>=.6){resolve();return;}
+      if(settledSerial!==null&&api.presentations>settledSerial&&api.presentationPending===false){resolve();return;}
+      if(animationSeconds>=.6&&settledSerial===null)settledSerial=api.presentations;
       requestAnimationFrame(sample);
     }
     requestAnimationFrame(sample);

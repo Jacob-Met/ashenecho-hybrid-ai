@@ -142,14 +142,16 @@ export function actors(p:Place) {
       px=x;py=y;pz=z;
     }
   }
-  function actor(f:Fighter,b:boolean,st:GameState,dt:number) {
-    X=f.x; Z=f.z; angle=f.angle;scale=b?1.50:1;sn=Math.sin(angle);cs=Math.cos(angle);
-    const t=st.time,phase=f.action,freeze=st.phase==='dead'&&!b||st.phase==='victory'&&b;
+  function actor(f:Fighter,b:boolean,st:GameState,dt:number,emitGeometry:boolean) {
+    X=f.x; Z=f.z; scale=b?1.50:1;
     const i=b?1:0;
     const distance=Math.min(.32,Math.hypot(X-lastX[i]!,Z-lastZ[i]!));
     lastX[i]=X;lastZ[i]=Z;
     const motion=st.phase==='combat'&&dt>.001?Math.min(1,distance/(dt*2.5)):0;
     pace[i]!+=(motion-pace[i]!)*Math.min(1,dt*13);stride[i]!+=distance*4.9/scale;
+    if(!emitGeometry)return;
+    angle=f.angle;sn=Math.sin(angle);cs=Math.cos(angle);
+    const t=st.time,phase=f.action,freeze=st.phase==='dead'&&!b||st.phase==='victory'&&b;
     const gait=Math.sin(stride[i]!)*pace[i]!;
     const wardenDown=freeze&&b,wandererDown=freeze&&!b;
     const kneeDrop=wardenDown?easeBetween(phaseAge,.04,.32):0;
@@ -260,7 +262,7 @@ export function actors(p:Place) {
       }
     }
   }
-  return (s:GameState,dt:number)=>{
+  return (s:GameState,dt:number,emitGeometry=true)=>{
     if(s.run!==lastRun){
       lastRun=s.run;
       lastX[0]=s.player.x;lastX[1]=s.boss.x;
@@ -269,6 +271,6 @@ export function actors(p:Place) {
       phaseAge=0;
     }else phaseAge=s.phase===lastPhase?phaseAge+dt:0;
     lastPhase=s.phase;
-    actor(s.player,false,s,dt);actor(s.boss,true,s,dt);
+    actor(s.player,false,s,dt,emitGeometry);actor(s.boss,true,s,dt,emitGeometry);
   };
 }
