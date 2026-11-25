@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { mkdir, rename, rm } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { checkArenaPixels } from './arena-pixels.mjs';
 import { checkpointWriter, deadlineMs, supervise, writeAtomic } from './verify-supervision.mjs';
 
 const out = process.env.ASHEN_MEDIA || 'media';
@@ -90,9 +91,23 @@ async function recordBuild(page,label) {
   if(label!=='online')assert.deepEqual(metadata,builds.online,label+' source differs from online build');
   milestone('verified '+label+' build '+metadata.version+' '+metadata.sourceCommit.slice(0,12));
 }
+async function resizeAndPresent(page,viewport) {
+  const previous=await page.evaluate(()=>window.__ASHENECHO__.presentations);
+  await page.setViewportSize(viewport);
+  await page.waitForFunction(({previous,width,height})=>{
+    const a=window.__ASHENECHO__,canvas=document.getElementById('arena');
+    if(innerWidth!==width||innerHeight!==height||canvas.clientWidth!==width||canvas.clientHeight!==height)return false;
+    const p=a.performance(),cap=/swiftshader|llvmpipe/i.test(p.renderer)?704:1920;
+    const ratio=Math.min(devicePixelRatio||1,1.65,cap/Math.max(width,height));
+    const w=Math.max(1,Math.round(width*ratio)),h=Math.max(1,Math.round(height*ratio));
+    return p.width===w&&p.height===h&&canvas.width===w&&canvas.height===h&&
+      a.presentations>previous&&a.presentationPending===false;
+  },{previous,...viewport},{timeout});
+}
 async function screenshot(page, name) {
-  await page.screenshot({ path:out+'/'+name+'.png', timeout });
-  captures.push({ name, ...page.viewportSize() });
+  const png=await page.screenshot({ path:out+'/'+name+'.png', timeout });
+  const arenaPixels=checkArenaPixels(png,name);
+  captures.push({ name, ...page.viewportSize(),arenaPixels });
   milestone('captured '+name);
   await checkpoint();
 }
@@ -225,27 +240,27 @@ async function runMode(offline) {
   if(!offline) {
     await screenshot(page,'02-courtyard');
     controls=await checkControls(page);
-  } else await page.setViewportSize(playViewport);
+  } else await resizeAndPresent(page,playViewport);
   milestone('attempting timed deflection');
   const parry=await fightUntil(page,'parry');
   milestone('deflected');
   assert.ok(parry.trace.parries>=1);
   if(!offline) {
     await screenshot(page,'03-deflection');
-    await page.setViewportSize(playViewport);
+    await resizeAndPresent(page,playViewport);
   }
   await phase(page,'dead');
   await page.waitForFunction(()=>document.querySelector('#ui').dataset.phase==='dead');
   const dead=await snapshot(page);
   if(!offline) {
-    await page.setViewportSize(viewport);
+    await resizeAndPresent(page,viewport);
     await terminalScreenshot(page,'04-fallen','dead');
     await page.locator('#director').click();
     await waitForDirector(page);
     await page.waitForFunction(()=>document.querySelector('#t-cpu').textContent.includes('ms'));
     await screenshot(page,'05-director');
     await page.keyboard.press('Escape');
-    await page.setViewportSize(playViewport);
+    await resizeAndPresent(page,playViewport);
   }
   await page.waitForFunction(id=>window.__ASHENECHO__.snapshot().doctrine.id!==id,titleDoctrine.id);
   const retry=await page.evaluate(()=>{
@@ -271,7 +286,7 @@ async function runMode(offline) {
   assert.equal(evidence.perf.errors,0);
   assert.ok(evidence.perf.drawCalls>0&&evidence.perf.triangles>0&&evidence.perf.samples>0);
   if(offline){assert.equal(evidence.online,false);assert.equal(evidence.ai.airplane,true);assert.equal(evidence.ai.cloudCalls,before.cloudCalls);}
-  if(!offline){await page.setViewportSize(viewport);await terminalScreenshot(page,'06-victory','victory');}
+  if(!offline){await resizeAndPresent(page,viewport);await terminalScreenshot(page,'06-victory','victory');}
   modes.push({mode:offline?'airplane + browser offline':'online',playViewport,parries:win.trace.parries,
     controls,deathTrace:dead.trace,doctrineAtTitle:titleDoctrine,doctrineAtRetry:retry.doctrine,doctrineAfterVictory:afterVictoryDoctrine,retry,...evidence,
     cpuTargetMet:evidence.perf.cpuP95<4,frameTargetMet:evidence.perf.frameP95<16.6});
@@ -323,7 +338,7 @@ async function runMobile() {
   mobile.portraitDirector=await checkMobileBounds(page,['#director-sheet','.timing-bands','#airplane','#enable']);
   await screenshot(page,'09-mobile-director');
   await page.locator('#director-sheet [data-close]').tap();
-  await page.setViewportSize({width:844,height:390});
+  await resizeAndPresent(page,{width:844,height:390});
   await page.waitForFunction(()=>innerWidth===844&&innerHeight===390);
   mobile.landscapeControls=await checkMobileBounds(page,touchControls);
   await screenshot(page,'10-mobile-landscape');

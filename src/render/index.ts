@@ -133,8 +133,12 @@ precision highp float;void main(){}`);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,rt.buffer);
     if(gpu.checkFramebufferStatus(gpu.FRAMEBUFFER)!==gpu.FRAMEBUFFER_COMPLETE)throw new Error('Color framebuffer incomplete');
   }
-  let cameraDirty=true;
-  function resize(){
+  let cameraDirty=true,sizeDirty=true;
+  // Changing the drawing buffer clears its pixels. Keep the prior composite
+  // available to the compositor until we can submit the replacement scene.
+  function resize(){sizeDirty=true;}
+  function applySize(){
+    sizeDirty=false;
     const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;
     const ratio=Math.min(devicePixelRatio||1,1.65,(software?704:1920)/Math.max(w,h));
     const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
@@ -146,9 +150,9 @@ precision highp float;void main(){}`);
     gpu.activeTexture(gpu.TEXTURE2);gpu.bindTexture(gpu.TEXTURE_2D,bloom.tex);
     gpu.activeTexture(gpu.TEXTURE1);gpu.bindTexture(gpu.TEXTURE_2D,image.tex);
     gpu.activeTexture(gpu.TEXTURE0);gpu.bindTexture(gpu.TEXTURE_2D,shadow);
-    gpu.useProgram(sky);gpu.uniform1f(skyAspect,width/height);cameraDirty=true;
+    gpu.useProgram(sky);gpu.uniform1f(skyAspect,width/height);cameraDirty=true;shadowRequested=true;
   }
-  resize();
+  applySize();
   let streamIndex=0;
   function draw(isDepth:boolean){
     for(let i=0;i<batches.length;i++){const b=batches[i]!;
@@ -176,6 +180,7 @@ precision highp float;void main(){}`);
         return false;
       }
     }
+    if(sizeDirty)applySize();
     frame++;streamIndex=frame%3;
     const aspect=canvas.width/canvas.height,title=st.phase==='title',mobile=aspect<.95;
     const mx=(st.boss.x+st.player.x)*.5,mz=(st.boss.z+st.player.z)*.5;

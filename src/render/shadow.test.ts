@@ -5,6 +5,7 @@ import {createRenderer} from './index';
 function recordRenderer(rendererName:string,size:number){
   const frames:number[]=[],depthDraws:number[]=[],queryOrder:number[]=[],deleted:number[]=[],clocks:number[]=[];
   const ready=new Set<number>(),polls:number[]=[];
+  const textures:number[][]=[],depthSizes:number[][]=[],aspects:number[]=[],cameraFrames:number[]=[];
   let frame=0,shadow=false,created=0,openQuery=0,composites=0,uploads=0;
   const noop=()=>{},resource=()=>({});
   const constants=new Map<string,number>();
@@ -12,7 +13,10 @@ function recordRenderer(rendererName:string,size:number){
     getShaderParameter:()=>true,getProgramParameter:()=>true,getParameter:()=>rendererName,getExtension:()=>null,
     getError:()=>0,NO_ERROR:0,checkFramebufferStatus:()=>context.FRAMEBUFFER_COMPLETE,
     getUniformLocation:(_p:unknown,key:string)=>key,
-    uniform1f:(key:string,n:number)=>{if(key==='clock')clocks.push(n);},
+    uniform1f:(key:string,n:number)=>{if(key==='clock')clocks.push(n);else if(key==='aspect')aspects.push(n);},
+    uniformMatrix4fv:(key:string)=>{if(key==='vp')cameraFrames.push(frame);},
+    texImage2D:(_target:number,_level:number,_format:number,w:number,h:number)=>textures.push([w,h]),
+    renderbufferStorage:(_target:number,_format:number,w:number,h:number)=>depthSizes.push([w,h]),
     createQuery:()=>++created,
     deleteQuery:(id:number)=>deleted.push(id),
     getQueryParameter:(id:number,key:number)=>{
@@ -41,11 +45,11 @@ function recordRenderer(rendererName:string,size:number){
     }
     return noop;
   }}) as unknown as WebGL2RenderingContext;
-  const canvas={clientWidth:704,clientHeight:396,getContext:()=>context} as unknown as HTMLCanvasElement;
-  const renderer=createRenderer(canvas),game=createGame();
-  return {frames,depthDraws,queryOrder,deleted,polls,ready,clocks,renderer,
+  const canvas={clientWidth:704,clientHeight:396,width:0,height:0,getContext:()=>context};
+  const renderer=createRenderer(canvas as unknown as HTMLCanvasElement),game=createGame();
+  return {frames,depthDraws,queryOrder,deleted,polls,ready,clocks,renderer,canvas,textures,depthSizes,aspects,cameraFrames,
     get created(){return created;},get composites(){return composites;},get uploads(){return uploads;},
-    step(force=false){frame++;return renderer.render(game.state,1/60,force);}};
+    step(force=false,dt=1/60){frame++;return renderer.render(game.state,dt,force);}};
 }
 function desktop(testBody:()=>void){
   const descriptor=Object.getOwnPropertyDescriptor(globalThis,'devicePixelRatio');
@@ -96,4 +100,29 @@ test('software submissions retire FIFO, preserve deferred time and shadows, and 
     expect(r.queryOrder).toEqual([1,2,1,2,1,2,1]);expect(r.composites).toBe(7);expect(r.created).toBe(2);
   }finally{r.renderer.dispose();}
   expect(r.deleted).toEqual([1,2]);expect(stats.pendingQueries).toBe(0);
+}));
+
+test('active and paused resizes keep the old backing store until the replacement scene is admitted',()=>desktop(()=>{
+  for(const paused of [false,true]){
+    const r=recordRenderer('SwiftShader',384),stats=r.renderer.stats;
+    try{
+      expect(r.step()).toBe(true);expect(r.step()).toBe(true);
+      const draws=stats.drawCalls,textureCount=r.textures.length,depthCount=r.depthSizes.length;
+      const lastCamera=r.cameraFrames.length,delta=paused?0:1/60;
+      r.canvas.clientWidth=500;r.canvas.clientHeight=500;r.renderer.resize();
+      expect(r.step(paused,delta)).toBe(false);
+      r.canvas.clientWidth=396;r.canvas.clientHeight=704;r.renderer.resize();
+      expect(r.step(paused,delta)).toBe(false);
+      expect([r.canvas.width,r.canvas.height,stats.width,stats.height]).toEqual([704,396,704,396]);
+      expect(r.textures).toHaveLength(textureCount);expect(r.depthSizes).toHaveLength(depthCount);
+      expect(r.aspects).toEqual([704/396]);expect(r.cameraFrames).toHaveLength(lastCamera);
+      expect(stats.drawCalls).toBe(draws);expect(r.composites).toBe(2);
+      r.ready.add(1);expect(r.step(paused,delta)).toBe(true);
+      expect([r.canvas.width,r.canvas.height,stats.width,stats.height]).toEqual([396,704,396,704]);
+      expect(r.textures.slice(textureCount)).toEqual([[396,704],[66,118]]);
+      expect(r.depthSizes.slice(depthCount)).toEqual([[396,704]]);
+      expect(r.aspects).toEqual([704/396,396/704]);expect(r.cameraFrames.at(-1)).toBe(5);
+      expect(r.frames).toEqual([1,5]);expect(r.composites).toBe(3);expect(stats.pendingQueries).toBe(2);
+    }finally{r.renderer.dispose();}
+  }
 }));
