@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { CombatTrace, GameState } from '../types';
+import { localDoctrine } from './doctrine';
 
 type HybridAI = ReturnType<typeof import('./index').createHybridAI>;
 
@@ -14,6 +15,7 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
   const encode=(value:unknown)=>Buffer.from(JSON.stringify(value)).toString('base64url');
   const token=`${encode({alg:'none'})}.${encode({sub:uid,iat:now,exp:now+3600,auth_time:now})}.fixture`;
   const trace:CombatTrace={run:3,duration:20,outcome:'death',attacks:6,parries:2,parryAttempts:3,dodges:1,blocks:0,hitsTaken:3,damageDealt:16,dodgeLeft:1,dodgeRight:0,greedyChains:1,parryHistogram:[0,2]};
+  let responseText="{}";
   let holdDirector=false, entered!:()=>void, finishReply!:()=>void, directorSignal:AbortSignal|null|undefined;
   const requested=new Promise<void>(r=>{entered=r;});
   const finishDirector=new Promise<void>(r=>{finishReply=r;});
@@ -33,7 +35,7 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
     if (url.pathname.endsWith(':generateContent')) {
       accessToken=new Headers(options.headers).get('authorization') || '';
       if(holdDirector) {directorSignal=options.signal; entered(); await finishDirector;}
-      return Response.json({candidates:[{content:{role:'model',parts:[{text:'{}'}]},finishReason:'STOP'}]});
+      return Response.json({candidates:[{content:{role:'model',parts:[{text:responseText}]},finishReason:'STOP'}]});
     }
     if (url.pathname.endsWith(':commit')) {
       const document=JSON.parse(String(options.body)).writes[0].update;
@@ -64,6 +66,22 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
     expect(ai.telemetry).toEqual(afterResume);
     await expect(fetch('https://firestore.googleapis.com/v1/projects/fixture')).rejects.toHaveProperty('name','AbortError');
     expect(routes).toHaveLength(routeCount);
+    // Turning the switch off reopens eligibility at the next run end, never on toggle or retry.
+    ai.setAirplane(true); const localTrace={...trace,run:5};
+    expect((await ai.endRun(localTrace)).source).toBe("local");
+    ai.setAirplane(false); expect(ai.telemetry.cloudStatus).toBe("Cloud director ready");
+    const nextTrace={...trace,run:6};
+    ai.tick({...state,run:6,time:0,trace:nextTrace});
+    expect(ai.telemetry.cloudStatus).toBe("Cloud director · between duels only");
+    ai.setAirplane(true);ai.setAirplane(false);
+    expect(ai.telemetry.cloudStatus).toBe("Cloud director · between duels only");
+    await expect(fetch("https://firestore.googleapis.com/v1/projects/fixture")).rejects.toHaveProperty("name","AbortError");
+    expect(routes).toHaveLength(routeCount);
+    holdDirector=false;responseText=JSON.stringify({...localDoctrine(nextTrace),name:"Returning bell"});
+    const recovered=await ai.endRun(nextTrace);await Bun.sleep(20);
+    expect([recovered.source,recovered.name]).toEqual(["cloud","Returning bell"]);
+    expect(ai.telemetry.cloudStatus).toBe("Cloud doctrine received");
+    expect(ai.telemetry.cloudCalls).toBe(3);expect(savedSource).toBe("cloud");
   } finally {
     ai?.dispose(); Object.defineProperty(globalThis,'fetch',originalFetch);
     if (originalWindow) Object.defineProperty(globalThis,'window',originalWindow); else Reflect.deleteProperty(globalThis,'window');

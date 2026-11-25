@@ -43,6 +43,7 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI & {telemetry:
     cancelCloud();
     if (state.run !== currentRun) {
       cancelInference(); device?.beginRun?.(); currentRun = state.run;
+      telemetry.cloudStatus=status();
       observer.reset(state.trace,state.time,true); resetObservation=false;
     } else if (resetObservation) {
       observer.reset(state.trace,state.time,false); resetObservation=false;

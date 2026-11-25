@@ -123,3 +123,4 @@ h1,h2,p{margin:0}
   .end-view #end-lore{position:static;transform:none;margin-top:9px;width:min(68ch,100%);min-height:0;
     font-size:14px;line-height:1.35;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;scrollbar-width:thin}
 }
+#enable:disabled svg{visibility:hidden}

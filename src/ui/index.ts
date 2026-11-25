@@ -1,4 +1,5 @@
 import type { AITelemetry, CombatTrace, GameInput, GameState, GameUI, PerformanceStats, UIActions } from '../types';
+import { preparationLabels, preparationState } from './device-prepare';
 import './style.css';
 
 const crest = '<svg class="crest" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="1.4"/><path fill="currentColor" d="M20 5 8 25l7-2 5-9 6 12 7 2-12-23h-1ZM9 29l11-5 11 7-11-3-11 3z"/></svg>';
@@ -57,7 +58,7 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
           <dd class="timing-bands">${timingBands.map(label=>'<span><small>'+label+'</small><b>0</b></span>').join('')}</dd></div>
         <div><dt>Dodge bias</dt><dd id="trace-dodges">0 left · 0 right</dd></div></dl>
       <p id="ai-status"></p><p id="ai-error"></p><button class="drawer-action" id="airplane" role="switch" aria-checked="false">Airplane mode <strong id="airplane-val">OFF</strong></button>
-      <button class="drawer-action" id="enable">Prepare device model ${arrow}</button></aside>
+      <button class="drawer-action" id="enable" disabled><span id="enable-label">Prepare device model</span> ${arrow}</button></aside>
     <div class="notice" role="status" id="notice" hidden></div>`;
   const find = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const controller = new AbortController(), opts = { signal:controller.signal };
@@ -75,6 +76,7 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
   const [backendRow,decisionRow,queueRow,requestRow,tacticsRow,cloudRow,callsRow,doctrineRow,cpuRow]=fields.map(([key])=>find('#t-'+key));
   const callout = find('#callout'), finish = find('#finish'), notice = find('#notice'), stick = find('#stick'), knob = find('#stick i');
   const source = find('#source'), airplane = find('#airplane'), planeVal = find('#airplane-val'), status = find('#ai-status'), error = find('#ai-error'), enable = find<HTMLButtonElement>('#enable');
+  const enableLabel=find('#enable-label');
   const guide = find('#guide'), director = find('#director'), guideSheet = find('#guide-sheet'), directorSheet = find('#director-sheet');
   let latestState:GameState|undefined, latestAI:AITelemetry|undefined, latestPerf:PerformanceStats|undefined;
   let phase = 'title', paused=false, muted=false, timer=0, finger:number|null=null, originX=0, originY=0, joyX=0, joyZ=0, mouseGuard:number|null=null;
@@ -112,6 +114,11 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
     endLore.scrollTop=0;
     text(endLore,earned?s.doctrine.lore:s.phase==='dead'?'The warden holds the courtyard.':'The warden yields the courtyard.');
   }
+  function paintPreparation(s:GameState,ai:AITelemetry){
+    const action=preparationState(s.phase,ai);
+    text(enableLabel,preparationLabels[action]);
+    enable.disabled=action!=='available';
+  }
   function paintDirector(s:GameState,ai:DirectorTelemetry,p:PerformanceStats) {
     showTrace(s.trace);
     text(backendRow,ai.deviceBackend);
@@ -121,7 +128,7 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
     text(tacticsRow,String(ai.tacticCount));text(cloudRow,ai.cloudStatus);text(callsRow,String(ai.cloudCalls));
     text(doctrineRow,s.doctrine.name);text(cpuRow,p.samples?p.cpuP95.toFixed(2)+' ms':'—');
     text(status,ai.deviceStatus);text(error,ai.lastError);
-    airplane.setAttribute('aria-checked',String(ai.airplane));text(planeVal,ai.airplane?'ON':'OFF');enable.disabled=ai.modelReady;
+    airplane.setAttribute('aria-checked',String(ai.airplane));text(planeVal,ai.airplane?'ON':'OFF');paintPreparation(s,ai);
   }
   function sheet(target?: HTMLElement) {
     if(target===directorSheet&&latestState&&latestAI&&latestPerf)paintDirector(latestState,latestAI,latestPerf);
@@ -134,7 +141,11 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
   find('#start').addEventListener('click',a.onStart,opts);
   find('#retry').addEventListener('click',a.onRetry,opts);
   airplane.addEventListener('click',a.onToggleAirplane,opts);
-  enable.addEventListener('click',a.onEnableAI,opts);
+  enable.addEventListener('click',()=>{
+    if(!latestState||!latestAI)return;
+    if(preparationState(latestState.phase,latestAI)==='available')a.onEnableAI();
+    paintPreparation(latestState,latestAI);
+  },opts);
   guide.addEventListener('click',()=>toggle(guideSheet),opts);
   director.addEventListener('click',()=>toggle(directorSheet),opts);
   for(const btn of root.querySelectorAll('[data-close]')) btn.addEventListener('click',()=>{const prior=guideSheet.hidden?director:guide;sheet();prior.focus();},opts);

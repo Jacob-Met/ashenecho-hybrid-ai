@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { mkdir, rename, rm } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { checkpointWriter, deadlineMs, supervise, writeAtomic } from './verify-supervision.mjs';
 
 const out = process.env.ASHEN_MEDIA || 'media';
 const url = process.env.ASHEN_URL || 'http://127.0.0.1:4187';
 const viewport = { width:1920, height:1080 };
 const playViewport = { width:960, height:540 };
-const timeout = Number(process.env.ASHEN_VERIFY_TIMEOUT || 300000);
+const timeout = deadlineMs(process.env.ASHEN_VERIFY_TIMEOUT || 300000,'ASHEN_VERIFY_TIMEOUT');
+const globalTimeout = deadlineMs(process.env.ASHEN_VERIFY_GLOBAL_TIMEOUT || 8*timeout+120000,'ASHEN_VERIFY_GLOBAL_TIMEOUT');
 const progressPath=out+'/verification-progress.json';
 const runId=crypto.randomUUID(), startedAt=new Date().toISOString();
 const errors = [], captures = [], modes = [], mobile = {}, builds = {};
@@ -17,25 +19,42 @@ const executablePath = process.env.CHROMIUM_PATH || [
   '/usr/bin/chromium',
 ].find(path=>existsSync(path));
 const bootTimeout=30_000;
-const pageFault=Promise.withResolvers();
-let browser, server, activePage, browserVersion=null, failure=null, stage='launch', mode='online';
-function milestone(message) {
-  stage=message;
-  console.log(new Date().toISOString(),mode,'·',stage);
+const fault=Promise.withResolvers();
+const writer=checkpointWriter(serialized=>writeAtomic(progressPath,runId,serialized));
+let browser,server,activePage,supervisor,browserVersion=null,failure=null,failureContext=null;
+let stage='launch',mode='online',stageStartedAt=new Date().toISOString(),heartbeatCount=0;
+let lastPageSample=null,samplingSince=null,heartbeatWrite=null,closing=false,completed=false;
+function context() {
+  return {stage,mode,stageStartedAt,pageURL:activePage?.url()||null,lastPageSample,samplingSince,heartbeatCount};
 }
-let inspecting=false;
-const heartbeat=setInterval(async()=>{
-  if(inspecting||!activePage||activePage.isClosed())return;
-  inspecting=true;
-  try {
-    const progress=await activePage.evaluate(()=>{
-      const s=window.__ASHENECHO__?.snapshot();
-      return s?{phase:s.phase,simSeconds:s.time.toFixed(2),playerHP:s.player.hp,parries:s.trace.parries,windup:s.boss.windup.toFixed(2)}:'loading';
-    });
-    console.log(new Date().toISOString(),mode,'·',stage,progress);
-  } catch {/* A page can close between the check and evaluation. */}
-  finally {inspecting=false;}
-},20_000);
+function fail(kind,detail) {
+  if(closing||failureContext)return;
+  failureContext={kind,at:new Date().toISOString(),...context(),detail};
+  errors.push(kind+': '+detail);
+  fault.reject(new Error(mode+' / '+stage+' / '+kind+': '+detail));
+}
+function milestone(message) {
+  if(closing)return;
+  stage=message;
+  stageStartedAt=new Date().toISOString();
+  supervisor?.enterStage();
+  console.log(stageStartedAt,mode,'·',stage);
+}
+function beat() {
+  heartbeatCount++;
+  console.log(new Date().toISOString(),mode,'·',stage,'heartbeat',heartbeatCount,lastPageSample);
+  if(!heartbeatWrite)heartbeatWrite=checkpoint().catch(e=>fail('checkpoint',String(e))).finally(()=>{heartbeatWrite=null;});
+  const page=activePage;
+  if(samplingSince||!page||page.isClosed())return;
+  samplingSince=new Date().toISOString();
+  const sampleMode=mode;
+  void page.evaluate(()=>{
+    const s=window.__ASHENECHO__?.snapshot();
+    return s?{phase:s.phase,simSeconds:s.time.toFixed(2),playerHP:s.player.hp,parries:s.trace.parries,windup:s.boss.windup.toFixed(2)}:'loading';
+  }).then(state=>{
+    if(page===activePage)lastPageSample={at:new Date().toISOString(),mode:sampleMode,state};
+  }).catch(()=>{}).finally(()=>{samplingSince=null;});
+}
 async function boot(page,reload=false) {
   milestone(reload?'reload from offline cache':'load game');
   const start=performance.now();
@@ -47,12 +66,10 @@ async function boot(page,reload=false) {
   milestone('game ready');
 }
 await mkdir(out, { recursive:true });
-async function checkpoint() {
-  const temporaryPath=progressPath+'.'+runId+'.tmp';
-  const data={kind:'verification-checkpoint',status:'inProgress',releaseEligible:false,runId,startedAt,
-    updatedAt:new Date().toISOString(),stage,mode,browserVersion,builds,completedCaptures:captures,completedModes:modes,mobile,errors};
-  await Bun.write(temporaryPath,JSON.stringify(data,null,2)+'\n');
-  await rename(temporaryPath,progressPath);
+function checkpoint() {
+  return writer.enqueue({kind:'verification-checkpoint',status:'inProgress',releaseEligible:false,runId,startedAt,
+    updatedAt:new Date().toISOString(),...context(),stageDeadlineMs:timeout,globalDeadlineMs:globalTimeout,
+    browserVersion,builds,completedCaptures:captures,completedModes:modes,mobile,errors});
 }
 async function recordBuild(page,label) {
   const metadata=await page.evaluate(async()=>{
@@ -77,12 +94,30 @@ async function screenshot(page, name) {
   milestone('captured '+name);
   await checkpoint();
 }
+async function terminalScreenshot(page,name,phase) {
+  milestone('waiting for settled '+phase+' pose');
+  await page.evaluate(expected=>new Promise((resolve,reject)=>{
+    const api=window.__ASHENECHO__;
+    let previous=null,animationSeconds=0;
+    function sample(now) {
+      if(api.cue.phase!==expected||api.suspended||document.hidden) {
+        reject(new Error('Interrupted '+expected+' pose capture'));return;
+      }
+      // Main advances presentation by at most 66.7 ms per submitted frame.
+      if(previous!==null)animationSeconds+=Math.min(.0667,Math.max(0,now-previous)/1000);
+      previous=now;
+      if(animationSeconds>=.6){resolve();return;}
+      requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  }),phase);
+  await screenshot(page,name);
+}
 function watch(page) {
   activePage=page;
-  page.on('pageerror',e=>{
-    errors.push('pageerror: '+e.message);
-    pageFault.reject(new Error(mode+' / '+stage+' / '+e.message));
-  });
+  lastPageSample=null;
+  page.on('crash',()=>fail('page-crash',page.url()));
+  page.on('pageerror',e=>fail('pageerror',e.message));
   page.on('console',m=>{
     if(m.type()==='error'||/GL_INVALID_|WebGL: (?:CONTEXT_LOST|INVALID_)/.test(m.text()))errors.push(m.type()+': '+m.text());
   });
@@ -197,7 +232,7 @@ async function runMode(offline) {
   const dead=await snapshot(page);
   if(!offline) {
     await page.setViewportSize(viewport);
-    await screenshot(page,'04-fallen');
+    await terminalScreenshot(page,'04-fallen','dead');
     await page.locator('#director').click();
     await waitForDirector(page);
     await page.waitForFunction(()=>document.querySelector('#t-cpu').textContent.includes('ms'));
@@ -227,7 +262,7 @@ async function runMode(offline) {
   assert.equal(evidence.perf.errors,0);
   assert.ok(evidence.perf.drawCalls>0&&evidence.perf.triangles>0&&evidence.perf.samples>0);
   if(offline){assert.equal(evidence.online,false);assert.equal(evidence.ai.airplane,true);assert.equal(evidence.ai.cloudCalls,before.cloudCalls);}
-  if(!offline){await page.setViewportSize(viewport);await screenshot(page,'06-victory');}
+  if(!offline){await page.setViewportSize(viewport);await terminalScreenshot(page,'06-victory','victory');}
   modes.push({mode:offline?'airplane + browser offline':'online',playViewport,parries:win.trace.parries,
     controls,deathTrace:dead.trace,doctrineAtTitle:titleDoctrine,doctrineAtRetry:retry.doctrine,doctrineAfterVictory:afterVictoryDoctrine,retry,...evidence,
     cpuTargetMet:evidence.perf.cpuP95<4,frameTargetMet:evidence.perf.frameP95<16.6});
@@ -287,33 +322,70 @@ async function runMobile() {
   milestone('completed mobile checks');
   await checkpoint();
 }
-try {
+async function verify() {
   await checkpoint();
+  if(closing)return;
   if(!process.env.ASHEN_URL) {
     if(!existsSync('dist/main.js'))throw new Error('Build first with bun run build, or set ASHEN_URL.');
     server=Bun.spawn([process.execPath,'scripts/serve.ts'],{env:{...process.env,PORT:'4187'},stdout:'ignore',stderr:'inherit'});
     let served=false;
-    for(let i=0;i<80;i++){try{if((await fetch(url)).ok){served=true;break;}}catch{}await Bun.sleep(100);}
+    for(let i=0;i<80&&!closing;i++){try{if((await fetch(url)).ok){served=true;break;}}catch{}await Bun.sleep(100);}
     assert.ok(served,'Verification server did not start');
   }
+  if(closing)return;
   browser=await chromium.launch({headless:true,executablePath,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});
+  if(closing){await browser.close();return;}
+  browser.on('disconnected',()=>fail('browser-disconnect','Chromium disconnected during verification'));
   browserVersion=browser.version();
   console.log('Launched Chromium',browserVersion);
-  for(const offline of [false,true])await Promise.race([runMode(offline),pageFault.promise]);
-  await Promise.race([runMobile(),pageFault.promise]);
+  for(const offline of [false,true])await runMode(offline);
+  await runMobile();
   assert.deepEqual(errors,[]);
+}
+
+// Archive the previous receipt before starting. Interrupted runs cannot reuse it as
+// the current release receipt, even when they verify the very same source tree.
+const finalPath=out+'/verification.json';
+await rename(finalPath,out+'/verification.previous.json').catch(e=>{if(e.code!=='ENOENT')throw e;});
+supervisor=supervise({stageMs:timeout,globalMs:globalTimeout,heartbeatMs:10000,onHeartbeat:beat,
+  onDeadline:(kind,ms)=>fail(kind+'-deadline',ms+' ms elapsed')});
+try {
+  await Promise.race([fault.promise,verify()]);
+  completed=true;
 } catch(e) {
   failure=String(e?.message||e).split('Call log:')[0].slice(0,6000);
-  throw e;
+  failureContext??={kind:'verification-error',at:new Date().toISOString(),...context(),detail:failure};
 } finally {
-  clearInterval(heartbeat);
-  await browser?.close();
+  closing=true;
+  supervisor.stop();
   server?.kill();
-  const functionalStatus=failure?'failed':'passed';
+  const drain=writer.close();
+  let shutdownTimer;
+  // A wedged Playwright pipe must also release the host after the failed receipt.
+  const hardStop=setTimeout(()=>{console.error('Verifier teardown exceeded 30 s');process.exit(1);},30000);
+  hardStop.unref();
+  try {
+    await Promise.race([Promise.all([drain,browser?.close()]),new Promise((_,reject)=>{
+      shutdownTimer=setTimeout(()=>reject(new Error('Verifier teardown exceeded 15 s')),15000);
+    })]);
+  } catch(e) {
+    failure??=String(e?.message||e);
+    failureContext??={kind:'teardown-error',at:new Date().toISOString(),...context(),detail:failure};
+    errors.push('teardown: '+String(e));
+  } finally {clearTimeout(shutdownTimer);}
+  const functionalStatus=completed&&failure===null?'passed':'failed';
   const performanceTargets={
     cpuP95Below4ms:modes.length===2?modes.every(result=>result.cpuTargetMet):null,
     frameP95Below16_6ms:modes.length===2?modes.every(result=>result.frameTargetMet):null,
   };
-  await Bun.write(out+'/verification.json',JSON.stringify({status:functionalStatus,functionalStatus,performanceTargets,build:builds.online||null,builds,failure,stage,mode,url,browserVersion,executablePath:executablePath||'Playwright bundled browser',captures,modes,mobile,errors,requestedRenderer:'ANGLE SwiftShader (software)'},null,2)+'\n');
-  await rm(progressPath,{force:true});
+  await writeAtomic(finalPath,runId,JSON.stringify({status:functionalStatus,functionalStatus,runId,startedAt,
+    finishedAt:new Date().toISOString(),performanceTargets,build:builds.online||null,builds,failure,failureContext,
+    stage,mode,url,browserVersion,executablePath:executablePath||'Playwright bundled browser',captures,modes,mobile,errors,
+    requestedRenderer:'ANGLE SwiftShader (software)'},null,2)+'\n');
+  // A failed shutdown might still have a blocked write. Retain its nonrelease checkpoint.
+  if(functionalStatus==='passed'){
+    await rm(progressPath,{force:true});
+    clearTimeout(hardStop);
+  }
 }
+if(failure!==null)throw new Error(failure);

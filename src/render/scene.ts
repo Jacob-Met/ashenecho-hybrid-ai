@@ -22,7 +22,7 @@ export function courtyard(p:Place) {
     p(S.Round,x,base,z,.44*a,.07*a,.44*a,ink,2);
     p(S.Ball,x,base+.38*a,z,.35*a,.45*a,.35*a,lamp,3);
     for(let i=0;i<8;i++) {
-      const t=i*Math.PI/4;p(S.Round,x+.34*a*Math.cos(t),base+.37*a,z+.34*a*Math.sin(t),.018*a,.36*a,.018*a,wood);
+      const t=i*Math.PI/4;p(S.Box,x+.34*a*Math.cos(t),base+.37*a,z+.34*a*Math.sin(t),.018*a*Math.SQRT1_2,.36*a,.018*a*Math.SQRT1_2,wood,0,t);
     }
     for(let i=0;i<4;i++)p(S.Round,x,base+(.15+i*.145)*a,z,.345*a,.011*a,.345*a,0xa7663e);
     p(S.Hat,x,base+.86*a,z,.54*a,.2*a,.54*a,ink,2);p(S.Ball,x,base+1.08*a,z,.08*a,.1*a,.08*a,gold,2);
