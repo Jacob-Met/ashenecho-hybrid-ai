@@ -131,3 +131,5 @@ h1,h2,p{margin:0}
 #enable:disabled svg{visibility:hidden}
 
 .posture-legend{display:block;margin-top:5px;color:#f6d49f;text-shadow:0 1px 3px #000;font:600 9px/1.1 system-ui;letter-spacing:.14em;text-transform:uppercase}.boss-posture{height:6px}.boss-posture i{background:linear-gradient(90deg,#af693e,#ffdb96);box-shadow:0 0 6px #ffc46d88}.deflection-cue{padding:3px 6px;background:#162020da;border-left:2px solid #ffe2a6;color:#fff0c8}
+/* Lacquer, washi and brushed brass: the instrument panel belongs to the arena. */
+.sheet{background:linear-gradient(125deg,#122025f5,#151b1beb 68%,#342822e8);border:0;border-left:3px solid #a3442c;border-top:1px solid #be9969;box-shadow:0 12px 42px #050b0cb8;backdrop-filter:blur(14px)}.sheet-heading h2{font-family:Georgia,serif;font-style:italic;letter-spacing:-.045em}.sheet dt,.posture-legend,.edition,.duel-label{font-family:ui-monospace,Consolas,monospace}.sheet dd{color:#efdec4}.boss-name,.player-name{text-shadow:0 2px 8px #060c0d}.boss-posture,.player-posture{clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,4px 100%)}.blade-button{clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}

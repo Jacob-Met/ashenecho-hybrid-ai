@@ -62,6 +62,7 @@ precision highp float;void main(){}`);
   gl.useProgram(glowProgram);gl.uniform1i(gl.getUniformLocation(glowProgram,"sceneTex"),1);
   gl.useProgram(composite);gl.uniform1i(gl.getUniformLocation(composite,"sceneTex"),1);gl.uniform1i(gl.getUniformLocation(composite,"glowTex"),2);
   gl.useProgram(depth);gl.uniformMatrix4fv(depthVP,false,lightMat);
+  const strikeLoc=gl.getUniformLocation(composite,"strike");
   const stats={drawCalls:0,triangles:0,renderer,width:0,height:0,errorCount:0,submissionLimit:queries.length,pendingQueries:0,deferredFrames:0};
   function batch(shape:S){
     const geom=geometry(shape),mesh=gpu.createBuffer()!,index=gpu.createBuffer()!;
@@ -167,7 +168,7 @@ precision highp float;void main(){}`);
     gpu.useProgram(sky);gpu.uniform1f(skyAspect,width/height);cameraDirty=true;shadowRequested=true;
   }
   applySize();
-  let streamIndex=0;
+  let streamIndex=0,phaseFlashAge=0;
   const streamBellAngles=new Float64Array(3);
   function updateBell(angle:number){
     if(streamBellAngles[streamIndex]===angle)return;
@@ -226,6 +227,7 @@ precision highp float;void main(){}`);
       }
     }
     if(sizeDirty)applySize();
+    phaseFlashAge=st.phase==='victory'?phaseFlashAge+delta:0;
     frame++;streamIndex=frame%3;
     updateBell(bellRecoil(st));
     const aspect=canvas.width/canvas.height,title=st.phase==='title',mobile=aspect<.95;
@@ -249,7 +251,7 @@ precision highp float;void main(){}`);
       const radius=(1-spark)*2+.1;
       for(let i=0;i<38;i++){
         const theta=i*2.4;
-        place(S.Drop,x+Math.sin(theta)*radius,1.68+Math.sin(i*4.353)*radius,z+Math.cos(theta)*radius,.02,.12*spark+.02,.02,0xffba65,3,theta,0,i*2);
+        place(S.Drop,x+Math.sin(theta)*radius,1.68+Math.sin(i*4.353)*radius,z+Math.cos(theta)*radius,.012,.19*spark+.02,.012,0xffba65,3,theta,0,i*2);
       }
     }
     for(let i=0;i<batches.length;i++){const b=batches[i]!;if(b.count<=b.fixed)continue;gpu.bindBuffer(gpu.ARRAY_BUFFER,b.streams[streamIndex]!);gpu.bufferSubData(gpu.ARRAY_BUFFER,b.fixed*64,b.data,b.fixed*16,(b.count-b.fixed)*16);}
@@ -284,6 +286,7 @@ precision highp float;void main(){}`);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,bloom.buffer);gpu.viewport(0,0,bloom.width,bloom.height);
     gpu.useProgram(glowProgram);gpu.drawArrays(gpu.TRIANGLES,0,3);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER,null);gpu.viewport(0,0,canvas.width,canvas.height);gpu.useProgram(composite);
+    gpu.uniform1f(strikeLoc,st.phase==='victory'?Math.max(0,1-phaseFlashAge*6):Math.pow(spark,5));
     if(software)gpu.beginQuery(gpu.ANY_SAMPLES_PASSED_CONSERVATIVE,queries[(queryHead+stats.pendingQueries)%2]!);
     gpu.drawArrays(gpu.TRIANGLES,0,3);
     if(software){gpu.endQuery(gpu.ANY_SAMPLES_PASSED_CONSERVATIVE);stats.pendingQueries++;}

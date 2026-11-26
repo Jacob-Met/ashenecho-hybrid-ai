@@ -51,6 +51,10 @@ void main(){
  float detail=noise(world.xz*1.25+world.y*.69);
  vec3 albedo=pow(pigment.rgb,vec3(1.24))*(.86+detail*.22);
  float grit=noise(world.xz*11.+world.y*7.6);
+ float chip=noise(world.xz*31.+world.y*17.);
+ if(m>1.5&&m<2.5){n=normalize(n+vec3(chip-.5,0.,grit-.5)*.11);albedo*=.84+.25*chip;}
+ if(m==6.){float grain=sin(world.x*94.+world.z*67.+4.*noise(vec2(world.x*8.+world.z*9.,world.y*.8)));albedo*=.72+.28*smoothstep(-.7,.7,grain);}
+ if(m==7.){float warp=cos(world.y*88.+sin(world.x*26.));albedo*=.86+.13*warp;}
  if(m>.5&&m<1.5)albedo*=.42+grit*.13+detail*.14;
  vec3 sc=shadow.xyz/shadow.w*.5+.5;float shade=1.;
  if(sc.x>0.&&sc.x<1.&&sc.y>0.&&sc.y<1.&&sc.z<1.){
@@ -58,7 +62,7 @@ void main(){
  for(int i=0;i<4;i++){vec2 off=vec2(i%2,i/2)-.5;
  shade+=.25*step(sc.z-bias,texture(depthMap,sc.xy+off*shadowTexel).r);}
  }
- float rough=m>1.5&&m<2.5?.27:.6;
+ float rough=m>1.5&&m<2.5?.16+.18*chip:.6;
  float metal=pow(max(dot(n,normalize(v+l)),0.),mix(12.,88.,1.-rough));
  float rim=pow(max(0.,1.-abs(dot(n,v))),2.6);
  vec3 col=albedo*(vec3(.33,.41,.46)+vec3(1.,.82,.66)*max(dot(n,l),0.)*.88*(.18+.82*shade))+
@@ -67,7 +71,7 @@ void main(){
  vec3 toLamp=vec3(sign(world.x)*6.6,1.72,-1.4+5.4*clamp(round((world.z+1.4)/5.4),-1.,1.))-world;
  float warm=max(0.,dot(n,normalize(toLamp))+.12)/(1.+dot(toLamp,toLamp)*.40);
  col+=albedo*vec3(1.6,.59,.14)*warm;
- if(m>4.5){
+ if(m==5.){
  float foliage=noise(world.xz*3.6+world.y*5.5)+.43*noise(world.xz*12.+world.y*16.);
  col*=.51+foliage*.58;
  col+=vec3(.16,.057,.016)*smoothstep(.77,1.15,foliage);
@@ -79,7 +83,7 @@ void main(){
  float streak=noise(vec2(world.x*5.,world.z*.85)+vec2(0.,clock*.13));
  float pool=exp(-abs(abs(world.x)-6.6)*2.9)*(streak*streak)*(.8+.2*cos(world.z));
  pool+=.56*exp(-abs(abs(world.x)-2.23)*3.)*streak*streak*smoothstep(-6.5,-4.,world.z);
- col+=vec3(.46,.18,.043)*pool;
+ col+=vec3(.86,.34,.069)*pool;
  vec2 rainCell=floor(world.xz*1.4);vec2 droplet=fract(world.xz*1.4)-vec2(.5)+(hash(rainCell)-.5)*.32;
  float life=fract(clock*.85+hash(rainCell+1.));float ring=abs(length(droplet)-life*.5);
  col+=vec3(.075,.09,.10)*(1.-smoothstep(.006,.035,ring))*(1.-life)*smoothstep(.42,.75,wet);
@@ -107,8 +111,9 @@ void main(){
  }
  if(m>3.5&&m<4.5)col*=.85+.15*smoothstep(-.7,.65,cos(world.x*29.));
  if(m>2.5&&m<3.5)col=pigment.rgb*1.48+vec3(.1,.045,.01);
- float fog=1.-exp(-.019*max(0.,dist-8.));
- col=mix(col,vec3(.21,.29,.30),fog);
+ float fog=1.-exp(-.034*max(0.,dist-6.));
+ float thunder=exp(-8.*mod(clock+3.,19.));
+ col=mix(col,vec3(.22,.31,.34),fog)+vec3(.19,.25,.32)*thunder*(fog+.25*max(n.y,0.));
  outColor=vec4(clamp(col*(2.51*col+.03)/(col*(2.43*col+.59)+.14),0.,1.),1.);
 }`;
 export const skyVert=`#version 300 es
@@ -130,7 +135,7 @@ void main(){
  o=vec4(acc/25.,1.);
 }`;
 export const compositeFrag=`#version 300 es
-precision highp float;in vec2 uv;uniform sampler2D sceneTex;uniform sampler2D glowTex;out vec4 o;
+precision highp float;in vec2 uv;uniform sampler2D sceneTex;uniform sampler2D glowTex;uniform float strike;out vec4 o;
 void main(){
  vec3 c=texture(sceneTex,uv).rgb;vec2 pixel=2./vec2(textureSize(glowTex,0));
  vec3 glow=texture(glowTex,uv).rgb*.32;
@@ -138,5 +143,5 @@ void main(){
  texture(glowTex,uv+vec2(pixel.x,-pixel.y)).rgb+texture(glowTex,uv+vec2(-pixel.x,pixel.y)).rgb);
  float vignette=1.-.15*pow(length((uv-.5)*1.35),2.);
  c=(c+glow*vec3(.89,.59,.27))*vignette;
- o=vec4(c,1.);
+ o=vec4(c+vec3(.26,.21,.14)*strike,1.);
 }`;

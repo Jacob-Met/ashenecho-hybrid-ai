@@ -18,11 +18,14 @@ export function geometry(shape:Shape) {
       const a=ring(sections[i-1]!),b=ring(sections[i]!);
       for(let j=0;j<4;j++)quad(a[j]!,b[j]!,b[(j+1)%4]!,a[(j+1)%4]!);
     }
+  }else if(shape===Shape.Hat){
+    const pt=(i:number,j:number):V=>{const u=i*Math.PI/24,r=.025+.975*j/8;return [r*Math.cos(u),1-2.3*r+.38*r*r+.075*Math.cos(u*2)*r*r,r*Math.sin(u)]};
+    for(let i=0;i<48;i++){for(let j=0;j<8;j++)quad(pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1));tri(pt(i+1,8),pt(i,8),[0,-.64,0]);}
   }else if(shape===Shape.Silk) {
-    for(let j=0;j<8;j++) {
-      const p=(v:number,t:number):V=>[v*(.90+.1*Math.sin(t*8))+.18*Math.sin(t*6),1-2*t,.19*Math.cos(t*5+v*.75)+t*t*.52];
-      const t=j/8,u=(j+1)/8;
-      quad(p(-1,t),p(-1,u),p(1,u),p(1,t));
+    for(let j=0;j<12;j++) for(let k=0;k<8;k++){
+      const p=(v:number,t:number):V=>[v*(.90+.1*Math.sin(t*8))+.18*Math.sin(t*6),1-2*t+.045*Math.sin(v*8)*t,.23*Math.cos(t*5+v*1.75)+t*t*.64+.105*Math.cos(v*12+t*2)];
+      const t=j/12,u=(j+1)/12,v=k*.25-1;
+      quad(p(v,t),p(v,u),p(v+.25,u),p(v+.25,t));
     }
   }else if(shape===Shape.Roof) {
     // Concave temple eaves lift at their four corners, capped by a long ridge.
@@ -41,7 +44,7 @@ export function geometry(shape:Shape) {
       quad(pu,pv,r,q);
     }
   } else if(shape===Shape.Ball || shape===Shape.Peak || shape===Shape.Foliage) {
-    const n=shape===Shape.Foliage?9:shape===Shape.Peak?13:12,m=shape===Shape.Foliage?4:shape===Shape.Peak?5:8;
+    const n=shape===Shape.Foliage?9:shape===Shape.Peak?13:32,m=shape===Shape.Foliage?4:shape===Shape.Peak?5:16;
     function point(i:number,j:number):V {
       const lon=i/n*Math.PI*2, lat=j/m*Math.PI-Math.PI/2;
       const k=shape===Shape.Foliage?1+.085*Math.cos(lon*3+lat*2):shape===Shape.Peak?1+.19*Math.sin(lon*3+lat*4)+.12*Math.cos(lon*5-lat):1;
@@ -52,8 +55,8 @@ export function geometry(shape:Shape) {
       if(j>0)tri(p,s,q,shape!==Shape.Peak);if(j<m-1)tri(q,s,r,shape!==Shape.Peak);
     }
   } else {
-    const n=shape===Shape.Box||shape===Shape.Blade?4:shape===Shape.Drop?3:16;
-    const top=shape===Shape.Taper?.67:shape===Shape.Hat?.1:shape===Shape.Blade?.04:1;
+    const n=shape===Shape.Box||shape===Shape.Blade?4:shape===Shape.Drop?3:32;
+    const top=shape===Shape.Taper?.67:shape===Shape.Blade?.04:1;
     function point(i:number,high:boolean):V {
       const theta=(i+(n===4?.5:0))/n*Math.PI*2;
       const k=(n===4?Math.SQRT2:1)*(high?top:1);
@@ -61,7 +64,7 @@ export function geometry(shape:Shape) {
     }
     for(let i=0;i<n;i++) {
       const p=point(i,false),q=point(i+1,false),r=point(i+1,true),s=point(i,true);
-      quad(q,p,s,r); tri(r,s,[0,1,0]);tri(q,p,[0,-1,0]);
+      if(shape===Shape.Round){for(const v of [q,p,s,q,s,r])a.push(...v,v[0],0,v[2]);}else quad(q,p,s,r); tri(r,s,[0,1,0]);tri(q,p,[0,-1,0]);
     }
   }
   const points:number[]=[],indices:number[]=[],seen=new Map<string,number>();
