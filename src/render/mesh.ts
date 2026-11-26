@@ -43,16 +43,24 @@ export function geometry(shape:Shape) {
       const pu=surface(side,0,-1),pv=surface(side,0,1),q=surface(side,1,-1),r=surface(side,1,1);
       quad(pu,pv,r,q);
     }
-  } else if(shape===Shape.Ball || shape===Shape.Peak || shape===Shape.Foliage) {
-    const n=shape===Shape.Foliage?9:shape===Shape.Peak?13:32,m=shape===Shape.Foliage?4:shape===Shape.Peak?5:16;
+  } else if(shape===Shape.Foliage){
+    // Individual curled maple sprays leave sky between the leaves instead of solid ellipsoids.
+    for(let i=0;i<108;i++){
+      const t=i*2.39996,y=1-2*(i+.5)/108,r=Math.sqrt(1-y*y),x=Math.cos(t)*r,z=Math.sin(t)*r;
+      const center:V=[x,y,z],edge=(u:number,v:number):V=>[x+Math.cos(t)*v+Math.sin(t)*u,y+.44*v+.12*Math.abs(u),z+Math.sin(t)*v-Math.cos(t)*u];
+      const shape=[[0,-.19],[.045,-.05],[.18,-.03],[.09,.045],[.20,.14],[.06,.11],[0,.30],[-.06,.11],[-.20,.14],[-.09,.045],[-.18,-.03],[-.045,-.05]];
+      for(let j=0;j<shape.length;j++){const a=shape[j]!,b=shape[(j+1)%shape.length]!;tri(center,edge(a[0]!,a[1]!),edge(b[0]!,b[1]!));}
+    }
+  }else if(shape===Shape.Ball || shape===Shape.Peak) {
+    const n=shape===Shape.Peak?25:32,m=shape===Shape.Peak?12:16;
     function point(i:number,j:number):V {
       const lon=i/n*Math.PI*2, lat=j/m*Math.PI-Math.PI/2;
-      const k=shape===Shape.Foliage?1+.085*Math.cos(lon*3+lat*2):shape===Shape.Peak?1+.19*Math.sin(lon*3+lat*4)+.12*Math.cos(lon*5-lat):1;
+      const k=shape===Shape.Peak?1+.19*Math.sin(lon*3+lat*4)+.12*Math.cos(lon*5-lat):1;
       return [k*Math.cos(lat)*Math.cos(lon),k*Math.sin(lat),k*Math.cos(lat)*Math.sin(lon)];
     }
     for(let i=0;i<n;i++) for(let j=0;j<m;j++) {
       const p=point(i,j),q=point(i+1,j),r=point(i+1,j+1),s=point(i,j+1);
-      if(j>0)tri(p,s,q,shape!==Shape.Peak);if(j<m-1)tri(q,s,r,shape!==Shape.Peak);
+      if(j>0)tri(p,s,q,true);if(j<m-1)tri(q,s,r,true);
     }
   } else {
     const n=shape===Shape.Box||shape===Shape.Blade?4:shape===Shape.Drop?3:32;

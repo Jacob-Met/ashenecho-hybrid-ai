@@ -185,8 +185,8 @@ export function actors(p:Place) {
     for(let side=-1;side<=1;side+=2)for(let j=0;j<3;j++)
       part(S.Taper,side*(.20+j*.025),hip+.04-j*.105,0,.17+j*.018,.067,.237,armor,2,0,side*.14);
     part(S.Round,0,hip+.13,0,.34,.074,.25,b?0x9b4533:0xa24330);
-    part(S.Ball,0,shoulder+.21,0,.214,.246,.19,b?0xbcb093:0xc6a080);
-    part(S.Ball,0,shoulder+.15,.145,.177,.115,.105,b?0x755849:0x4e5150,2);
+    part(S.Ball,0,shoulder+.21,0,.214,.246,.19,b?0x322a28:0x8e6a51);
+    part(S.Ball,0,shoulder+.15,.145,.177,.115,.105,b?0x4c3530:0x353e43,2);
     if(b){
       const glow=1-.8*bow,eyeColor=((255*glow)<<16)|((155*glow)<<8)|(82*glow);
       part(S.Taper,0,shoulder+.20,.237,.05,.085,.049,trim,2);
@@ -213,7 +213,7 @@ export function actors(p:Place) {
     // Wind loads the split panels independently; lacquer rows and silk knots follow the shoulder.
     for(const side of [-1,1]){
       const wind=Math.sin(t*2.9+side*.7)*.13;
-      part(S.Silk,side*.17,shoulder-.44,-.32,.205,.54,.21,b?0x71372f:0x344f57,7,Math.PI+side*.15,side*.14,.30+wind);
+      part(S.Silk,side*.17,shoulder-.44,-.32,.205,.54,.21,b?0x71372f:0x344f57,7,Math.PI+side*.15,side*.14,.44+wind);
       for(let j=0;j<4;j++){
         part(S.Round,side*(.35+j*.027),shoulder+.025-j*.057,0,.195,.012,.241,b?0xc28847:0x8b7e5f,2,0,side*.22);
         for(const z of [-.12,.12])part(S.Ball,side*(.50+j*.022),shoulder+.046-j*.057,z,.022,.027,.026,b?0xa84428:0xab8353);
