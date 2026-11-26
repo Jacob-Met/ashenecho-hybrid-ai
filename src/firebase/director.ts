@@ -1,5 +1,5 @@
 import { getGenerativeModel, InferenceMode } from 'firebase/ai';
-import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { getAuth, signInAnonymously } from 'firebase/auth';
 import { addDoc, collection, getDocs, getFirestore, limit, orderBy, query, serverTimestamp } from 'firebase/firestore/lite';
 import { fetchAndActivate, getRemoteConfig, getString, isSupported } from 'firebase/remote-config';
@@ -10,10 +10,10 @@ import { gameAI, gameApp } from './app';
 import { env } from './config';
 
 let checkReady = false;
-const defaultModel = env.FIREBASE_AI_MODEL || 'gemini-2.5-flash-lite';
+const defaultModel = env.FIREBASE_AI_MODEL || 'gemini-3.5-flash-lite';
 function appCheck() {
   if (checkReady || !env.FIREBASE_APPCHECK_SITE_KEY) return;
-  initializeAppCheck(gameApp(),{provider:new ReCaptchaV3Provider(env.FIREBASE_APPCHECK_SITE_KEY),isTokenAutoRefreshEnabled:false});
+  initializeAppCheck(gameApp(),{provider:new ReCaptchaEnterpriseProvider(env.FIREBASE_APPCHECK_SITE_KEY),isTokenAutoRefreshEnabled:false});
   checkReady = true;
 }
 

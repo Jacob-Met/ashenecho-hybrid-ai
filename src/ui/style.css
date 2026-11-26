@@ -129,3 +129,5 @@ h1,h2,p{margin:0}
     font-size:14px;line-height:1.35;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;scrollbar-width:thin}
 }
 #enable:disabled svg{visibility:hidden}
+
+.posture-legend{display:block;margin-top:5px;color:#f6d49f;text-shadow:0 1px 3px #000;font:600 9px/1.1 system-ui;letter-spacing:.14em;text-transform:uppercase}.boss-posture{height:6px}.boss-posture i{background:linear-gradient(90deg,#af693e,#ffdb96);box-shadow:0 0 6px #ffc46d88}.deflection-cue{padding:3px 6px;background:#162020da;border-left:2px solid #ffe2a6;color:#fff0c8}

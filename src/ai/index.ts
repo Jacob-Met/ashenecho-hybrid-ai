@@ -124,7 +124,7 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI & {telemetry:
     if (telemetry.airplane || offline() || !configured) {telemetry.cloudStatus = status(); return fallback;}
     const controller = new AbortController(); cloud = controller;
     telemetry.cloudStatus = 'Reading run history';
-    const timeout = setTimeout(()=>controller.abort('timeout'),9500);
+    const timeout = setTimeout(()=>controller.abort('timeout'),45000);
     const aborted = new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(new Error('Director interrupted')),{once:true}));
     try {
       allowBetweenRunRequests(controller.signal);

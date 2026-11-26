@@ -12,11 +12,11 @@ const keys = [
 const timingBands = ['0–29','30–59','60–89','90–119','120–150'];
 type DirectorTelemetry=AITelemetry&{lastQueueDelayMs?:number|null;lastRequestLatencyMs?:number|null};
 const fields = [
-  ['backend','Tactician'],['latency','Last decision','From observation to applied decision.'],
+  ['backend','Hybrid Tactician · device'],['latency','Last decision','From observation to applied decision.'],
   ['queue','Observation wait','Time from observation to model dispatch or local processing.'],
   ['request','Request elapsed','From model dispatch to validated response, failure, or deadline.'],
-  ['tactics','Tactical decisions'],['cloud','Cloud director'],['calls','Cloud calls'],
-  ['doctrine','Doctrine'],
+  ['tactics','Tactical decisions'],['cloud','Nemesis Director · cloud'],['calls','Cloud calls'],
+  ['doctrine','Encounter doctrine'],
   ['cpu','Frame CPU · p95','JavaScript work accumulated between consecutive active scene submissions, including work from deferred callbacks.'],
   ['interval','Frame interval · p95','Elapsed time between consecutive active scene submissions.'],
 ];
@@ -35,10 +35,10 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
       <button id="guide" aria-expanded="false" aria-controls="guide-sheet">Controls <kbd>?</kbd></button></nav></header>
     <section class="title-view"><div class="duel-label"><i></i> A duel of echoes</div>
       <h1>Ashen<br><em>Echo</em><span class="title-seal" aria-hidden="true">${crest}</span></h1>
-      <p>Face the warden of the rain temple.<br>Every duel teaches him your hand.</p>
+      <p>Face the warden of the rain temple.<br>He reads your habits in combat.<br>Between duels, he rewrites his doctrine.</p>
       <button class="blade-button" id="start">Enter the courtyard ${arrow}</button></section>
     <section class="fight-hud" aria-label="Combat status">
-      <div class="boss-hud"><div class="boss-name">The Bell Warden</div>${meter('boss-hp','Boss vitality')}${meter('boss-posture','Boss posture')}</div>
+      <div class="boss-hud"><div class="boss-name">The Bell Warden</div>${meter('boss-hp','Boss vitality')}${meter('boss-posture','Boss posture')}<small class="posture-legend">Posture · break to finish</small></div>
       <div class="player-hud"><span class="player-name">The Wanderer</span>${meter('player-hp','Player vitality')}${meter('player-posture','Player posture')}<span class="deflection-cue" hidden>Deflected</span></div>
       <div class="callout" id="callout"></div><div id="finish" hidden><kbd>E</kbd> Deathblow</div>
       <div class="combat-keys"><kbd>J</kbd> Strike <kbd>K</kbd> Deflect <kbd>SPACE</kbd> Dodge</div>
@@ -125,7 +125,7 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
       : endedDoctrineId.startsWith('local-'+nextRun+'-'));
     endLore.tabIndex=earned?0:-1;
     endLore.scrollTop=0;
-    text(endLore,earned?s.doctrine.lore:s.phase==='dead'?'The warden holds the courtyard.':'The warden yields the courtyard.');
+    text(endLore,earned?(s.doctrine.source==='cloud'?'Cloud nemesis':'Local nemesis')+'  /  '+s.doctrine.name+' — '+s.doctrine.lore:s.phase==='dead'?'The warden holds the courtyard.':'The warden yields the courtyard.');
   }
   function paintPreparation(s:GameState,ai:AITelemetry){
     const action=preparationState(s.phase,ai);
