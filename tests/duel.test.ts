@@ -46,9 +46,9 @@ describe('temple duel',()=>{
   test('director validates names, clamps extreme values, snapshots histograms',()=>{
     const g=createGame();g.start();
     const doctrine=localDoctrine(g.state.trace);
-    const parsed=parseDoctrine(JSON.stringify({...doctrine,aggression:400,weather:-100}),3);
+    const parsed=parseDoctrine(JSON.stringify({...doctrine,aggression:400,weather:-100}),3,'cloud');
     expect(parsed.source).toBe('cloud');expect(parsed.aggression).toBeLessThanOrEqual(1);expect(parsed.weather).toBe(0);
-    expect(()=>parseDoctrine(JSON.stringify({...doctrine,name:'<invalid>'}),3)).toThrow();
+    expect(()=>parseDoctrine(JSON.stringify({...doctrine,name:'<invalid>'}),3,'cloud')).toThrow();
     const trace=snapshotTrace(g.state.trace);trace.parryHistogram[0]=8;
     expect(g.state.trace.parryHistogram[0]).toBe(0);
   });

@@ -55,12 +55,12 @@ export const doctrineSchema = {
     weights:{type:'object',required:['slash','thrust','sweep'],properties:{slash:{type:'number'},thrust:{type:'number'},sweep:{type:'number'}}} }
 };
 
-export function parseDoctrine(text:string, run:number):Doctrine {
-  const d = JSON.parse(text);
+export function parseDoctrine(text:string, run:number, source:Exclude<Doctrine['source'],'local'>):Doctrine {
+  const d = JSON.parse(text.trim().replace(/^```(?:json)?\s*([\s\S]+?)\s*```$/i,'$1'));
   if (!d || !prose(d.name,48) || !prose(d.lore,160) || !d.weights ||
     ![d.aggression,d.feintChance,d.comboLength,d.weather,d.hazard,d.weights.slash,d.weights.thrust,d.weights.sweep].every(numeric) || !Number.isInteger(d.comboLength)) throw new Error('Invalid director response');
-  return {id:`cloud-${run + 1}`,name:d.name.trim(),lore:d.lore.trim(), aggression:clamp(d.aggression,0.2,0.9), feintChance:clamp(d.feintChance,0.05,0.55),comboLength:clamp(d.comboLength,1,4),weather:clamp(d.weather,0,1), hazard:clamp(d.hazard,0,0.8),
-    weights:{slash:clamp(d.weights.slash,0.05,1),thrust:clamp(d.weights.thrust,0.05,1),sweep:clamp(d.weights.sweep,0.05,1)},source:'cloud'};
+  return {id:`${source}-${run + 1}`,name:d.name.trim(),lore:d.lore.trim(), aggression:clamp(d.aggression,0.2,0.9), feintChance:clamp(d.feintChance,0.05,0.55),comboLength:clamp(d.comboLength,1,4),weather:clamp(d.weather,0,1), hazard:clamp(d.hazard,0,0.8),
+    weights:{slash:clamp(d.weights.slash,0.05,1),thrust:clamp(d.weights.thrust,0.05,1),sweep:clamp(d.weights.sweep,0.05,1)},source};
 }
 
 export function snapshotTrace(t: CombatTrace):CombatTrace {

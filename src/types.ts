@@ -4,7 +4,7 @@ export interface GameInput { moveX:number; moveZ:number; attack:boolean; parry:b
 export interface Fighter { x:number; z:number; angle:number; hp:number; maxHp:number; posture:number; maxPosture:number; action:string; actionTime:number; invulnerable:number }
 export interface Boss extends Fighter { windup:number; attackType:string; phase:number; stagger:number }
 export interface CombatTrace { run:number; duration:number; outcome:'death'|'victory'; attacks:number; parries:number; parryAttempts:number; dodges:number; blocks:number; hitsTaken:number; damageDealt:number; dodgeLeft:number; dodgeRight:number; greedyChains:number; parryHistogram:number[] }
-export interface Doctrine { id:string; name:string; lore:string; aggression:number; feintChance:number; comboLength:number; weather:number; hazard:number; weights:{slash:number;thrust:number;sweep:number}; source:'local'|'cloud' }
+export interface Doctrine { id:string; name:string; lore:string; aggression:number; feintChance:number; comboLength:number; weather:number; hazard:number; weights:{slash:number;thrust:number;sweep:number}; source:'local'|'device'|'cloud' }
 export interface Tactic { kind:'feint'|'punish'|'break-guard'|'wait'; callout:string; source:'heuristic'|'browser-model'|'native-model'; latencyMs:number }
 export interface GameState { phase:Phase; time:number; run:number; player:Fighter; boss:Boss; trace:CombatTrace; doctrine:Doctrine; hitstop:number; shake:number; flash:number; callout:string; calloutTime:number; combo:number; kills:number }
 export type GameEvent = 'start'|'attack'|'parry'|'block'|'dodge'|'hit'|'boss-hit'|'posture-break'|'deathblow'|'death'|'victory'|'bell';

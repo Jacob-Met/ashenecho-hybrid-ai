@@ -121,23 +121,25 @@ export function createHybridAI(onTactic:(t:Tactic)=>void):HybridAI & {telemetry:
     if (disposed) return fallback;
     rememberRun(recentRuns,trace);
     telemetry.doctrineName = fallback.name;
+    telemetry.lastError = '';
     if (telemetry.airplane || offline() || !configured) {telemetry.cloudStatus = status(); return fallback;}
     const controller = new AbortController(); cloud = controller;
-    telemetry.cloudStatus = 'Reading run history';
+    telemetry.cloudStatus = 'Preparing director · local doctrine ready';
     const timeout = setTimeout(()=>controller.abort('timeout'),45000);
     const aborted = new Promise<never>((_,reject)=>controller.signal.addEventListener('abort',()=>reject(new Error('Director interrupted')),{once:true}));
     try {
-      allowBetweenRunRequests(controller.signal);
-      const result = await Promise.race([aborted,import('../firebase/director').then(({requestDoctrine})=>requestDoctrine(trace,previous,controller.signal,()=>{
+      allowBetweenRunRequests(controller.signal,()=>{
         telemetry.cloudCalls++; telemetry.cloudStatus = 'Cloud director thinking';
-      },message=>{if(epoch===suspensionEpoch && !controller.signal.aborted) telemetry.lastError = message;}))]);
+      });
+      const result = await Promise.race([aborted,import('../firebase/director').then(({requestDoctrine})=>requestDoctrine(trace,previous,controller.signal,
+        message=>{if(epoch===suspensionEpoch && !controller.signal.aborted) telemetry.lastError = message;}))]);
       if(epoch!==suspensionEpoch || disposed) throw new DOMException('Director interrupted','AbortError');
-      telemetry.doctrineName = result.name; telemetry.cloudStatus = 'Cloud doctrine received';
+      telemetry.doctrineName = result.name; telemetry.cloudStatus = result.source==='device' ? 'On-device doctrine received' : 'Cloud doctrine received';
       return result;
     } catch (e) {
       if(epoch!==suspensionEpoch || disposed) throw new DOMException('Director interrupted','AbortError');
       if (cloud === controller) {
-        telemetry.cloudStatus = 'Local doctrine · cloud unavailable';
+        telemetry.cloudStatus = 'Local doctrine · model unavailable';
         telemetry.lastError = controller.signal.reason === 'timeout' ? 'Cloud director timed out' : errorText(e);
       }
       return fallback;

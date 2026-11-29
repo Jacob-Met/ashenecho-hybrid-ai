@@ -10,13 +10,13 @@ Third-Stroke Vigil uses a three-strike combo when that local doctrine is earned 
 
 1. Register a web app in your Firebase project and enable Firebase AI Logic with the Gemini Developer API provider.
 2. Enable anonymous Firebase Authentication. Anonymous identity isolates each installation's run documents. Identity across devices requires linking the anonymous user to a sign-in provider; this game does not yet provide account-linking UI.
-3. Create Firestore and deploy this repository's `firestore.rules`. Users can read their own `users/{uid}/runs` documents and create a structured run record; other user paths are denied. Server rules, not the visible Firebase API key, provide access control.
+3. Create Firestore in a dedicated development project and deploy this repository's `firestore.rules`. Users can read their own `users/{uid}/runs` documents and create a structured run record; other user paths are denied. Server rules, not the visible Firebase API key, provide access control.
 4. Copy `.env.example` to `.env` and enter the public web app configuration. Set `FIREBASE_AI_MODEL` to a Gemini model available in your project. Do not enter service-account or admin credentials.
-5. Register the web app with App Check reCAPTCHA v3 and set `FIREBASE_APPCHECK_SITE_KEY`. Check successful requests before enabling enforcement in the console.
+5. Register the web app with App Check using reCAPTCHA Enterprise and set `FIREBASE_APPCHECK_SITE_KEY`. Check successful requests before enabling enforcement in the console.
 6. Optionally set `FIREBASE_REMOTE_CONFIG=true` and publish a string parameter named `director_model`. It is fetched only between runs with a short timeout.
 7. Rebuild with `bun run build`. Public configuration is compiled into the browser bundle. Keep `.env` untracked.
 
-The adapter imports `getAI`, `GoogleAIBackend`, `getGenerativeModel` and `InferenceMode` from the installed `firebase/ai` SDK. It explicitly uses `InferenceMode.ONLY_IN_CLOUD`, a JSON response schema, validation and numeric bounds. Auth, history reads and optional Remote Config precede between-run inference. A new fight or Airplane mode aborts pending inference; a missed deadline returns a local doctrine. The game never waits for the network to simulate or render.
+The adapter imports `getAI`, `GoogleAIBackend`, `getGenerativeModel` and `InferenceMode` from the installed `firebase/ai` SDK. It uses `InferenceMode.PREFER_ON_DEVICE` for next-duel doctrine, validates the returned `ON_DEVICE` or `IN_CLOUD` source, and applies JSON validation and numeric bounds. The separate, in-combat tactician is device-only. Auth, history reads and optional Remote Config precede between-run inference. A new fight or Airplane mode aborts pending inference; a missed deadline returns a local doctrine. The game never waits for the network to simulate or render.
 
 The prompt uses the latest trace plus up to three earlier sanitized runs. Valid local snapshots take precedence. With three local snapshots, the Director skips a redundant Firestore history read; with fewer, it queries to fill missing slots. Authenticated run writes remain enabled. This behavior is covered by mocked SDK transport tests, not a live latency measurement.
 

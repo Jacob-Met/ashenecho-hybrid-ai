@@ -17,10 +17,10 @@ function bridge(tactic:(prompt:string)=>Promise<string>, cancel = async()=>{}) {
 
 test('cloud JSON is bounded, validated and assigned a trusted source',()=>{
   const d = {...localDoctrine(trace()),aggression:100,comboLength:-20,weather:-1};
-  const result = parseDoctrine(JSON.stringify(d),2);
+  const result = parseDoctrine(JSON.stringify(d),2,'cloud');
   expect([result.aggression,result.comboLength,result.weather,result.source]).toEqual([0.9,1,0,'cloud']);
   for (const mutation of [{lore:'<tag>'},{comboLength:1.1},{name:''},{weights:{slash:0.5}},{weather:'1'}]) {
-    expect(()=>parseDoctrine(JSON.stringify({...d,...mutation}),2)).toThrow();
+    expect(()=>parseDoctrine(JSON.stringify({...d,...mutation}),2,'cloud')).toThrow();
   }
   const t = trace(), copy = snapshotTrace(t); t.parryHistogram[0] = 9;
   expect(copy.parryHistogram[0]).toBe(1);

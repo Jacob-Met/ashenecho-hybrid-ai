@@ -47,7 +47,7 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
   const trace:CombatTrace={run:3,duration:20,outcome:'death',attacks:6,parries:2,parryAttempts:3,dodges:1,blocks:0,hitsTaken:3,damageDealt:16,dodgeLeft:1,dodgeRight:0,greedyChains:1,parryHistogram:[0,2]};
   const journalKey='ashenecho.trace-history.v1';
   const storage=new Map([[journalKey,JSON.stringify([{...trace,run:1}])]]);
-  const prompts:{previousRuns:CombatTrace[],latest:CombatTrace}[]=[];
+  const prompts:{task:string,previousRuns:CombatTrace[],latest:CombatTrace}[]=[];
   const past=(run:number)=>snapshotTrace({...trace,run});
   // Firestore REST returns typed fields, in descending creation order for this query.
   const remoteDocuments=[4,3,2].map(run=>{
@@ -58,7 +58,7 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
       fields:{trace:{mapValue:{fields}}},updateTime:'2024-01-01T00:00:00Z'};
     return {document,readTime:'2024-01-01T00:00:00Z'};
   });
-  let responseText="{}";
+  let responseText="{}", deviceAvailable=true, deviceResponse='feint';
   let holdDirector=false, entered!:()=>void, finishReply!:()=>void, directorSignal:AbortSignal|null|undefined;
   const requested=new Promise<void>(r=>{entered=r;});
   const finishDirector=new Promise<void>(r=>{finishReply=r;});
@@ -66,7 +66,7 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
   let pauseSignup=true, observedSignup!:()=>void, releaseSignup!:()=>void, requestSignal:AbortSignal|null|undefined;
   const signupStarted=new Promise<void>(r=>{observedSignup=r;});
   const signupRelease=new Promise<void>(r=>{releaseSignup=r;});
-  Object.defineProperty(globalThis,'window',{configurable:true,value:{localStorage:{getItem:(key:string)=>storage.get(key) ?? null,setItem:(key:string,value:string)=>storage.set(key,value)},LanguageModel:{availability:async()=>'available',create:async()=>({prompt:async()=>{devicePrompts++;return 'feint';},destroy(){}})}}});
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{localStorage:{getItem:(key:string)=>storage.get(key) ?? null,setItem:(key:string,value:string)=>storage.set(key,value)},LanguageModel:{availability:async()=>deviceAvailable?'available':'unavailable',create:async()=>({prompt:async()=>{devicePrompts++;return deviceResponse;},destroy(){}})}}});
   Object.defineProperty(globalThis,'fetch',{configurable:true,value:async(resource:RequestInfo|URL,options:RequestInit={})=>{
     const url=new URL(resource instanceof Request ? resource.url : String(resource)); routes.push(url.pathname);
     if (url.pathname.endsWith('accounts:signUp')) {
@@ -95,6 +95,7 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
     ai.setAirplane(true); await ai.prepare(); const state={phase:'combat',time:0,run:trace.run,trace} as GameState;
     ai.tick(state); state.time=1; ai.tick(state); await Bun.sleep(0);
     expect(devicePrompts).toBe(1); expect(ai.telemetry.deviceBackend).toBe('browser-model'); expect(routes).toHaveLength(0);
+    deviceAvailable=false;
     ai.setAirplane(false); const pending=ai.endRun(trace); await signupStarted;
     ai.setAirplane(true); expect(requestSignal?.aborted).toBe(true); releaseSignup();
     expect((await pending).source).toBe('local'); await Bun.sleep(15);
@@ -130,6 +131,17 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
     expect(ai.telemetry.cloudStatus).toBe("Cloud doctrine received");
     expect(ai.telemetry.cloudCalls).toBe(3);expect(savedSource).toBe("cloud");
 
+    // The same PREFER_ON_DEVICE route returns a real SDK ON_DEVICE source when
+    // the resident browser provider is ready, without counting a cloud inference.
+    deviceAvailable=true;
+    deviceResponse='```json\n'+JSON.stringify({...localDoctrine(nextTrace),name:'Bell on device',source:'cloud'})+'\n```';
+    const localModel=await ai.endRun({...nextTrace,run:7});
+    await Bun.sleep(20);
+    expect([localModel.id,localModel.source,localModel.name]).toEqual(['device-8','device','Bell on device']);
+    expect(ai.telemetry.cloudStatus).toBe('On-device doctrine received');
+    expect(ai.telemetry.cloudCalls).toBe(3);
+    deviceAvailable=false;
+
     // Each case reopens the saved journal through the same entry point as a page reload.
     const latest=playDodges([[0,1],[0,-1],[0,1],[0,-1]]);
     expect([latest.dodges,latest.dodgeLeft,latest.dodgeRight]).toEqual([4,0,0]);
@@ -152,7 +164,7 @@ test('device warm-up preserves cloud Auth and a rejected director still saves a 
       expect(traffic.filter(r=>r.endsWith(':generateContent'))).toHaveLength(1);
       expect(traffic.filter(r=>r.endsWith(':commit'))).toHaveLength(1);
       expect(accessToken).toBe('Firebase '+token);
-      expect(prompts.slice(promptCount)).toEqual([{previousRuns:expected.map(past),latest:snapshotTrace(latest)}]);
+      expect(prompts.slice(promptCount)).toEqual([{task:expect.stringContaining('next boss encounter'),previousRuns:expected.map(past),latest:snapshotTrace(latest)}]);
     }
   } finally {
     ai?.dispose(); Object.defineProperty(globalThis,'fetch',originalFetch);

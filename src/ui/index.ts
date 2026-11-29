@@ -15,7 +15,7 @@ const fields = [
   ['backend','Hybrid Tactician · device'],['latency','Last decision','From observation to applied decision.'],
   ['queue','Observation wait','Time from observation to model dispatch or local processing.'],
   ['request','Request elapsed','From model dispatch to validated response, failure, or deadline.'],
-  ['tactics','Tactical decisions'],['cloud','Nemesis Director · cloud'],['calls','Cloud calls'],
+  ['tactics','Tactical decisions'],['cloud','Director activity'],['calls','Cloud inference calls'],
   ['doctrine','Encounter doctrine'],
   ['cpu','Frame CPU · p95','JavaScript work accumulated between consecutive active scene submissions, including work from deferred callbacks.'],
   ['interval','Frame interval · p95','Elapsed time between consecutive active scene submissions.'],
@@ -53,6 +53,7 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
       <dl>${keys.map(([k,v])=>'<div><dt>'+v+'</dt><dd>'+k+'</dd></div>').join('')}</dl>
       <p>Deflect as steel falls. Break the warden’s posture, then close in for a deathblow.</p></aside>
     <aside class="sheet" id="director-sheet" hidden><div class="sheet-heading"><h2>Director</h2><span id="trace-run"></span><button data-close aria-label="Close director">×</button></div>
+      <section class="nemesis-route" aria-labelledby="nemesis-title"><h3 id="nemesis-title">Nemesis Director</h3><div id="nemesis-policy"></div><output id="nemesis-source"></output><p id="nemesis-hint"></p></section>
       <dl>${fields.map(([k,v,help])=>'<div><dt'+(help?' title="'+help+'"':'')+'>'+v+'</dt><dd id="t-'+k+'">—</dd></div>').join('')}</dl>
       <dl class="trace-readout">
         <div><dt>Parries landed / attempted</dt><dd id="trace-parries">0 / 0</dd></div>
@@ -75,6 +76,8 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
   const deflectionCue=find('.deflection-cue');
   let deflectionRun=-1, previousParries=0, deflectedUntil=0;
   const endLore=find('#end-lore');
+  const nemesisPolicy=find('#nemesis-policy'), nemesisSource=find('#nemesis-source'), nemesisHint=find('#nemesis-hint');
+  const doctrineLabels = {local:'Local nemesis',device:'On-device nemesis',cloud:'Cloud nemesis'} as const;
   let endedRun=-1, endedDoctrineId='';
   const shownMeters=new Int16Array(meters.length).fill(-1);
   const [backendRow,decisionRow,queueRow,requestRow,tacticsRow,cloudRow,callsRow,doctrineRow,cpuRow,intervalRow]=fields.map(([key])=>find('#t-'+key));
@@ -120,12 +123,12 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
     endedRun=s.trace.run;
     endedDoctrineId=s.doctrine.id;
     const nextRun=endedRun+1;
-    const earned=s.run===endedRun&&(s.doctrine.source==='cloud'
-      ? endedDoctrineId==='cloud-'+nextRun
-      : endedDoctrineId.startsWith('local-'+nextRun+'-'));
+    const earned=s.run===endedRun&&(s.doctrine.source==='local'
+      ? endedDoctrineId.startsWith('local-'+nextRun+'-')
+      : endedDoctrineId===s.doctrine.source+'-'+nextRun);
     endLore.tabIndex=earned?0:-1;
     endLore.scrollTop=0;
-    text(endLore,earned?(s.doctrine.source==='cloud'?'Cloud nemesis':'Local nemesis')+'  /  '+s.doctrine.name+' — '+s.doctrine.lore:s.phase==='dead'?'The warden holds the courtyard.':'The warden yields the courtyard.');
+    text(endLore,earned?doctrineLabels[s.doctrine.source]+'  /  '+s.doctrine.name+' — '+s.doctrine.lore:s.phase==='dead'?'The warden holds the courtyard.':'The warden yields the courtyard.');
   }
   function paintPreparation(s:GameState,ai:AITelemetry){
     const action=preparationState(s.phase,ai);
@@ -134,6 +137,12 @@ export function createUI(root: HTMLElement, a: UIActions): GameUI {
   }
   function paintDirector(s:GameState,ai:DirectorTelemetry,p:PerformanceStats) {
     showTrace(s.trace);
+    const ended=s.phase==='dead'||s.phase==='victory';
+    const label={local:'Local rules · no model',device:'ON_DEVICE · Firebase AI Logic',cloud:'IN_CLOUD · Firebase AI Logic'} as const;
+    text(nemesisPolicy,ai.airplane?'Airplane mode · local rules':!ai.cloudConfigured?'Local rules · Firebase not configured':navigator.onLine===false?'Offline · local rules':'PREFER_ON_DEVICE · device first, cloud if unavailable');
+    text(nemesisSource,(ended?'Next duel: ':'Current duel: ')+label[s.doctrine.source]);
+    if(nemesisSource.dataset.source!==s.doctrine.source)nemesisSource.dataset.source=s.doctrine.source;
+    text(nemesisHint,ended ? (ai.cloudStatus.startsWith('Preparing')||ai.cloudStatus.endsWith('thinking')?'Wait here for a model result, or retry now with local rules.':'Duel again to play this doctrine.') : 'Finish a duel to adapt the next encounter. Cloud inference never runs during combat.');
     text(backendRow,ai.deviceBackend);
     text(decisionRow,elapsed(ai.tacticCount?ai.lastLatencyMs:null));
     text(queueRow,elapsed(ai.tacticCount?ai.lastQueueDelayMs:null));
